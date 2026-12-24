@@ -22,7 +22,7 @@ const createFastify = (query) => ({ pg: { query } });
 
 test('validates database helpers and fills in default rider zones', async () => {
   const fastify = createFastify(async () => ({ rows: [] }));
-  await assert.rejects(getRiderFTP({}, 7), /Invalid 'fastify' object/);
+  await assert.rejects(getRiderFTP({}, 7), /Invalid parameter: fastify must be provided/);
   await assert.rejects(getRiderFTP(fastify, '7'), /riderId must be an integer/);
   assert.deepEqual(convertZonesToObject(fastify, [
     { zonetype: 'HR', zonevalues: '100,120' },

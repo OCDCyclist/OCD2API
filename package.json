@@ -4,7 +4,7 @@
   "main": "app.js",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "c8 --all --check-coverage --lines=30 --branches=70 --reporter=text --exclude='test/**' --exclude='.github/**' --exclude='app.js' --exclude='login-local.js' node --test",
+    "test:coverage": "c8 --all --check-coverage --lines=80 --branches=70 --reporter=text --exclude='test/**' --exclude='.github/**' --exclude='app.js' --exclude='login-local.js' node --test",
     "start": "node app.js"
   },
   "keywords": [],

@@ -57,7 +57,7 @@ async function clusterRoutes(fastify, options) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterId, 10);
+    let clusterIdValue = parseInt(clusterId, 10);
 
     if( !clusterIdValue || clusterIdValue === 0 ){
       const row = await getActiveCentroid(fastify, id);
@@ -349,7 +349,7 @@ async function clusterRoutes(fastify, options) {
       return reply.code(200).send(result[0]);
     } catch (err) {
       console.error('Database error:', err);
-      return reply.code(500).send({ error: `Database error: ${error.message}` });
+      return reply.code(500).send({ error: `Database error: ${err.message}` });
     }
   });
 
@@ -370,7 +370,7 @@ async function clusterRoutes(fastify, options) {
       return reply.code(200).send(result);
     } catch (err) {
       console.error('Database error:', err);
-      return reply.code(500).send({ error: `Database error: ${error.message}` });
+      return reply.code(500).send({ error: `Database error: ${err.message}` });
     }
   });
 

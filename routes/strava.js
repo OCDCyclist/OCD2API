@@ -333,8 +333,9 @@ async function stravaRoutes(fastify, options) {
           tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
         }
 
+        let stravaidNumber;
         try{
-            const stravaidNumber = await getStravaIdForRideId(fastify, riderId, rideIdValue);
+            stravaidNumber = await getStravaIdForRideId(fastify, riderId, rideIdValue);
             const stravaRideDetail = await getStravaActivityStreamsById(tokens.accesstoken, stravaidNumber);
             await processRideStreams(fastify, riderId, rideIdValue, stravaidNumber, stravaRideDetail);
         }
@@ -366,8 +367,8 @@ async function stravaRoutes(fastify, options) {
            rides = await getRideIdForMostRecentMissingStreams(fastify, id);
         }
         catch(error){
-            console.error('Unable to update streams', databaseError);
-            reply.send({processed: false});
+            console.error('Unable to update streams', error);
+            return reply.send({processed: false});
         }
 
         for(let i = 0; i < rides.length; i++){
@@ -379,7 +380,7 @@ async function stravaRoutes(fastify, options) {
                 proceessed.push(ride.rideid);
             }
             catch(error){
-                console.error(`Error updating streams for ride ${ride.rideid}`, databaseError);
+                console.error(`Error updating streams for ride ${ride.rideid}`, error);
             }
         }
 

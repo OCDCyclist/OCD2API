@@ -30,6 +30,8 @@ test('loads Strava credentials and rider tokens', async () => {
   await assert.rejects(getStravaCredentials(fastify), /No stravapi credentials/);
   await assert.rejects(getStravaTokens(fastify, 7), /No strava tokens/);
   assert.equal(await getStravaTokens(fastify, '7'), null);
+  assert.equal(await getStravaCredentials({}), undefined);
+  assert.equal(await getStravaTokens({}, 7), null);
 });
 
 test('wraps Strava credential and token query errors', async () => {

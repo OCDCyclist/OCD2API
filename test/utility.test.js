@@ -56,7 +56,9 @@ test('validates common values and identifiers', () => {
 
   const fastify = { pg: { query() {} } };
   assert.equal(isFastify(fastify), true);
-  assert.throws(() => isFastify({}), /pg/);
+  assert.equal(isFastify({}), false);
+  assert.equal(isFastify({ pg: { query: null } }), false);
+  assert.equal(isFastify(null), false);
   assert.equal(isIntegerValue(3), true);
   assert.equal(isIntegerValue(3.1), false);
   assert.equal(isRiderId(3), true);
