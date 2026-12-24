@@ -63,7 +63,7 @@ test('validates Fastify, rider, and cluster IDs before database access', async (
   const harness = loadClustering();
   const fastify = { pg: { query() {} } };
   try {
-    await assert.rejects(harness.clusterRides(null, 1, 1), /Invalid 'fastify' object/);
+    await assert.rejects(harness.clusterRides(null, 1, 1), /Invalid parameter: fastify must be provided/);
     await assert.rejects(harness.clusterRides(fastify, '1', 1), /riderId must be an integer/);
     await assert.rejects(harness.clusterRides(fastify, 1, 1.5), /clusterId must be an integer/);
     assert.equal(harness.calls.length, 0);

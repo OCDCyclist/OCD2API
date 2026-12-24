@@ -373,7 +373,7 @@ async function ridesRoutes(fastify, options) {
     }
 
     const rideidToUse = parseInt(rideid, 10);
-    if (isNaN(id)) {
+    if (isNaN(rideidToUse)) {
       return reply.code(400).send({ error: 'Invalid or missing rideid' });
     }
 
@@ -506,7 +506,13 @@ async function ridesRoutes(fastify, options) {
 
     // Utility to convert elapsed time (hh:mm:ss) to seconds
     const convertElapsedTime = (timeString) => {
+      if (typeof timeString !== 'string' || !/^\d{2}:\d{2}:\d{2}$/.test(timeString)) {
+        throw new TypeError('elapsedTime must use hh:mm:ss format');
+      }
       const [hours, minutes, seconds] = timeString.split(':').map(Number);
+      if (minutes > 59 || seconds > 59) {
+        throw new TypeError('elapsedTime minutes and seconds must be below 60');
+      }
       return hours * 3600 + minutes * 60 + seconds;
     };
 
@@ -791,7 +797,7 @@ async function ridesRoutes(fastify, options) {
     }
 
     try {
-      const result = await calculatePowerCurveForYear(fastify, riderId, yearToRefresh);
+      const result = await refreshPowerCurveForYear(fastify, riderId, yearToRefresh);
       return reply.code(200).send({updates: result});
     } catch (err) {
       console.error(`Database error refreshing ride power curve for year: ${yearToRefresh}:`, err);
@@ -931,7 +937,7 @@ async function ridesRoutes(fastify, options) {
 
     const rideidValue = parseInt(rideid, 10);
 
-    if( !rideidValue || rideidValue === 0 ){
+    if (!rideidValue) {
       return reply.code(400).send({ error: 'Invalid or missing rideid' });
     }
 
@@ -959,7 +965,7 @@ async function ridesRoutes(fastify, options) {
 
     const rideidValue = parseInt(rideid, 10);
 
-    if( !rideidValue || rideidValue === 0 ){
+    if (!rideidValue) {
       return reply.code(400).send({ error: 'Invalid or missing rideid' });
     }
 

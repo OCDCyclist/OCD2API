@@ -6,11 +6,7 @@ const isEmpty = (argument) => {
 };
 
 const isFastify = (fastify) => {
-    // Validate the fastify object and pg plugin
-    if (!fastify || typeof fastify.pg?.query !== 'function') {
-        throw new Error("Invalid 'fastify' object or 'pg' plugin not registered");
-    }
-    return true;
+    return Boolean(fastify && typeof fastify.pg?.query === 'function');
 }
 
 const isIntegerValue = (theValue) =>{
