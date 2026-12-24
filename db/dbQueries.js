@@ -4637,10 +4637,6 @@ module.exports = {
     getOutdoorIndoor,
     getOutdoorIndoorYearMonth,
     getRideDayFractions,
-    updateCummulatives,
-    updateCummulativesForDate,
-    updateFFFMetrics,
-    updateRuns,
     getRiderCenturies,
     getRiderCenturiesDetail,
 };

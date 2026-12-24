@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "type": "local",
+      "command": "node",
+      "args": [".github/postgres-mcp.js"],
+      "cwd": ".",
+      "tools": ["execute_sql", "search_objects"]
+    }
+  }
+}

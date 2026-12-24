@@ -4,9 +4,11 @@ const {logMessage} = require('./utility/general');
 const { Worker } = require("worker_threads");
 const path = require("path");
 const { S3Client } = require("@aws-sdk/client-s3");
+const { startCummulativesQueue } = require("./processing/cummulativesQueue");
 
 let worker;
 let shuttingDown = false;
+let stopCummulativesQueue = () => {};
 
 const logger = winston.createLogger({
   level: 'info',
@@ -145,6 +147,7 @@ function startWorker() {
 // Graceful workder shutdown logic
 async function shutdownWorker() {
   shuttingDown = true;
+  stopCummulativesQueue();
 
   if (worker) {
     console.log("Notifying worker to shut down...");
@@ -179,6 +182,7 @@ const start = async () => {
     console.log('Server is running on http://localhost:8080');
     logger.info('Server is running on http://localhost:8080');
     startWorker();
+    stopCummulativesQueue = startCummulativesQueue(fastify);
 
   } catch (err) {
     const message = `Server is not running: ${JSON.stringify(err)}`;
@@ -206,6 +210,7 @@ fastify.ready(() => {
 });
 
 fastify.addHook('onClose', (instance, done) => {
+  stopCummulativesQueue();
   if (taskIntervals.length > 0) {
     taskIntervals.forEach(interval => clearInterval(interval));
     logger.info('Periodic task(s) stopped.');

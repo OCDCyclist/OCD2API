@@ -9,11 +9,14 @@ const {
   getOutdoorIndoor,
   getOutdoorIndoorYearMonth,
   getRideDayFractions,
-  updateCummulativesForDate,
   getRiderCenturies,
   getRiderCenturiesDetail,
 } = require('../db/dbQueries');
 const { processExistingRideFile } = require('../processing/processExistingFile');
+const {
+  enqueueCummulativesRefresh,
+  normalizeCummulativesDate,
+} = require('../processing/cummulativesQueue');
 async function ocdRoutes(fastify, options) {
   // Define the dashboard route
   fastify.get('/ocds/cummulatives',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
@@ -284,39 +287,32 @@ async function ocdRoutes(fastify, options) {
 
   fastify.post('/ocds/refresh/cummulatives',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { date } = request.body;
+    const { date } = request.body || {};
 
     const id = parseInt(riderId, 10);
     if (isNaN(id)) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    if ( !date ) {
-      return reply.status(400).send({ error: 'Date value is not provided' });
-    }
-
-    let cumulativesUpdated = false;
-    let metricsUpdated = false;
-
-    try {
-      const [cummulativesOk] = await Promise.all([
-        updateCummulativesForDate(fastify, riderId, date)
-      ]);
-
-      cumulativesUpdated = cumulativesUpdated;
-    } catch (err) {
-      console.error('Error processing cummulatives:', err);
+    const dateFrom = normalizeCummulativesDate(date);
+    if (!dateFrom) {
+      return reply.code(400).send({ error: 'A valid date is required (YYYY-MM-DD or MM/DD/YYYY)' });
     }
 
     try {
+      await enqueueCummulativesRefresh(fastify, id, dateFrom);
       const updaterideMetrics = 'CALL public.updateAllRiderMetrics($1)';
-      await fastify.pg.query(updaterideMetrics, [riderId]);
-      metricsUpdated = true;
-    } catch (err) {
-      console.error('Error processing cummulatives:', err);
-    }
+      await fastify.pg.query(updaterideMetrics, [id]);
 
-    return reply.code(200).send( { "cumulativesUpdated": cumulativesUpdated, "metricsUpdated": metricsUpdated} );
+      return reply.code(202).send({
+        cumulativesQueued: true,
+        dateFrom,
+        metricsUpdated: true,
+      });
+    } catch (err) {
+      request.log.error({ err, riderId: id, dateFrom }, 'Error queuing cummulatives refresh');
+      return reply.code(500).send({ error: 'Unable to queue cummulatives refresh' });
+    }
   });
 
   fastify.post('/ocds/reprocess/filename',  { preValidation: [fastify.authenticate] }, async (request, reply) => {

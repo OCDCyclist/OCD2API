@@ -11,9 +11,6 @@ const { getFirstSegmentEffortDate,
         getStravaIdForRideId,
         getRideIdForMostRecentMissingStreams,
         calculateRideBoundingBoxForRideId,
-        updateCummulatives,
-        updateFFFMetrics,
-        updateRuns,
 } = require('../db/dbQueries');
 const { getStravaCredentials,
         getStravaTokens,
@@ -39,15 +36,6 @@ const STRAVA_CLIENT_SECRET = process.env.STRAVA_CLIENT_SECRET;
 const STRAVA_REDIRECT_URI = process.env.STRAVA_REDIRECT_URI;
 
 const defaultBikeId = 2581;
-
-function getYesterdayDateString() {
-    const today = new Date();
-    today.setDate(today.getDate() - 1);
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-based
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
 async function stravaRoutes(fastify, options) {
     fastify.get('/rider/updateStrava', { preValidation: [fastify.authenticate] }, async (request, reply) => {
@@ -112,22 +100,6 @@ async function stravaRoutes(fastify, options) {
                 }
             } catch (updateError) {
                 console.error('Error updating ride metrics', updateError);
-            }
-
-            try {
-                // this updates cummulatives
-                const dateToUse = getYesterdayDateString();
-
-                const [cummulativesOk, fffOk] = await Promise.all([
-                    updateCummulatives(fastify, riderId),
-                    updateFFFMetrics(fastify, riderId, dateToUse),
-                    updateRuns(fastify, riderId, dateToUse)
-                ]);
-                logDetailMessage('updateCummulatives', 'dateToUse', cummulativesOk);
-                logDetailMessage('updateFFFMetrics', 'dateToUse', fffOk);
-
-            } catch (updateError) {
-                console.error('Error updating cummulatives', updateError);
             }
 
             // This updates the default cluster for the riderId

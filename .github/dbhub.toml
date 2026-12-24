@@ -1,0 +1,13 @@
+[[sources]]
+id = "ocd2api"
+dsn = "${DSN}"
+
+[[tools]]
+name = "execute_sql"
+source = "ocd2api"
+readonly = true
+max_rows = 1000
+
+[[tools]]
+name = "search_objects"
+source = "ocd2api"
