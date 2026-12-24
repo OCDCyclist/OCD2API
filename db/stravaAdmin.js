@@ -31,7 +31,7 @@ async function getStravaTokens(fastify, riderId) {
         return res.rows[0];
     }
     catch(err){
-        throw new Error(`Database error fetching getStravaTokens: ${error.message}`);
+        throw new Error(`Database error fetching getStravaTokens: ${err.message}`);
     }
 }
 

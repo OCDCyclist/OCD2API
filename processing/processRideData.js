@@ -73,7 +73,6 @@ async function processRideData(fastify, riderId, rideId, data) {
   // --- Matches ---
   const allMatches = riderMatchDefinitions.reduce((acc, def) => {
     const matches = calculateMatches(
-      fastify,
       data.watts?.data || [],
       data.heartrate?.data || [],
       def,

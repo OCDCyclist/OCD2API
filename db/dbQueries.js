@@ -879,7 +879,7 @@ const getRidesHistory = async (fastify, riderId, years) =>{
     }
 
     if (!Array.isArray(years) || !years.every(Number.isInteger)) {
-        return reply.status(400).send({ error: 'Invalid parameter:  years must be an array of integers.' });
+        throw new TypeError('Invalid parameter: years must be an array of integers.');
     }
 
     let query = `
@@ -1586,7 +1586,7 @@ const getRidesSearch = async (fastify, riderId, filterParams) =>{
     }
 
     if (!Array.isArray(filterParams)) {
-        return reply.status(400).send({ error: 'Invalid parameter: filterParams must be an array of values or nulls.' });
+        throw new TypeError('Invalid parameter: filterParams must be an array of values or nulls.');
     }
 
     let query = `
@@ -1638,10 +1638,10 @@ const getRidesSearch = async (fastify, riderId, filterParams) =>{
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Invalid data for get_rides_search for riderId ${riderId} years ${JSON.stringify(years)}`);//th
+        throw new Error(`Invalid data for get_rides_search for riderId ${riderId} filterParams ${JSON.stringify(filterParams)}`);
 
     } catch (error) {
-        throw new Error(`Database error fetching get_rides_search with riderId ${riderId} years ${JSON.stringify(years)}: ${error.message}`);//th
+        throw new Error(`Database error fetching get_rides_search with riderId ${riderId} filterParams ${JSON.stringify(filterParams)}: ${error.message}`);
     }
 }
 
@@ -3469,7 +3469,7 @@ const refreshPowerCurveForYear = async (fastify, riderId, year) => {
     const { rows } = await fastify.pg.query(query, params);
 
     if(!Array.isArray(rows) || rows.length === 0){
-        throw new Error(`No power data found for riderid: ${riderid} rideId: ${rideid}`);
+        throw new Error(`No power data found for riderid: ${riderId} year: ${year}`);
     }
     let updatesMade = 0;
     for( let i = 0; i < rows.length; i++){

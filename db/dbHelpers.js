@@ -379,9 +379,7 @@ const upsertRideMatch = async (fastify, rideid, type, period, targetFtp, startIn
     await fastify.pg.query(query, values);
   } catch (err) {
     console.error(
-      `Database error in upsertRideMatch for rideid: ${rideid} combinedZones: ${JSON.stringify(
-        combinedZones
-      )}`,
+      `Database error in upsertRideMatch for rideid: ${rideid} values: ${JSON.stringify(values)}`,
       err
     );
   }

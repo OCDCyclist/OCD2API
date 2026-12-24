@@ -30,7 +30,7 @@ const updateMissingStreams = async (fastify) => {
         rides = await getRideIdForMostRecentMissingStreams(fastify, riderId);
     }
     catch(error){
-        console.error('Unable to update streams', databaseError);
+        console.error('Unable to update streams', error);
         return;
     }
 
@@ -42,7 +42,7 @@ const updateMissingStreams = async (fastify) => {
             await processRideStreams(fastify, riderId, ride.rideid, stravaidNumber, stravaRideDetail);
         }
         catch(error){
-            console.error(`Error updating streams for ride ${ride.rideid}`, databaseError);
+            console.error(`Error updating streams for ride ${ride.rideid}`, error);
         }
     }
 };
@@ -62,7 +62,7 @@ const updatePowerCurve = async (fastify) => {
         rides = await getRideIdForMostRecentRides(fastify, riderId);
     }
     catch(error){
-        console.error('Unable to update streams', databaseError);
+        console.error('Unable to update streams', error);
         return;
     }
 
