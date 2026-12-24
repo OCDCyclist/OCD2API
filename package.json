@@ -4,7 +4,7 @@
   "main": "app.js",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='**/*.js' --test-coverage-exclude='test/**' --test-coverage-exclude='node_modules/**' --test-coverage-exclude='.github/**'",
+    "test:coverage": "c8 --all --check-coverage --lines=30 --branches=70 --reporter=text --exclude='test/**' --exclude='.github/**' --exclude='app.js' --exclude='login-local.js' node --test",
     "start": "node app.js"
   },
   "keywords": [],
@@ -32,6 +32,7 @@
     "xss": "^1.0.15"
   },
   "devDependencies": {
+    "c8": "^12.0.0",
     "dotenv": "^16.4.5"
   }
 }

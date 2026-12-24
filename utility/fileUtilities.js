@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Get the root directory of the application
-const ROOT_DIR = path.dirname(require.main.filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
 
 // Build the data directory path relative to the root
 const DATA_DIR = path.join(ROOT_DIR, 'data', 'activities', 'input');

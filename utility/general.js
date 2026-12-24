@@ -52,7 +52,7 @@ const isValidTagArray = (arr) => {
  * @returns {boolean} - Returns true if all elements pass the validation, otherwise false.
  */
 const isValidRideArray = (data) => {
-    return Array.isArray(data) && arr.every(
+    return Array.isArray(data) && data.every(
         (ride) => typeof ride === 'object' && 'rideid' in ride
     );
 }

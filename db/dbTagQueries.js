@@ -22,7 +22,7 @@ const getTags = async (fastify, riderId) =>{
 
         return rows;
     } catch (err) {
-        throw new Error(`Database error getTags with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error getTags with riderId ${riderId}: ${err.message}`);
     }
 }
 

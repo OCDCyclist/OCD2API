@@ -45,7 +45,7 @@ const convertSegmentToImperial = (segment) => {
         start_latitude: segment.start_latlng[0],
         start_longitude: segment.start_latlng[1],
         end_latitude: segment.end_latlng[0],
-        end_longitude: segment.end_latlng[0],
+        end_longitude: segment.end_latlng[1],
         climb_category: segment.climb_category,
         starred_date:  removeTrailingZ(segment?.starred_date || null),
         pr_time: segment.pr_time || 0,
