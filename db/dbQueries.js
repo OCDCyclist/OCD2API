@@ -563,7 +563,7 @@ const upsertWeight = async (fastify, riderId, date, weight, bodyfatfraction, bod
         return result;
     }
     catch(error){
-        console.error(`Database error in upsertWeight inserting / updating new weight for riderid ${riderid}:`, error.message);
+        console.error(`Database error in upsertWeight inserting / updating new weight for riderid ${riderId}:`, error.message);
     }
 }
 
@@ -606,7 +606,7 @@ const getWeightTrackerData = async (fastify, riderId) =>{
         return result;
 
     } catch (err) {
-        throw new Error(`Database error fetching getWeightTrackerData with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getWeightTrackerData with riderId ${riderId}: ${err.message}`);//th
     }
 }
 
@@ -648,7 +648,7 @@ const getWeightPeriodData = async (fastify, riderId, period) =>{
         }
         throw new Error(`Invalid data for getWeightPeriodData for riderId ${riderId} period: ${periodToUse}`);//th
     } catch (err) {
-        throw new Error(`Database error fetching getWeightPeriodData with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getWeightPeriodData with riderId ${riderId}: ${err.message}`);//th
     }
 }
 
