@@ -5,6 +5,8 @@ const { Worker } = require("worker_threads");
 const path = require("path");
 const { S3Client } = require("@aws-sdk/client-s3");
 const { startCummulativesQueue } = require("./processing/cummulativesQueue");
+const registerRoutes = require("./routes");
+const registerOpenApiRoute = require('./contracts/openapi-route');
 
 let worker;
 let shuttingDown = false;
@@ -69,6 +71,8 @@ fastify.register(require('@fastify/cors'), {
   allowedHeaders: ['Content-Type', 'Authorization'],
 });
 
+fastify.register(require('@fastify/swagger'), require('./contracts/swagger-options'));
+
 // Register JWT plugin
 const { fastifyJwt } = require('@fastify/jwt');
 const { log } = require('console');
@@ -89,17 +93,7 @@ fastify.decorate("authenticate", async function(request, reply) {
 });
 
 // Register routes from the routes directory
-fastify.register(require('./routes/check'));
-fastify.register(require('./routes/cluster'));
-fastify.register(require('./routes/dashboard'));
-fastify.register(require('./routes/ocds'));
-fastify.register(require('./routes/riders'));
-fastify.register(require('./routes/rides'));
-fastify.register(require('./routes/reference'));
-fastify.register(require('./routes/segments'));
-fastify.register(require('./routes/strava'));
-fastify.register(require('./routes/user'));
-fastify.register(require('./routes/gear'));
+registerRoutes(fastify);
 
 // Expose a route to generate JWT token (for testing purposes)
 fastify.post('/token', (request, reply) => {
@@ -107,6 +101,8 @@ fastify.post('/token', (request, reply) => {
   const token = fastify.jwt.sign({ user });
   reply.send({ token });
 });
+
+registerOpenApiRoute(fastify);
 
 // Start the worker thread
 function startWorker() {

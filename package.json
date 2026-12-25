@@ -4,35 +4,48 @@
   "main": "app.js",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "c8 --all --check-coverage --lines=80 --branches=70 --reporter=text --exclude='test/**' --exclude='.github/**' --exclude='app.js' --exclude='login-local.js' node --test",
-    "start": "node app.js"
+    "test:coverage": "c8 --all --check-coverage --lines=80 --branches=70 --reporter=text --exclude='test/**' --exclude='dist/**' --exclude='contracts/openapi.d.ts' --exclude='scripts/**' --exclude='.github/**' --exclude='app.js' --exclude='login-local.js' node --test",
+    "start": "node app.js",
+    "build:ts": "tsc --project tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "contracts:generate": "node scripts/generate-openapi.js && openapi-typescript contracts/openapi.json -o contracts/openapi.d.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.864.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@fastify/cors": "^10.0.0",
-    "@fastify/jwt": "^9.0.0",
+    "@fastify/jwt": "^10.2.10",
+    "@fastify/swagger": "^9.10.0",
     "@turf/turf": "^7.2.0",
     "axios": "^1.7.7",
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.13",
     "fastify": "^5.0.0",
     "fastify-plugin": "^5.0.1",
     "json2csv": "^6.0.0-alpha.2",
     "luxon": "^3.5.0",
-    "mathjs": "^14.0.0",
+    "mathjs": "^15.3.0",
     "ml-kmeans": "^6.0.0",
-    "node-cron": "^3.0.3",
+    "node-cron": "^4.6.2",
     "pg": "^8.12.0",
     "winston": "^3.17.0",
     "xss": "^1.0.15"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "c8": "^12.0.0",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "test-exclude": {
+      "glob": "^15.0.12",
+      "minimatch": "^11.0.23"
+    }
   }
 }
