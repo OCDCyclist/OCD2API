@@ -93,6 +93,97 @@ const rideIdParamsSchema = {
   },
 };
 
+const rideListSchema = {
+  type: 'array',
+  items: {
+    type: 'object',
+    additionalProperties: false,
+    required: [
+      'rideid',
+      'date',
+      'distance',
+      'speedavg',
+      'speedmax',
+      'cadence',
+      'hravg',
+      'hrmax',
+      'title',
+      'poweravg',
+      'powermax',
+      'bikeid',
+      'bikename',
+      'stravaname',
+      'stravaid',
+      'comment',
+      'elevationgain',
+      'elapsedtime',
+      'powernormalized',
+      'intensityfactor',
+      'tss',
+      'matches',
+      'trainer',
+      'elevationloss',
+      'datenotime',
+      'device_name',
+      'fracdim',
+      'tags',
+      'calculated_weight_kg',
+    ],
+    properties: {
+      rideid: { type: 'integer' },
+      date: { type: 'string' },
+      distance: { type: 'number' },
+      speedavg: { type: 'number' },
+      speedmax: { type: 'number' },
+      cadence: { type: 'number' },
+      hravg: { type: 'number' },
+      hrmax: { type: 'number' },
+      title: { type: 'string' },
+      poweravg: { type: 'number' },
+      powermax: { type: 'number' },
+      bikeid: nullable('integer'),
+      bikename: { type: 'string' },
+      stravaname: { type: 'string' },
+      stravaid: nullable('integer'),
+      comment: nullable('string'),
+      elevationgain: { type: 'number' },
+      elapsedtime: { type: 'number' },
+      powernormalized: { type: 'number' },
+      intensityfactor: { type: 'number' },
+      tss: { type: 'number' },
+      matches: nullable('integer'),
+      trainer: { type: 'integer' },
+      elevationloss: { type: 'number' },
+      datenotime: nullable('string'),
+      device_name: nullable('string'),
+      fracdim: { type: 'number' },
+      tags: nullable('string'),
+      calculated_weight_kg: nullable('number'),
+      cluster: nullable('string'),
+      hrzones: { type: 'array', items: { type: 'number' } },
+      powerzones: { type: 'array', items: { type: 'number' } },
+      cadencezones: { type: 'array', items: { type: 'number' } },
+    },
+  },
+};
+
+const rideListContract = ({ operationId, summary, querystring, params } = {}) => ({
+  tags: ['rides'],
+  operationId,
+  summary,
+  security: [{ bearerAuth: [] }],
+  ...(querystring ? { querystring } : {}),
+  ...(params ? { params } : {}),
+  response: {
+    200: {
+      description: 'Ride rows matching the requested filter.',
+      ...rideListSchema,
+    },
+    400: errorSchema,
+    500: errorSchema,
+  },
+});
+
 const rideDetailContract = {
   params: rideIdParamsSchema,
   response: {
@@ -146,4 +237,4 @@ const rideMetricsContract = {
   },
 };
 
-module.exports = { rideDetailContract, rideMetricsContract };
+module.exports = { rideDetailContract, rideListContract, rideMetricsContract };

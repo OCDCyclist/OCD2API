@@ -34,11 +34,14 @@ const {
 
 const { isValidYear, isValidDate } = require('../utility/general');
 const { parseBoolean } = require('../utility/general');
-const { rideDetailContract, rideMetricsContract } = require('../contracts/ride-schemas');
+const { rideDetailContract, rideListContract, rideMetricsContract } = require('../contracts/ride-schemas');
 
 async function ridesRoutes(fastify, options) {
 
-  fastify.get('/ride/rides/lastmonth',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/rides/lastmonth', {
+    preValidation: [fastify.authenticate],
+    config: { openapi: rideListContract({ operationId: 'getRidesLastMonth', summary: 'Get rides from the last month' }) },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
     const id = parseInt(riderId, 10);
@@ -61,7 +64,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/rides/years',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/rides/years', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesHistory',
+        summary: 'Get rides from selected years',
+        querystring: {
+          type: 'object',
+          required: ['years'],
+          properties: { years: { type: 'string', description: 'Comma-separated four-digit years.' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { years } = request.query;
 
@@ -124,7 +140,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/ridesByDate',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/ridesByDate', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByDate',
+        summary: 'Get rides on a date',
+        querystring: {
+          type: 'object',
+          required: ['date'],
+          properties: { date: { type: 'string', format: 'date' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const { date } = request.query;
 
@@ -152,7 +181,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/ridesByYearMonth',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/ridesByYearMonth', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByYearMonth',
+        summary: 'Get rides in a year and month',
+        querystring: {
+          type: 'object',
+          required: ['year', 'month'],
+          properties: { year: { type: 'integer' }, month: { type: 'integer' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const { year, month } = request.query;
 
@@ -184,7 +226,24 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/ridesByYearMonthDOM',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/ridesByYearMonthDOM', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByYearMonthDayOfMonth',
+        summary: 'Get rides on a day of a year and month',
+        querystring: {
+          type: 'object',
+          required: ['year', 'month', 'dom'],
+          properties: {
+            year: { type: 'integer' },
+            month: { type: 'integer' },
+            dom: { type: 'integer' },
+          },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const { year, month, dom } = request.query;
 
@@ -221,7 +280,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/ridesByYearDOW',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/ridesByYearDOW', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByYearDOW',
+        summary: 'Get rides by day of week in a year',
+        querystring: {
+          type: 'object',
+          required: ['year', 'dow'],
+          properties: { year: { type: 'integer' }, dow: { type: 'integer' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { year, dow } = request.query;
 
@@ -253,7 +325,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/getRidesByDOMMonth',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/getRidesByDOMMonth', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByDOMMonth',
+        summary: 'Get rides by day of month across a month',
+        querystring: {
+          type: 'object',
+          required: ['dom', 'month'],
+          properties: { dom: { type: 'integer' }, month: { type: 'integer' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { dom, month } = request.query;
 
@@ -285,7 +370,23 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/getRidesByDateRange',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/getRidesByDateRange', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByDateRange',
+        summary: 'Get rides within a date range',
+        querystring: {
+          type: 'object',
+          required: ['startDate', 'endDate'],
+          properties: {
+            startDate: { type: 'string', format: 'date' },
+            endDate: { type: 'string', format: 'date' },
+          },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const { startDate, endDate } = request.query;
 
@@ -315,7 +416,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/ridesByYearTrainer',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/ridesByYearTrainer', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByYearTrainer',
+        summary: 'Get rides by year and trainer status',
+        querystring: {
+          type: 'object',
+          required: ['year', 'trainer'],
+          properties: { year: { type: 'integer' }, trainer: { type: 'string' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { year } = request.query;
 
@@ -945,7 +1059,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/getSimilarRides/route/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/getSimilarRides/route/:rideid', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getSimilarRidesByRoute',
+        summary: 'Get rides with similar routes',
+        params: {
+          type: 'object',
+          required: ['rideid'],
+          properties: { rideid: { type: 'string' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { rideid } = request.params;
 
@@ -973,7 +1100,20 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/getSimilarRides/effort/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/getSimilarRides/effort/:rideid', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getSimilarRidesByEffort',
+        summary: 'Get rides with similar efforts',
+        params: {
+          type: 'object',
+          required: ['rideid'],
+          properties: { rideid: { type: 'string' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { rideid } = request.params;
 

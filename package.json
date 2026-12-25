@@ -8,7 +8,8 @@
     "start": "node app.js",
     "build:ts": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "contracts:generate": "node scripts/generate-openapi.js && openapi-typescript contracts/openapi.json -o contracts/openapi.d.ts"
+    "contracts:generate": "node scripts/generate-openapi.js && openapi-typescript contracts/openapi.json -o contracts/openapi.d.ts",
+    "contracts:check": "npm run contracts:generate && git diff --exit-code -- contracts/openapi.json contracts/openapi.d.ts"
   },
   "keywords": [],
   "author": "",

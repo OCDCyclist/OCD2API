@@ -43,6 +43,2354 @@
         }
       }
     },
+    "/cluster/getRidesByCluster": {
+      "get": {
+        "operationId": "getRidesByCluster",
+        "summary": "Get rides in a cluster",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "clusterId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "cluster",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/rides/lastmonth": {
+      "get": {
+        "operationId": "getRidesLastMonth",
+        "summary": "Get rides from the last month",
+        "tags": [
+          "rides"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/rides/years": {
+      "get": {
+        "operationId": "getRidesHistory",
+        "summary": "Get rides from selected years",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "years",
+            "required": true,
+            "description": "Comma-separated four-digit years."
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/ridesByDate": {
+      "get": {
+        "operationId": "getRidesByDate",
+        "summary": "Get rides on a date",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "date",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/ridesByYearMonth": {
+      "get": {
+        "operationId": "getRidesByYearMonth",
+        "summary": "Get rides in a year and month",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "year",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "month",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/ridesByYearMonthDOM": {
+      "get": {
+        "operationId": "getRidesByYearMonthDayOfMonth",
+        "summary": "Get rides on a day of a year and month",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "year",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "month",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "dom",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/ridesByYearDOW": {
+      "get": {
+        "operationId": "getRidesByYearDOW",
+        "summary": "Get rides by day of week in a year",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "year",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "dow",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/getRidesByDOMMonth": {
+      "get": {
+        "operationId": "getRidesByDOMMonth",
+        "summary": "Get rides by day of month across a month",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "dom",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "month",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/getRidesByDateRange": {
+      "get": {
+        "operationId": "getRidesByDateRange",
+        "summary": "Get rides within a date range",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "startDate",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "endDate",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/ridesByYearTrainer": {
+      "get": {
+        "operationId": "getRidesByYearTrainer",
+        "summary": "Get rides by year and trainer status",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "year",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "trainer",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ride/{rideid}": {
       "get": {
         "operationId": "getRideById",
@@ -392,6 +2740,464 @@
           }
         }
       }
+    },
+    "/ride/getSimilarRides/route/{rideid}": {
+      "get": {
+        "operationId": "getSimilarRidesByRoute",
+        "summary": "Get rides with similar routes",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/getSimilarRides/effort/{rideid}": {
+      "get": {
+        "operationId": "getSimilarRidesByEffort",
+        "summary": "Get rides with similar efforts",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "tags": [
@@ -401,7 +3207,7 @@
     },
     {
       "name": "rides",
-      "description": "Ride detail and metrics."
+      "description": "Ride lists, detail, and metrics."
     }
   ]
 }

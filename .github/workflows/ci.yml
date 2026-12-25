@@ -20,4 +20,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run contracts:check
       - run: npm run test:coverage
