@@ -1066,7 +1066,7 @@ const getRidesByYearMonth = async (fastify, riderId, year, month) =>{
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Database error fetching getRidesByYearMonth with riderId ${riderId} year ${year} month ${month}: ${error.message}`);//th
+        throw new Error(`Invalid data for getRidesByYearMonth with riderId ${riderId} year ${year} month ${month}`);//th
     } catch (error) {
         throw new Error(`Database error fetching getRidesByYearMonth with riderId ${riderId} year ${year} month ${month}: ${error.message}`);//th
     }
@@ -1139,7 +1139,7 @@ const getRidesByYearMonthDayOfMonth = async (fastify, riderId, year, month, dom)
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Database error fetching get_rides_by_year_month_day with riderId ${riderId} year ${year} month ${month} dom ${dom}: ${error.message}`);
+        throw new Error(`Invalid data for getRidesByYearMonthDayOfMonth with riderId ${riderId} year ${year} month ${month} dom ${dom}`);
     } catch (error) {
         throw new Error(`Database error fetching get_rides_by_year_month_day with riderId ${riderId} year ${year} month ${month} dom ${dom}: ${error.message}`);
     }
@@ -1159,7 +1159,7 @@ const getRidesByYearDOW = async (fastify, riderId, year, dow) =>{
     }
 
     if ( !isIntegerValue(dow) || dow <0 || dow > 7) {
-        throw new TypeError("Invalid parameter: month must be an integer between 0 (Sunday) and 6 (Saturday) and 7 for All");
+        throw new TypeError("Invalid parameter: dow must be an integer between 0 (Sunday) and 6 (Saturday), or 7 for All");
     }
 
     const params = [riderId, year, dow];
@@ -1208,7 +1208,7 @@ const getRidesByYearDOW = async (fastify, riderId, year, dow) =>{
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Database error fetching getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}: ${error.message}`);//th
+        throw new Error(`Invalid data for getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}`);//th
     } catch (error) {
         throw new Error(`Database error fetching getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}: ${error.message}`);//th
     }
@@ -1277,7 +1277,7 @@ const getRidesByDOMMonth = async (fastify, riderId, dom, month) =>{
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Database error fetching getRidesByDOMMonth with riderId ${riderId} dom ${dom} month ${month}: ${error.message}`);//th
+        throw new Error(`Invalid data for getRidesByDOMMonth with riderId ${riderId} dom ${dom} month ${month}`);//th
     } catch (error) {
         throw new Error(`Database error fetching getRidesByDOMMonth with riderId ${riderId} dom ${dom} month ${month}: ${error.message}`);//th
     }
@@ -1346,7 +1346,7 @@ const getRidesByDateRange = async (fastify, riderId, startDate, endDate) =>{
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Database error fetching getRidesByDateRange with riderId ${riderId} startDate ${startDate} endDate ${endDate}: ${error.message}`);//th
+        throw new Error(`Invalid data for getRidesByDateRange with riderId ${riderId} startDate ${startDate} endDate ${endDate}`);//th
     } catch (error) {
         throw new Error(`Database error fetching getRidesByDateRange with riderId ${riderId} startDate ${startDate} endDate ${endDate}: ${error.message}`);//th
     }
@@ -1415,9 +1415,9 @@ const getRidesByYearTrainer = async (fastify, riderId, year, trainer) =>{
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Database error fetching getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}: ${error.message}`);//th
+        throw new Error(`Invalid data for getRidesByYearTrainer with riderId ${riderId} year ${year} trainer ${trainer}`);//th
     } catch (error) {
-        throw new Error(`Database error fetching getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesByYearTrainer with riderId ${riderId} year ${year} trainer ${trainer}: ${error.message}`);//th
     }
 }
 

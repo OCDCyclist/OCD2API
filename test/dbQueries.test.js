@@ -5,6 +5,14 @@ const {
   getCummulatives,
   getCummulativesByYear,
   getFirstSegmentEffortDate,
+  getRidesByDate,
+  getRidesByDateRange,
+  getRidesByDOMMonth,
+  getRidesByYearDOW,
+  getRidesByYearMonth,
+  getRidesByYearMonthDayOfMonth,
+  getRidesByYearTrainer,
+  getRidesLastMonth,
   getMonthAndDOM,
   getYearAndMonth,
   getYearAndDOW,
@@ -278,5 +286,53 @@ test('covers dashboard and date-aggregate result validation', async () => {
       query(createFastify(async () => { throw new Error('offline'); }), 7),
       new RegExp(`Database error fetching ${name}.*offline`),
     );
+  }
+});
+
+test('covers ride-list query result and database-error branches', async () => {
+  const rideQueries = [
+    ['getRidesLastMonth', getRidesLastMonth, [7]],
+    ['getRidesByDate', getRidesByDate, [7, '2024-01-01']],
+    ['getRidesByYearMonth', getRidesByYearMonth, [7, 2024, 1]],
+    ['getRidesByYearMonthDayOfMonth', getRidesByYearMonthDayOfMonth, [7, 2024, 1, 1]],
+    ['getRidesByYearDOW', getRidesByYearDOW, [7, 2024, 1]],
+    ['getRidesByDOMMonth', getRidesByDOMMonth, [7, 1, 1]],
+    ['getRidesByDateRange', getRidesByDateRange, [7, '2024-01-01', '2024-02-01']],
+    ['getRidesByYearTrainer', getRidesByYearTrainer, [7, 2024, true]],
+  ];
+
+  for (const [name, query, args] of rideQueries) {
+    assert.deepEqual(await query(createFastify(async () => ({ rows: [] })), ...args), [], `${name} empty result`);
+    await assert.rejects(
+      query(createFastify(async () => ({ rows: null })), ...args),
+      /Database error.*Invalid data/,
+      `${name} malformed result`,
+    );
+    await assert.rejects(
+      query(createFastify(async () => { throw new Error('offline'); }), ...args),
+      /Database error.*offline/,
+      `${name} query error`,
+    );
+  }
+});
+
+test('rejects invalid ride-list filters before querying', async () => {
+  const fastify = createFastify(async () => ({ rows: [] }));
+  const invalidCases = [
+    [getRidesByDate, [fastify, 7, 'invalid'], /date must be provided/],
+    [getRidesByYearMonth, [fastify, 7, '2024', 1], /year must be an integer/],
+    [getRidesByYearMonth, [fastify, 7, 2024, 13], /month must be an integer/],
+    [getRidesByYearMonthDayOfMonth, [fastify, 7, 2024, 13, 1], /month must be an integer/],
+    [getRidesByYearMonthDayOfMonth, [fastify, 7, 2024, 1, 32], /day of month/],
+    [getRidesByYearDOW, [fastify, 7, 2024, 8], /dow/],
+    [getRidesByDOMMonth, [fastify, 7, 32, 1], /dom/],
+    [getRidesByDOMMonth, [fastify, 7, 1, 13], /month/],
+    [getRidesByDateRange, [fastify, 7, 'invalid', '2024-02-01'], /startDate/],
+    [getRidesByDateRange, [fastify, 7, '2024-01-01', 'invalid'], /endDate/],
+    [getRidesByYearTrainer, [fastify, 7, 2024, 'true'], /trainer must be a boolean/],
+  ];
+
+  for (const [query, args, expectedError] of invalidCases) {
+    await assert.rejects(query(...args), expectedError);
   }
 });
