@@ -219,6 +219,41 @@ test('refreshes expired tokens and tolerates failed missing-stream lookups', asy
   await failedRide.fastify.close();
 });
 
+test('refreshes expired tokens across authenticated Strava routes', async (t) => {
+  const harness = createHarness({ expired: true });
+  const originalLog = console.log;
+  console.log = () => {};
+  t.after(async () => {
+    console.log = originalLog;
+    harness.restore();
+    await harness.fastify.close();
+  });
+  await harness.fastify.register(harness.route);
+
+  const endpoints = [
+    '/rider/updateStrava',
+    '/rider/updateStarredSegments',
+    '/rider/updateSegmentById/12',
+    '/rider/updateSegmentEfforts/12',
+    '/rider/viewRecent',
+    '/rider/getActivityDetail/13',
+    '/rider/writeActivityStreams/13',
+    '/rider/processInputFiles',
+    '/rider/getActivityStreams/25',
+    '/rider/getActivityStreams/updateMissing',
+    '/rider/getAthleteDetail',
+  ];
+  for (const url of endpoints) {
+    assert.equal((await harness.fastify.inject(url)).statusCode, 200, url);
+  }
+
+  await new Promise(setImmediate);
+  assert.equal(
+    harness.calls.filter(([name]) => name === 'refreshStravaToken').length,
+    endpoints.length - 1,
+  );
+});
+
 test('handles Strava OAuth redirects, callbacks, and token refreshes', async (t) => {
   const harness = createHarness();
   const originalPost = axios.post;
