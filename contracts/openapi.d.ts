@@ -21,6 +21,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cluster/getRidesByCluster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides in a cluster */
+        get: operations["getRidesByCluster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/rides/lastmonth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides from the last month */
+        get: operations["getRidesLastMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/rides/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides from selected years */
+        get: operations["getRidesHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/ridesByDate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides on a date */
+        get: operations["getRidesByDate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/ridesByYearMonth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides in a year and month */
+        get: operations["getRidesByYearMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/ridesByYearMonthDOM": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides on a day of a year and month */
+        get: operations["getRidesByYearMonthDayOfMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/ridesByYearDOW": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides by day of week in a year */
+        get: operations["getRidesByYearDOW"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/getRidesByDOMMonth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides by day of month across a month */
+        get: operations["getRidesByDOMMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/getRidesByDateRange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides within a date range */
+        get: operations["getRidesByDateRange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/ridesByYearTrainer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides by year and trainer status */
+        get: operations["getRidesByYearTrainer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ride/{rideid}": {
         parameters: {
             query?: never;
@@ -47,6 +217,40 @@ export interface paths {
         };
         /** Get ride metrics */
         get: operations["getRideMetricsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/getSimilarRides/route/{rideid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides with similar routes */
+        get: operations["getSimilarRidesByRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/getSimilarRides/effort/{rideid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rides with similar efforts */
+        get: operations["getSimilarRidesByEffort"];
         put?: never;
         post?: never;
         delete?: never;
@@ -83,6 +287,833 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    getRidesByCluster: {
+        parameters: {
+            query: {
+                clusterId: number;
+                cluster: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesLastMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesHistory: {
+        parameters: {
+            query: {
+                /** @description Comma-separated four-digit years. */
+                years: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesByDate: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesByYearMonth: {
+        parameters: {
+            query: {
+                year: number;
+                month: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesByYearMonthDayOfMonth: {
+        parameters: {
+            query: {
+                year: number;
+                month: number;
+                dom: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesByYearDOW: {
+        parameters: {
+            query: {
+                year: number;
+                dow: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesByDOMMonth: {
+        parameters: {
+            query: {
+                dom: number;
+                month: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesByDateRange: {
+        parameters: {
+            query: {
+                startDate: string;
+                endDate: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRidesByYearTrainer: {
+        parameters: {
+            query: {
+                year: number;
+                trainer: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -197,6 +1228,170 @@ export interface operations {
                     } & {
                         [key: string]: unknown;
                     })[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getSimilarRidesByRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rideid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getSimilarRidesByEffort: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rideid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
                 };
             };
             /** @description Default Response */

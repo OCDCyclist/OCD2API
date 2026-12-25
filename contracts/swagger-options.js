@@ -12,7 +12,7 @@ module.exports = {
       },
       {
         name: 'rides',
-        description: 'Ride detail and metrics.',
+        description: 'Ride lists, detail, and metrics.',
       },
     ],
     components: {

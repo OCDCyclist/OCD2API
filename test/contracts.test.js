@@ -22,7 +22,19 @@ test('serves the OpenAPI contract without changing the access-check response', a
   const contract = JSON.parse(contractResponse.body);
   assert.deepEqual(Object.keys(contract.paths).sort(), [
     '/checkAccess',
+    '/cluster/getRidesByCluster',
+    '/ride/getRidesByDOMMonth',
+    '/ride/getRidesByDateRange',
+    '/ride/getSimilarRides/effort/{rideid}',
+    '/ride/getSimilarRides/route/{rideid}',
     '/ride/metrics/{rideid}',
+    '/ride/rides/lastmonth',
+    '/ride/rides/years',
+    '/ride/ridesByDate',
+    '/ride/ridesByYearDOW',
+    '/ride/ridesByYearMonth',
+    '/ride/ridesByYearMonthDOM',
+    '/ride/ridesByYearTrainer',
     '/ride/{rideid}',
   ]);
   assert.equal(
@@ -69,6 +81,39 @@ test('serves the OpenAPI contract without changing the access-check response', a
     rideMetrics.responses['200'].content['application/json'].schema.items.properties.metric_value.type,
     'number',
   );
+
+  const rideLists = [
+    ['getRidesLastMonth', '/ride/rides/lastmonth'],
+    ['getRidesHistory', '/ride/rides/years'],
+    ['getRidesByDate', '/ride/ridesByDate'],
+    ['getRidesByYearMonth', '/ride/ridesByYearMonth'],
+    ['getRidesByYearMonthDayOfMonth', '/ride/ridesByYearMonthDOM'],
+    ['getRidesByYearDOW', '/ride/ridesByYearDOW'],
+    ['getRidesByDOMMonth', '/ride/getRidesByDOMMonth'],
+    ['getRidesByDateRange', '/ride/getRidesByDateRange'],
+    ['getRidesByYearTrainer', '/ride/ridesByYearTrainer'],
+    ['getSimilarRidesByRoute', '/ride/getSimilarRides/route/{rideid}'],
+    ['getSimilarRidesByEffort', '/ride/getSimilarRides/effort/{rideid}'],
+    ['getRidesByCluster', '/cluster/getRidesByCluster'],
+  ];
+  for (const [operationId, path] of rideLists) {
+    const operation = contract.paths[path].get;
+    assert.equal(operation.operationId, operationId);
+    assert.equal(operation.responses['200'].content['application/json'].schema.type, 'array');
+    assert.equal(
+      operation.responses['200'].content['application/json'].schema.items.properties.rideid.type,
+      'integer',
+    );
+    assert.equal(
+      operation.responses['200'].content['application/json'].schema.items.properties.bikeid.nullable,
+      true,
+    );
+  }
+
+  const similarRidesSchema = contract.paths['/ride/getSimilarRides/route/{rideid}']
+    .get.responses['200'].content['application/json'].schema.items;
+  assert.equal(similarRidesSchema.properties.hrzones.type, 'array');
+  assert.equal(similarRidesSchema.required.includes('hrzones'), false);
 
   const accessResponse = await fastify.inject('/checkAccess');
   assert.equal(accessResponse.statusCode, 200);

@@ -13,10 +13,24 @@ const {
   upsertCluster,
 } = require('../db/dbQueries');
 const { clusterRides } = require('../utility/clustering');
+const { rideListContract } = require('../contracts/ride-schemas');
 
 async function clusterRoutes(fastify, options) {
 
-  fastify.get('/cluster/getRidesByCluster',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/cluster/getRidesByCluster', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: rideListContract({
+        operationId: 'getRidesByCluster',
+        summary: 'Get rides in a cluster',
+        querystring: {
+          type: 'object',
+          required: ['clusterId', 'cluster'],
+          properties: { clusterId: { type: 'integer' }, cluster: { type: 'integer' } },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterId, cluster } = request.query;
 
