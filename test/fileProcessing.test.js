@@ -126,3 +126,70 @@ test('claims JSON bucket objects, processes them, and stops on its polling delay
   assert.deepEqual(processed, [[fastify, 7, 42, { watts: [100] }]]);
   assert.deepEqual(moved, [[fastify, 7, 42, '99']]);
 });
+
+test('continues after bucket claim, item-processing, and listing failures', async (t) => {
+  const paths = [bucketUtilitiesPath, processRideDataPath, watcherPath];
+  const previousModules = paths.map((filePath) => [filePath, require.cache[filePath]]);
+  const warnings = [];
+  const errors = [];
+  let listCalls = 0;
+  let delayCount = 0;
+  installModuleMock(bucketUtilitiesPath, {
+    streamToString: async () => '{"watts":[100]}',
+    moveActivityFileToOutputBucket: async () => {},
+  });
+  installModuleMock(processRideDataPath, { processRideData: async () => {} });
+  delete require.cache[watcherPath];
+  const watcher = require(watcherPath);
+  const originalSetTimeout = global.setTimeout;
+  const originalLog = console.log;
+  const originalError = console.error;
+  global.setTimeout = (callback, milliseconds) => {
+    assert.equal(milliseconds, 10_000);
+    setImmediate(() => {
+      if (++delayCount === 4) watcher.shutdown();
+      callback();
+    });
+    return 1;
+  };
+  console.log = () => {};
+  console.error = (...args) => errors.push(args);
+  t.after(() => {
+    global.setTimeout = originalSetTimeout;
+    console.log = originalLog;
+    console.error = originalError;
+    restoreModules(previousModules, paths);
+  });
+
+  const fastify = {
+    s3Client: {
+      send: async (command) => {
+        if (command instanceof ListObjectsV2Command) {
+          listCalls += 1;
+          if (listCalls === 1) return {};
+          if (listCalls === 2) {
+            return { Contents: [{ Key: 'activities/input/claim-fails.json' }] };
+          }
+          if (listCalls === 3) {
+            return { Contents: [{ Key: 'activities/input/process-fails.json' }] };
+          }
+          throw new Error('listing failed');
+        }
+        if (command instanceof CopyObjectCommand
+          && command.input.Key.endsWith('claim-fails.json')) {
+          throw new Error('claim failed');
+        }
+        if (command instanceof GetObjectCommand) {
+          throw new Error('download failed');
+        }
+        return {};
+      },
+    },
+    log: { warn: (message) => warnings.push(message) },
+  };
+
+  await watcher.watchForBucketItems(fastify);
+  assert.ok(warnings.some((message) => message.includes('claim failed')));
+  assert.ok(errors.some(([message]) => message.includes('Error processing file')));
+  assert.ok(errors.some(([message]) => message.includes('Error listing bucket items')));
+});

@@ -87,11 +87,12 @@ function createHarness(overrides = {}) {
 }
 
 test('handles weight, bike, zone, settings, and goal reads', async (t) => {
+  let trackerRows = [{ weight: 70 }];
   let bikeRows = [];
   let settingRows = [{ property: 'FTP', propertyvalue: 250 }];
   let goalRows = [{ goalid: 0, week: 50 }];
   const harness = createHarness({
-    getWeightTrackerData: async () => ({ rows: [{ weight: 70 }] }),
+    getWeightTrackerData: async () => ({ rows: trackerRows }),
     getWeightPeriodData: async (_fastify, _rider, period) => [{ period }],
     query: async (query) => {
       const normalizedQuery = query.toLowerCase();
@@ -112,6 +113,8 @@ test('handles weight, bike, zone, settings, and goal reads', async (t) => {
   await harness.fastify.register(harness.route);
 
   assert.deepEqual(JSON.parse((await harness.fastify.inject('/weighttracker')).body), { weight: 70 });
+  trackerRows = [];
+  assert.deepEqual(JSON.parse((await harness.fastify.inject('/weighttracker')).body), {});
   assert.deepEqual(JSON.parse((await harness.fastify.inject('/weight/month')).body), [{ period: 'month' }]);
   assert.deepEqual(JSON.parse((await harness.fastify.inject('/bikes')).body), []);
   bikeRows = [{ bikeid: 1, bikename: 'Road' }];
@@ -123,6 +126,7 @@ test('handles weight, bike, zone, settings, and goal reads', async (t) => {
 
 test('validates and writes weights, tags, assignments, and settings', async (t) => {
   const calls = [];
+  let settingRows = [{ property: 'FTP' }];
   const harness = createHarness({
     upsertWeight: async (...args) => {
       calls.push(['upsertWeight', ...args]);
@@ -143,6 +147,7 @@ test('validates and writes weights, tags, assignments, and settings', async (t) 
     },
     query: async (query, params) => {
       calls.push([query, params]);
+      if (query.includes('INSERT INTO riderpropertyvalues')) return { rows: settingRows };
       return { rows: [{ property: 'FTP' }] };
     },
   });
@@ -161,6 +166,15 @@ test('validates and writes weights, tags, assignments, and settings', async (t) 
   assert.equal((await harness.fastify.inject({
     method: 'POST', url: '/addWeight', payload: { date: 'invalid', weight: 70, bodyfatfraction: 0, bodyh2ofraction: 0 },
   })).statusCode, 400);
+  assert.equal((await harness.fastify.inject({
+    method: 'POST', url: '/addWeight', payload: { date: '2025-01-02', weight: -1, bodyfatfraction: 0, bodyh2ofraction: 0 },
+  })).statusCode, 400);
+  assert.equal((await harness.fastify.inject({
+    method: 'POST', url: '/addWeight', payload: { date: '2025-01-02', weight: 70, bodyfatfraction: 'bad', bodyh2ofraction: 0 },
+  })).statusCode, 400);
+  assert.equal((await harness.fastify.inject({
+    method: 'POST', url: '/addWeight', payload: { date: '2025-01-02', weight: null, bodyfatfraction: 0, bodyh2ofraction: 0 },
+  })).statusCode, 400);
   const weight = await harness.fastify.inject({
     method: 'POST',
     url: '/addWeight',
@@ -178,6 +192,17 @@ test('validates and writes weights, tags, assignments, and settings', async (t) 
   assert.equal((await harness.fastify.inject({
     method: 'POST', url: '/user/addTag', payload: { name: '', description: '' },
   })).statusCode, 400);
+  for (const payload of [
+    { name: null, description: '' },
+    { name: 7, description: '' },
+    { name: 'commute', description: 7 },
+    { name: 'commute', description: null },
+    { name: 'commute', description: 'x'.repeat(256) },
+  ]) {
+    assert.equal((await harness.fastify.inject({
+      method: 'POST', url: '/user/addTag', payload,
+    })).statusCode, 400);
+  }
 
   const assignment = await harness.fastify.inject({
     method: 'POST',
@@ -191,9 +216,30 @@ test('validates and writes weights, tags, assignments, and settings', async (t) 
     url: '/user/saveTagAssignments',
     payload: { locationId: 3, assignmentId: 4, tags: [''] },
   })).statusCode, 400);
+  for (const payload of [
+    { locationId: 'bad', assignmentId: 4, tags: ['commute'] },
+    { locationId: 3, assignmentId: 'bad', tags: ['commute'] },
+    { locationId: 3, assignmentId: 4, tags: 'commute' },
+  ]) {
+    assert.equal((await harness.fastify.inject({
+      method: 'POST', url: '/user/saveTagAssignments', payload,
+    })).statusCode, 400);
+  }
+  harness.setRiderId('invalid');
+  assert.equal((await harness.fastify.inject({
+    method: 'POST',
+    url: '/user/saveTagAssignments',
+    payload: { locationId: 3, assignmentId: 4, tags: ['commute'] },
+  })).statusCode, 400);
+  harness.setRiderId(7);
   assert.equal((await harness.fastify.inject({
     method: 'DELETE', url: '/user/removeTag', payload: { name: 'commute' },
   })).statusCode, 200);
+  for (const name of ['', 7, 'x'.repeat(31)]) {
+    assert.equal((await harness.fastify.inject({
+      method: 'DELETE', url: '/user/removeTag', payload: { name },
+    })).statusCode, 400);
+  }
 
   const stringSetting = await harness.fastify.inject({
     method: 'POST', url: '/user/addUserSettingValue', payload: { property: 'note', value: 'text' },
@@ -205,6 +251,49 @@ test('validates and writes weights, tags, assignments, and settings', async (t) 
   });
   assert.equal(numericSetting.statusCode, 200);
   assert.equal(calls.at(-1)[1][2], 250);
+  for (const value of [null, '']) {
+    const stringValue = await harness.fastify.inject({
+      method: 'POST', url: '/user/addUserSettingValue', payload: { property: 'note', value },
+    });
+    assert.equal(stringValue.statusCode, 200);
+    assert.equal(calls.at(-1)[1][2], null);
+  }
+  settingRows = [];
+  assert.equal((await harness.fastify.inject({
+    method: 'POST', url: '/user/addUserSettingValue', payload: { property: 'note', value: '' },
+  })).statusCode, 200);
+});
+
+test('validates rider goals and rolls back failed transactional writes', async (t) => {
+  const harness = createHarness({
+    clientQuery: async (query) => {
+      if (query.includes('INSERT INTO ridergoals')) throw new Error('write failed');
+      return { rows: [] };
+    },
+  });
+  const originalError = console.error;
+  console.error = () => {};
+  t.after(async () => {
+    console.error = originalError;
+    harness.restore();
+    await harness.fastify.close();
+  });
+  await harness.fastify.register(harness.route);
+
+  const validGoal = { ridergoalid: 0, goalid: 1, week: 2, month: 3, year: 2025 };
+  for (const field of ['goalid', 'week', 'month', 'year']) {
+    const invalidGoal = { ...validGoal, [field]: -1 };
+    assert.equal((await harness.fastify.inject({
+      method: 'POST', url: '/user/addUpdateGoal', payload: invalidGoal,
+    })).statusCode, 400, field);
+  }
+  assert.equal((await harness.fastify.inject({
+    method: 'POST',
+    url: '/user/addUpdateGoal',
+    payload: validGoal,
+  })).statusCode, 500);
+  assert.ok(harness.clientCalls.some(([query]) => query === 'ROLLBACK'));
+  assert.ok(harness.clientCalls.some(([query]) => query === 'release'));
 });
 
 test('refreshes power curves and persists rider goals transactionally', async (t) => {

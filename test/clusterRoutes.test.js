@@ -238,3 +238,74 @@ test('returns validation and operation errors for cluster mutations', async (t) 
     payload: { startyear: 2020, endyear: 2025, clustercount: 3, fields: 'distance', active: true },
   })).statusCode, 500);
 });
+
+test('covers malformed cluster read results and query validation branches', async (t) => {
+  let failQuery;
+  const harness = createHarness(Object.fromEntries(queryNames.map((name) => [
+    name,
+    async () => {
+      if (failQuery === name) throw new Error('database unavailable');
+      if (name === 'getClusterDefinition') return [];
+      if (['getRidesforCluster', 'getRidesforCentroid', 'getClusterCentroidDefinitions',
+        'getDistinctClusterCentroids', 'getAllClusterDefinitions'].includes(name)) {
+        return null;
+      }
+      return [];
+    },
+  ])));
+  const originalError = console.error;
+  console.error = () => {};
+  t.after(async () => {
+    console.error = originalError;
+    harness.restore();
+    await harness.fastify.close();
+  });
+  await harness.fastify.register(harness.route);
+
+  for (const url of [
+    '/cluster/getRidesByCluster?clusterId=4&cluster=1',
+    '/cluster/getRidesByCentroid?clusterId=4',
+    '/cluster/allClusterCentroids',
+    '/cluster/distinctClusterCentroids',
+    '/cluster/getClusterDefinition?clusterId=4',
+    '/cluster/getAllClusterDefinitions',
+  ]) {
+    const response = await harness.fastify.inject(url);
+    assert.equal(response.statusCode, 200, url);
+    assert.deepEqual(JSON.parse(response.body), [], url);
+  }
+
+  const invalidRequests = [
+    { url: '/cluster/getRidesByCluster?clusterId=x&cluster=1' },
+    { url: '/cluster/getRidesByCluster?clusterId=4&cluster=x' },
+    { url: '/cluster/getClusterDefinition?clusterId=x' },
+    { url: '/cluster/cluster?clusterid=x' },
+    { url: '/cluster/setActive?clusterid=x' },
+    { url: '/cluster/delete?clusterid=x' },
+    { method: 'POST', url: '/cluster/centroid/name', payload: { clusterId: 'x', cluster: 1, name: 'x' } },
+    { method: 'POST', url: '/cluster/centroid/name', payload: { clusterId: 4, cluster: 'x', name: 'x' } },
+    { method: 'POST', url: '/cluster/centroid/name', payload: { clusterId: 4, cluster: 1, name: 7 } },
+    { method: 'POST', url: '/cluster/centroid/color', payload: { clusterId: 'x', cluster: 1, color: '#123456' } },
+    { method: 'POST', url: '/cluster/centroid/color', payload: { clusterId: 4, cluster: 'x', color: '#123456' } },
+    { method: 'POST', url: '/cluster/centroid/color', payload: { clusterId: 4, cluster: 1, color: 7 } },
+    { method: 'POST', url: '/cluster/update', payload: { clusterId: 'x' } },
+    { method: 'POST', url: '/cluster/update', payload: { startyear: 'x' } },
+    { method: 'POST', url: '/cluster/update', payload: { startyear: 2020, endyear: 'x' } },
+    { method: 'POST', url: '/cluster/update', payload: { startyear: 2020, endyear: 2025, clustercount: 'x' } },
+    { method: 'POST', url: '/cluster/update', payload: { startyear: 2020, endyear: 2025, clustercount: 3, fields: 7 } },
+    { method: 'POST', url: '/cluster/update', payload: { startyear: 2020, endyear: 2025, clustercount: 3, fields: 'distance', active: 'true' } },
+  ];
+  for (const request of invalidRequests) {
+    assert.equal((await harness.fastify.inject(request)).statusCode, 400, request.url);
+  }
+
+  for (const [name, url] of [
+    ['getRidesforCluster', '/cluster/getRidesByCluster?clusterId=4&cluster=1'],
+    ['getRidesforCentroid', '/cluster/getRidesByCentroid?clusterId=4'],
+    ['getClusterCentroidDefinitions', '/cluster/allClusterCentroids'],
+    ['getDistinctClusterCentroids', '/cluster/distinctClusterCentroids'],
+  ]) {
+    failQuery = name;
+    assert.equal((await harness.fastify.inject(url)).statusCode, 500, url);
+  }
+});
