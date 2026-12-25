@@ -44,7 +44,7 @@ const calculatePowerCurve = async (fastify, riderId, rideid) => {
     const { rows } = await fastify.pg.query(query, params);
 
     if(!Array.isArray(rows) || rows.length === 0){
-        throw new Error(`No power data found for riderid: ${riderid} rideId: ${rideid}`);
+        throw new Error(`No power data found for riderid: ${riderId} rideId: ${rideid}`);
     }
 
     const compressedBuffer = rows[0].watts; // Buffer from PostgreSQL
@@ -133,7 +133,7 @@ const calculatePowerCurve = async (fastify, riderId, rideid) => {
     return updatesMade
   } catch (err) {
     console.error(
-      `Database error in calculatePowerCurve for rideid: ${rideid} rideid: ${rideid}`,
+      `Database error in calculatePowerCurve for riderid: ${riderId} rideid: ${rideid}`,
       err
     );
   }
