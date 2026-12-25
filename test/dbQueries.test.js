@@ -1,6 +1,28 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { getDashboard, getRidesHistory, getRidesSearch, refreshPowerCurveForYear } = require('../db/dbQueries');
+const {
+  getDashboard,
+  getCummulatives,
+  getCummulativesByYear,
+  getFirstSegmentEffortDate,
+  getMonthAndDOM,
+  getYearAndMonth,
+  getYearAndDOW,
+  getWeightPeriodData,
+  getWeightTrackerData,
+  getRidesHistory,
+  getRidesSearch,
+  getStarredSegments,
+  processSegmentEfforts,
+  processRideSegments,
+  refreshPowerCurveForYear,
+  updateSegmentStats,
+  updateStarredSegments,
+  upsertWeight,
+  upsertRides,
+  upsertStarredSegment,
+  upsertStarredSegmentEffort,
+} = require('../db/dbQueries');
 
 const createFastify = (query) => ({ pg: { query } });
 
@@ -35,4 +57,226 @@ test('reports an empty yearly power-curve result with its rider and year', async
     refreshPowerCurveForYear(createFastify(async () => ({ rows: [] })), 7, 2024),
     /No power data found for riderid: 7 year: 2024/,
   );
+});
+
+test('covers segment-date and starred-segment query result branches', async () => {
+  const earliestDate = new Date('2024-01-02T03:04:05.000Z');
+  assert.equal(
+    await getFirstSegmentEffortDate(createFastify(async () => ({ rows: [{ earliestdate: earliestDate }] })), 7, 9),
+    earliestDate,
+  );
+  assert.equal(await getFirstSegmentEffortDate(createFastify(async () => ({ rows: [] })), 7, 9), null);
+  assert.equal(
+    await getFirstSegmentEffortDate(createFastify(async () => ({ rows: [{ earliestdate: null }] })), 7, 9),
+    null,
+  );
+  await assert.rejects(
+    getFirstSegmentEffortDate(createFastify(async () => { throw new Error('offline'); }), 7, 9),
+    /Database error fetching getFirstSegmentEffortDate.*offline/,
+  );
+  await assert.rejects(
+    getFirstSegmentEffortDate(createFastify(async () => ({ rows: [] })), 7, '9'),
+    /segmentId must be an integer/,
+  );
+
+  const segments = [{ id: 9, name: 'Hill' }];
+  assert.deepEqual(await getStarredSegments(createFastify(async () => ({ rows: segments })), 7), segments);
+  await assert.rejects(
+    getStarredSegments(createFastify(async () => ({ rows: null })), 7),
+    /Invalid data for getStarredSegments/,
+  );
+  await assert.rejects(
+    getStarredSegments(createFastify(async () => { throw new Error('offline'); }), 7),
+    /Database error fetching getStarredSegments.*offline/,
+  );
+});
+
+test('skips malformed segment efforts without querying PostgreSQL', async () => {
+  let queryCount = 0;
+  const fastify = createFastify(async () => {
+    queryCount++;
+    return { rows: [], rowCount: 0 };
+  });
+
+  assert.equal(await upsertStarredSegmentEffort(fastify, 7, null), false);
+  assert.equal(await upsertStarredSegmentEffort(fastify, 7, {}), false);
+  assert.equal(queryCount, 0);
+});
+
+test('skips inserts for existing rides, segments, and efforts', async () => {
+  const calls = [];
+  const fastify = createFastify(async (...args) => {
+    calls.push(args);
+    return { rows: [{ id: 1 }], rowCount: 1 };
+  });
+
+  assert.deepEqual(await upsertRides(fastify, 7, [{ id: 123 }], 2581), []);
+  await upsertStarredSegment(fastify, 7, { id: 9 });
+  await upsertStarredSegmentEffort(fastify, 7, { id: 10, segment: { id: 9 } });
+  assert.equal(calls.length, 3);
+});
+
+test('skips segment-stat updates when converted values are incomplete', async (t) => {
+  const originalError = console.error;
+  console.error = () => {};
+  t.after(() => {
+    console.error = originalError;
+  });
+
+  let queryCount = 0;
+  const fastify = createFastify(async () => {
+    queryCount++;
+    return { rows: [], rowCount: 0 };
+  });
+
+  await updateSegmentStats(fastify, 7, { id: 9 });
+  assert.equal(queryCount, 0);
+  assert.equal(await processRideSegments(fastify, 7, {}, { accesstoken: 'token' }), undefined);
+});
+
+test('skips absent and unstarred Strava segment data', async (t) => {
+  let queryCount = 0;
+  const fastify = createFastify(async () => {
+    queryCount++;
+    return { rows: [], rowCount: 0 };
+  });
+  const tokens = { accesstoken: 'token' };
+  const originalError = console.error;
+  console.error = () => {};
+  t.after(() => {
+    console.error = originalError;
+  });
+
+  assert.equal(await updateStarredSegments(fastify, 7, null, tokens), false);
+  assert.equal(await updateStarredSegments(fastify, 7, {}, tokens), false);
+  assert.equal(await processSegmentEfforts(fastify, 7, null), undefined);
+  assert.equal(await processSegmentEfforts(fastify, 7, {}), undefined);
+  assert.equal(await processSegmentEfforts(fastify, 7, [null]), undefined);
+  assert.equal(await processRideSegments(fastify, 7, null, tokens), false);
+  assert.equal(
+    await processRideSegments(fastify, 7, {
+      segment_efforts: [{ segment: { starred: false } }, null],
+    }, tokens),
+    undefined,
+  );
+  assert.equal(await updateStarredSegments(fastify, 7, [null], tokens), undefined);
+  assert.equal(queryCount, 0);
+});
+
+test('covers weight-query period normalization and database error wrapping', async () => {
+  const calls = [];
+  const rows = [{ weight: 70 }];
+  const fastify = createFastify(async (...args) => {
+    calls.push(args);
+    return { rows };
+  });
+
+  assert.deepEqual(await getWeightTrackerData(fastify, 7), { rows });
+  assert.deepEqual(await getWeightPeriodData(fastify, 7, ' YEAR '), rows);
+  assert.deepEqual(calls[1][1], [7, 'year']);
+  await getWeightPeriodData(fastify, 7, 2024);
+  assert.deepEqual(calls[2][1], [7, 'month']);
+
+  await assert.rejects(
+    getWeightTrackerData(createFastify(async () => { throw new Error('offline'); }), 7),
+    /Database error fetching getWeightTrackerData with riderId 7: offline/,
+  );
+  await assert.rejects(
+    getWeightPeriodData(createFastify(async () => ({ rows: null })), 7, 'week'),
+    /Database error fetching getWeightPeriodData with riderId 7: Invalid data/,
+  );
+  await assert.rejects(
+    getWeightPeriodData(createFastify(async () => { throw new Error('offline'); }), 7, 'week'),
+    /Database error fetching getWeightPeriodData with riderId 7: offline/,
+  );
+});
+
+test('validates every weight-upsert input and logs database errors', async (t) => {
+  const originalError = console.error;
+  console.error = () => {};
+  t.after(() => {
+    console.error = originalError;
+  });
+
+  const fastify = createFastify(async () => ({ rows: [{ weight: 70 }] }));
+  const validArgs = [fastify, 7, '2024-01-01', 70, 0.2, 0.5];
+  assert.deepEqual(await upsertWeight(...validArgs), { rows: [{ weight: 70 }] });
+  await assert.rejects(upsertWeight(fastify, '7', ...validArgs.slice(2)), /riderId must be valid/);
+  await assert.rejects(upsertWeight(fastify, 7, 'invalid', ...validArgs.slice(3)), /date must be valid/);
+  await assert.rejects(upsertWeight(fastify, 7, validArgs[2], NaN, 0.2, 0.5), /weight must be valid/);
+  await assert.rejects(upsertWeight(fastify, 7, validArgs[2], 70, NaN, 0.5), /bodyfatfraction must be valid/);
+  await assert.rejects(upsertWeight(fastify, 7, validArgs[2], 70, 0.2, NaN), /bodyh2ofraction must be valid/);
+
+  assert.equal(
+    await upsertWeight(
+      createFastify(async () => { throw new Error('offline'); }),
+      ...validArgs.slice(1),
+    ),
+    undefined,
+  );
+});
+
+test('covers cumulative query validation and malformed database results', async () => {
+  assert.deepEqual(await getCummulatives(createFastify(async () => ({ rows: [] })), 7), []);
+  await assert.rejects(
+    getCummulatives(createFastify(async () => ({ rows: null })), 7),
+    /Database error fetching getCummulatives.*Invalid data/,
+  );
+  await assert.rejects(
+    getCummulatives(createFastify(async () => { throw new Error('offline'); }), 7),
+    /Database error fetching getCummulatives.*offline/,
+  );
+
+  const calls = [];
+  const fastify = createFastify(async (...args) => {
+    calls.push(args);
+    return { rows: [] };
+  });
+  assert.deepEqual(await getCummulativesByYear(fastify, 7, []), []);
+  assert.deepEqual(calls[0][1], [7, []]);
+  await assert.rejects(getCummulativesByYear(fastify, 7, '2024'), /years values must be an array/);
+  await assert.rejects(getCummulativesByYear(fastify, 7, [2024, '2025']), /years values must be integers/);
+  await assert.rejects(
+    getCummulativesByYear(createFastify(async () => ({ rows: null })), 7, [2024]),
+    /Database error fetching getCummulativesByYear.*Invalid data/,
+  );
+  await assert.rejects(
+    getCummulativesByYear(createFastify(async () => { throw new Error('offline'); }), 7, [2024]),
+    /Database error fetching getCummulativesByYear.*offline/,
+  );
+
+  await assert.rejects(
+    getYearAndMonth(createFastify(async () => ({ rows: null })), 7),
+    /Database error fetching getYearAndMonth.*Invalid data/,
+  );
+  await assert.rejects(
+    getYearAndMonth(createFastify(async () => { throw new Error('offline'); }), 7),
+    /Database error fetching getYearAndMonth.*offline/,
+  );
+});
+
+test('covers dashboard and date-aggregate result validation', async () => {
+  await assert.rejects(
+    getDashboard(createFastify(async () => ({ rows: [] })), 7),
+    /Database error fetching getDashboard.*Invalid data/,
+  );
+  await assert.rejects(
+    getDashboard(createFastify(async () => { throw new Error('offline'); }), 7),
+    /Database error fetching getDashboard.*offline/,
+  );
+
+  for (const [query, name] of [
+    [getYearAndDOW, 'getYearAndDOW'],
+    [getMonthAndDOM, 'getMonthAndDOM'],
+  ]) {
+    assert.deepEqual(await query(createFastify(async () => ({ rows: [] })), 7), []);
+    await assert.rejects(
+      query(createFastify(async () => ({ rows: null })), 7),
+      new RegExp(`Database error fetching ${name}.*Invalid data`),
+    );
+    await assert.rejects(
+      query(createFastify(async () => { throw new Error('offline'); }), 7),
+      new RegExp(`Database error fetching ${name}.*offline`),
+    );
+  }
 });
