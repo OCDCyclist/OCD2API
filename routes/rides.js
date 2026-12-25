@@ -34,6 +34,7 @@ const {
 
 const { isValidYear, isValidDate } = require('../utility/general');
 const { parseBoolean } = require('../utility/general');
+const { rideDetailContract, rideMetricsContract } = require('../contracts/ride-schemas');
 
 async function ridesRoutes(fastify, options) {
 
@@ -344,7 +345,16 @@ async function ridesRoutes(fastify, options) {
   });
 
 
-  fastify.get('/ride/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/:rideid', {
+    preValidation: [fastify.authenticate],
+    schema: {
+      tags: ['rides'],
+      operationId: 'getRideById',
+      summary: 'Get ride details',
+      security: [{ bearerAuth: [] }],
+    },
+    config: { openapi: rideDetailContract },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const { rideid } = request.params;
 
@@ -409,7 +419,16 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/metrics/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/metrics/:rideid', {
+    preValidation: [fastify.authenticate],
+    schema: {
+      tags: ['rides'],
+      operationId: 'getRideMetricsById',
+      summary: 'Get ride metrics',
+      security: [{ bearerAuth: [] }],
+    },
+    config: { openapi: rideMetricsContract },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { rideid } = request.params;
 
