@@ -141,6 +141,72 @@ test('serves ride listings, history, metrics, and similar-ride endpoints', async
   assert.ok(harness.calls.some(([name]) => name === 'getRideHRR'));
 });
 
+test('preserves ride detail and metric response payloads', async (t) => {
+  let rideDetail = {
+    rideid: 1,
+    date: '2024-06-01T12:00:00.000Z',
+    distance: 25.5,
+    speedavg: 15.2,
+    speedmax: 30,
+    cadence: 80,
+    hravg: 120,
+    hrmax: 160,
+    title: 'Morning ride',
+    poweravg: 150,
+    powermax: 300,
+    bikeid: null,
+    bikename: 'no bike',
+    stravaname: 'no bike',
+    stravaid: null,
+    comment: null,
+    elevationgain: 500,
+    elapsedtime: 3600,
+    powernormalized: 155,
+    intensityfactor: 0.8,
+    tss: 64,
+    matches: null,
+    trainer: 0,
+    elevationloss: 450,
+    datenotime: null,
+    device_name: null,
+    fracdim: 1.2,
+    tags: 'commute',
+    calculated_weight_kg: null,
+    cluster: null,
+    hrzones: [100, 120, 140],
+    powerzones: [100, 150, 200],
+    cadencezones: [60, 80, 100],
+  };
+  const metrics = [{
+    metric: 'watts',
+    period: 30,
+    metric_value: 225,
+    starttime: '2024-06-01T12:15:00.000Z',
+  }];
+  const harness = createHarness({
+    getRideById: () => rideDetail,
+    getRideMetricsById: metrics,
+  });
+  t.after(async () => {
+    harness.restore();
+    await harness.fastify.close();
+  });
+  await harness.fastify.register(harness.route);
+
+  const detailResponse = await harness.fastify.inject('/ride/1');
+  assert.equal(detailResponse.statusCode, 200);
+  assert.deepEqual(JSON.parse(detailResponse.body), rideDetail);
+
+  const metricsResponse = await harness.fastify.inject('/ride/metrics/1');
+  assert.equal(metricsResponse.statusCode, 200);
+  assert.deepEqual(JSON.parse(metricsResponse.body), metrics);
+
+  rideDetail = {};
+  const emptyRideResponse = await harness.fastify.inject('/ride/1');
+  assert.equal(emptyRideResponse.statusCode, 200);
+  assert.deepEqual(JSON.parse(emptyRideResponse.body), {});
+});
+
 test('validates ride query parameters and normalizes empty query results', async (t) => {
   const harness = createHarness({
     getRidesLastMonth: { unexpected: true },

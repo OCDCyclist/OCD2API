@@ -10,6 +10,10 @@ module.exports = {
         name: 'system',
         description: 'API access and service status.',
       },
+      {
+        name: 'rides',
+        description: 'Ride detail and metrics.',
+      },
     ],
     components: {
       securitySchemes: {
@@ -21,11 +25,17 @@ module.exports = {
       },
     },
   },
-  transform: ({ schema = {}, url }) => ({
-    schema: {
+  transform: ({ schema = {}, url, route }) => {
+    const transformedSchema = {
       ...schema,
-      hide: schema.hide ?? Object.keys(schema).length === 0,
-    },
-    url,
-  }),
+      ...route?.config?.openapi,
+    };
+    return {
+      schema: {
+        ...transformedSchema,
+        hide: transformedSchema.hide ?? Object.keys(transformedSchema).length === 0,
+      },
+      url,
+    };
+  },
 };

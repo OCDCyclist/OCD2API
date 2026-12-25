@@ -21,6 +21,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ride/{rideid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get ride details */
+        get: operations["getRideById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/metrics/{rideid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get ride metrics */
+        get: operations["getRideMetricsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -49,6 +83,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    getRideById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rideid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride detail, or an empty object when no ride is found. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": ({
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster: string | null;
+                        hrzones: number[];
+                        powerzones: number[];
+                        cadencezones: number[];
+                    } & {
+                        [key: string]: unknown;
+                    }) | Record<string, never>;
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRideMetricsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rideid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Metric rows for the ride. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": ({
+                        /** @enum {string} */
+                        metric: "altitude" | "altitudeHigh" | "altitudeLow" | "cadence" | "heartrate" | "normalized" | "tempAvg" | "tempMax" | "tempMin" | "velocity_smooth" | "watts";
+                        period: number;
+                        metric_value: number;
+                        starttime: string;
+                    } & {
+                        [key: string]: unknown;
+                    })[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

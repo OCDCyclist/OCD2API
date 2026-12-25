@@ -42,12 +42,366 @@
           }
         }
       }
+    },
+    "/ride/{rideid}": {
+      "get": {
+        "operationId": "getRideById",
+        "summary": "Get ride details",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride detail, or an empty object when no ride is found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride detail, or an empty object when no ride is found.",
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "required": [
+                        "rideid",
+                        "date",
+                        "distance",
+                        "speedavg",
+                        "speedmax",
+                        "cadence",
+                        "hravg",
+                        "hrmax",
+                        "title",
+                        "poweravg",
+                        "powermax",
+                        "bikeid",
+                        "bikename",
+                        "stravaname",
+                        "stravaid",
+                        "comment",
+                        "elevationgain",
+                        "elapsedtime",
+                        "powernormalized",
+                        "intensityfactor",
+                        "tss",
+                        "matches",
+                        "trainer",
+                        "elevationloss",
+                        "datenotime",
+                        "device_name",
+                        "fracdim",
+                        "tags",
+                        "calculated_weight_kg",
+                        "cluster",
+                        "hrzones",
+                        "powerzones",
+                        "cadencezones"
+                      ],
+                      "properties": {
+                        "rideid": {
+                          "type": "integer"
+                        },
+                        "date": {
+                          "type": "string"
+                        },
+                        "distance": {
+                          "type": "number"
+                        },
+                        "speedavg": {
+                          "type": "number"
+                        },
+                        "speedmax": {
+                          "type": "number"
+                        },
+                        "cadence": {
+                          "type": "number"
+                        },
+                        "hravg": {
+                          "type": "number"
+                        },
+                        "hrmax": {
+                          "type": "number"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "poweravg": {
+                          "type": "number"
+                        },
+                        "powermax": {
+                          "type": "number"
+                        },
+                        "bikeid": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "bikename": {
+                          "type": "string"
+                        },
+                        "stravaname": {
+                          "type": "string"
+                        },
+                        "stravaid": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "comment": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "elevationgain": {
+                          "type": "number"
+                        },
+                        "elapsedtime": {
+                          "type": "number"
+                        },
+                        "powernormalized": {
+                          "type": "number"
+                        },
+                        "intensityfactor": {
+                          "type": "number"
+                        },
+                        "tss": {
+                          "type": "number"
+                        },
+                        "matches": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "trainer": {
+                          "type": "integer"
+                        },
+                        "elevationloss": {
+                          "type": "number"
+                        },
+                        "datenotime": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "device_name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "fracdim": {
+                          "type": "number"
+                        },
+                        "tags": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "calculated_weight_kg": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "cluster": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "hrzones": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "powerzones": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "cadencezones": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "maxProperties": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/metrics/{rideid}": {
+      "get": {
+        "operationId": "getRideMetricsById",
+        "summary": "Get ride metrics",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metric rows for the ride.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Metric rows for the ride.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "required": [
+                      "metric",
+                      "period",
+                      "metric_value",
+                      "starttime"
+                    ],
+                    "properties": {
+                      "metric": {
+                        "type": "string",
+                        "enum": [
+                          "altitude",
+                          "altitudeHigh",
+                          "altitudeLow",
+                          "cadence",
+                          "heartrate",
+                          "normalized",
+                          "tempAvg",
+                          "tempMax",
+                          "tempMin",
+                          "velocity_smooth",
+                          "watts"
+                        ]
+                      },
+                      "period": {
+                        "type": "number"
+                      },
+                      "metric_value": {
+                        "type": "number"
+                      },
+                      "starttime": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "tags": [
     {
       "name": "system",
       "description": "API access and service status."
+    },
+    {
+      "name": "rides",
+      "description": "Ride detail and metrics."
     }
   ]
 }
