@@ -134,6 +134,91 @@ test('serves cumulatives, streaks, milestone, and rider summary endpoints', asyn
   assert.equal((await fastify.inject('/ocds/yearandmonth')).statusCode, 400);
 });
 
+test('covers validation, malformed-result, and database-error branches across summary routes', async (t) => {
+  const queryNames = [
+    'getCummulativesByYear',
+    'getYearAndMonth',
+    'getYearAndDOW',
+    'getMonthAndDOM',
+    'getStreaks_1_day',
+    'getStreaks_7days200',
+    'getMilestoness_TenK',
+    'getOutdoorIndoor',
+    'getOutdoorIndoorYearMonth',
+    'getRideDayFractions',
+    'getRiderCenturies',
+    'getRiderCenturiesDetail',
+  ];
+  const endpoints = [
+    '/ocds/cummulatives?years=2024',
+    '/ocds/yearandmonth',
+    '/ocds/yearanddow',
+    '/ocds/monthanddom',
+    '/ocds/streaks/1',
+    '/ocds/streaks/7days200',
+    '/ocds/milestones/TenK',
+    '/ocds/outdoorindoor',
+    '/ocds/outdoorindooryearmonth',
+    '/ocds/ridedayfractions',
+    '/ocds/centuries',
+    '/ocds/centuriesdetail',
+  ];
+  let outcome = 'malformed';
+  let riderId = '7';
+  const overrides = Object.fromEntries(queryNames.map((name) => [
+    name,
+    async () => {
+      if (outcome === 'error') throw new Error('database unavailable');
+      return outcome === 'malformed' ? { unexpected: true } : [];
+    },
+  ]));
+  const harness = mockDependencies({
+    ...overrides,
+    enqueueCummulativesRefresh: async () => {},
+    processExistingRideFile: async () => {},
+  });
+  const originalError = console.error;
+  console.error = () => {};
+  const fastify = fastifyFactory({ logger: false });
+  fastify.decorate('authenticate', async (request) => {
+    request.user = { riderId };
+  });
+  fastify.decorate('pg', { query: async () => ({ rows: [], rowCount: 1 }) });
+  t.after(async () => {
+    console.error = originalError;
+    harness.restore();
+    await fastify.close();
+  });
+  await fastify.register(harness.route);
+
+  for (const url of endpoints) {
+    const response = await fastify.inject(url);
+    assert.equal(response.statusCode, 200, `${url} malformed result`);
+    assert.deepEqual(JSON.parse(response.body), [], `${url} malformed result`);
+  }
+  assert.equal((await fastify.inject('/ocds/cummulatives')).statusCode, 200);
+
+  outcome = 'error';
+  for (const url of endpoints) {
+    assert.equal((await fastify.inject(url)).statusCode, 500, `${url} query error`);
+  }
+
+  riderId = 'invalid';
+  for (const url of endpoints) {
+    assert.equal((await fastify.inject(url)).statusCode, 400, `${url} invalid rider`);
+  }
+  assert.equal((await fastify.inject({
+    method: 'POST',
+    url: '/ocds/refresh/cummulatives',
+    payload: { date: '2025-01-02' },
+  })).statusCode, 400);
+  assert.equal((await fastify.inject({
+    method: 'POST',
+    url: '/ocds/reprocess/filename',
+    payload: { filename: 'ride.json' },
+  })).statusCode, 400);
+});
+
 test('queues cumulative refreshes and reprocesses named ride files', async (t) => {
   const calls = [];
   let enqueueError = false;
@@ -174,6 +259,10 @@ test('queues cumulative refreshes and reprocesses named ride files', async (t) =
   });
   await fastify.register(harness.route);
 
+  assert.equal((await fastify.inject({
+    method: 'POST',
+    url: '/ocds/refresh/cummulatives',
+  })).statusCode, 400);
   assert.equal((await fastify.inject({
     method: 'POST',
     url: '/ocds/refresh/cummulatives',

@@ -158,3 +158,147 @@ test('calculates and persists a power curve from compressed ride watts', async (
   assert.match(calls[1][0], /SET\s+power_curve/);
   assert.ok(calls.some(([query]) => /INSERT INTO\s+power_curve/.test(query)));
 });
+
+test('covers power curve comparisons, missing weights, and caught failures', async (t) => {
+  const originalError = console.error;
+  const errors = [];
+  console.error = (...args) => errors.push(args);
+  t.after(() => { console.error = originalError; });
+
+  const watts = compress([100], Uint16Array);
+  const calls = [];
+  const fastify = createFastify(async (query, params) => {
+    calls.push([query, params]);
+    if (query.includes('b.watts')) return { rows: [{ watts }] };
+    if (query.includes('getRiderWeight')) return { rows: [] };
+    if (query.includes('max_power_watts')) {
+      return { rows: [{ max_power_watts: 0 }], rowCount: 1 };
+    }
+    return { rows: [], rowCount: 1 };
+  });
+
+  assert.equal(await calculatePowerCurve(fastify, 7, 42), 1);
+  assert.ok(calls.some(([query]) => /INSERT INTO\s+power_curve/.test(query)));
+
+  for (const [result, message] of [
+    [{ rows: [] }, /No power data found for riderid: 7 rideId: 42/],
+    [{ rows: [{ watts: compress([100], Uint8Array) }] }, /multiple of 2/],
+  ]) {
+    await calculatePowerCurve(createFastify(async () => result), 7, 42);
+    assert.match(errors.at(-1)[1].message, message);
+  }
+
+  await calculatePowerCurve(createFastify(async () => { throw new Error('offline'); }), 7, 42);
+  assert.match(errors.at(-1)[1].message, /offline/);
+});
+
+test('covers malformed rider configuration results and zone conversion branches', async () => {
+  const malformedResults = [
+    [getRiderFTP, { rows: [] }, /getRiderFTP.*Invalid data/],
+    [getRiderMatchDefinitions, { rows: null }, /getRiderMatchDefinitions.*Invalid data/],
+    [getRiderHRRConfiguration, { rows: [] }, /getRiderHRRConfiguration.*Invalid data/],
+    [getRiderZones, { rows: null }, /getRiderZones.*Invalid data/],
+  ];
+
+  for (const [helper, result, expectedError] of malformedResults) {
+    await assert.rejects(helper(createFastify(async () => result), 7), expectedError);
+  }
+
+  const fastify = createFastify(async () => ({ rows: [] }));
+  assert.deepEqual(convertZonesToObject(fastify, [
+    { zonetype: 'Power', zonevalues: '1,2' },
+    { zonetype: 'Cadence', zonevalues: '3,4' },
+    { zonetype: 'HR', zonevalues: '5,6' },
+  ]), {
+    Power: [1, 2],
+    Cadence: [3, 4],
+    HR: [5, 6],
+  });
+});
+
+test('logs failures from metric and recovery writes and covers zone-array lengths', async (t) => {
+  const originalError = console.error;
+  const errors = [];
+  console.error = (...args) => errors.push(args);
+  t.after(() => { console.error = originalError; });
+
+  const fastify = createFastify(async () => { throw new Error('offline'); });
+  const metric = { metric: 'normalized', period: 30, metric_value: 200, startIndex: 2 };
+  const config = {
+    minPeakPower: 300,
+    minEffortDurationSec: 10,
+    minPeakHR: 170,
+    stopPedalingThreshold: 5,
+    maxHRRWindowSec: 60,
+    samplingRateHz: 1,
+  };
+  const recovery = {
+    start: 1,
+    end: 10,
+    idxPeakPower: 2,
+    idxHRPeak: 4,
+    idxStopPedaling: 6,
+  };
+
+  await insertMetrics(fastify, 42, [metric]);
+  await storeRideMetrics(fastify, 42, {
+    watts: { data: [100] },
+    heartrate: { data: [120] },
+    cadence: { data: [80] },
+    velocity_smooth: { data: [10] },
+    altitude: { data: [100] },
+    distance: { data: [1000] },
+    temp: { data: [20] },
+    latlng: { data: [[1, 2]] },
+    time: { data: [1] },
+  });
+  await updateNormalizedPowerMetric(fastify, 7, 42);
+  await upsertRiderHRRecoveryConfig(fastify, 7, config);
+  await upsertRideRecovery(fastify, 42, [recovery]);
+  await upsertRideRecovery(fastify, 42, null);
+  await updateRideZones(fastify, 42, [[1]]);
+  await updateRideZones(fastify, 42, [[1], [2]]);
+
+  assert.equal(errors.length, 7);
+
+  const calls = [];
+  const successfulFastify = createFastify(async (...args) => {
+    calls.push(args);
+    return { rows: [], rowCount: 1 };
+  });
+  await updateRideZones(successfulFastify, 42, [[1]]);
+  await updateRideZones(successfulFastify, 42, [[1], [2]]);
+  assert.deepEqual(calls.map(([, params]) => params), [
+    [42, [1], [], []],
+    [42, [1], [2], []],
+  ]);
+});
+
+test('validates Fastify dependencies and identifiers across database helpers', async () => {
+  const fastify = createFastify(async () => ({ rows: [] }));
+  const invalidFastifyCases = [
+    () => calculatePowerCurve({}, 7, 42),
+    () => getRiderFTP({}, 7),
+    () => getRiderMatchDefinitions({}, 7),
+    () => getRiderHRRConfiguration({}, 7),
+    () => getRiderZones({}, 7),
+    () => insertMetrics({}, 42, []),
+    () => storeRideMetrics({}, 42, {}),
+    () => updateNormalizedPowerMetric({}, 7, 42),
+    () => upsertRideMatch({}, 42, 'power', 30, 250, 2, 30, 200, 200, 210, 150),
+    () => updateRideZones({}, 42, [[1]]),
+    () => upsertRiderHRRecoveryConfig({}, 7, {}),
+    () => upsertRideRecovery({}, 42, [{ start: 1 }]),
+  ];
+
+  for (const call of invalidFastifyCases) {
+    await assert.rejects(call(), /fastify/i);
+  }
+
+  assert.throws(() => convertZonesToObject({}, []), /fastify/i);
+  await assert.rejects(calculatePowerCurve(fastify, '7', 42), /riderId must be an integer/);
+  await assert.rejects(calculatePowerCurve(fastify, 7, '42'), /rideid must be an integer/);
+  await assert.rejects(getRiderMatchDefinitions(fastify, '7'), /riderId must be an integer/);
+  await assert.rejects(getRiderHRRConfiguration(fastify, '7'), /riderId must be an integer/);
+  await assert.rejects(getRiderZones(fastify, '7'), /riderId must be an integer/);
+});
