@@ -1,4 +1,7 @@
-const { DateTime } = require('luxon'); // Add Luxon for date parsing
+import type { FastifyInstance } from 'fastify';
+import type { operations } from '../contracts/openapi';
+
+const { DateTime } = require('luxon');
 const { getTags, addTag, removeTag, assignTags} = require('../db/dbTagQueries');
  const { upsertWeight, getWeightTrackerData, getWeightPeriodData, getRiderPowerCurve, calculatePowerCurveMultiple } = require('../db/dbQueries');
 const {isRiderId, isLocationId, isAssignmentId, isValidTagArray} = require('../utility/general')
@@ -12,10 +15,40 @@ const {
   settingProperties,
 } = require('../contracts/api-schemas');
 
-async function userRoutes(fastify, options) {
-  // Define the user routes
+type ErrorResponse = { error: string };
+type OperationBody<Name extends keyof operations> =
+  operations[Name] extends { requestBody: { content: { 'application/json': infer Body } } }
+    ? Body
+    : never;
+type OperationReply<Name extends keyof operations, Status extends keyof operations[Name]['responses']> =
+  operations[Name]['responses'][Status] extends { content: { 'application/json': infer Reply } }
+    ? Reply
+    : never;
 
-  fastify.post('/addWeight', {
+function riderIdNumber(value: string | number): number | null {
+  const result = Number.parseInt(String(value), 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+type WeightTracker = OperationReply<'getWeightTracker', 200>;
+type NonEmptyWeightTracker = Exclude<WeightTracker, Record<string, never>>;
+type AvailableBike = OperationReply<'getAvailableBikes', 200>[number];
+type UserZone = OperationReply<'getUserZones', 200>[number];
+type UserSetting = OperationReply<'getUserSettings', 200>[number];
+type UserGoal = OperationReply<'getUserGoals', 200>[number];
+type SavedGoal = OperationReply<'addUpdateGoal', 200>;
+type RideIdRow = { rideid: number };
+
+async function userRoutes(fastify: FastifyInstance) {
+
+  fastify.post<{
+    Body: OperationBody<'addWeight'>;
+    Reply: OperationReply<'addWeight', 200> | ErrorResponse;
+  }>('/addWeight', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -51,8 +84,8 @@ async function userRoutes(fastify, options) {
       bodyh2ofraction,
     } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -103,7 +136,9 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/weighttracker', {
+  fastify.get<{
+    Reply: WeightTracker | ErrorResponse;
+  }>('/weighttracker', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -122,17 +157,17 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
     try {
-      const result = await getWeightTrackerData(fastify, riderId);
+      const result: { rows: NonEmptyWeightTracker[] } = await getWeightTrackerData(fastify, riderId);
 
       // If no rider weight tracking is found, return an empty object
       if (result.rows.length === 0) {
-        return reply.code(200).send({});
+        return reply.code(200).send({} as NonEmptyWeightTracker);
       }
 
       // Send the rider weight tracker data
@@ -144,7 +179,10 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/weight/:period', {
+  fastify.get<{
+    Params: { period: string };
+    Reply: OperationReply<'getWeightHistory', 200> | ErrorResponse;
+  }>('/weight/:period', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -173,8 +211,8 @@ async function userRoutes(fastify, options) {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const { period } = request.params;
 
-    const rideridtouse = parseInt(riderId, 10);
-    if (isNaN(rideridtouse)) {
+    const rideridtouse = riderIdNumber(riderId);
+    if (rideridtouse === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -190,7 +228,9 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/bikes', {
+  fastify.get<{
+    Reply: OperationReply<'getAvailableBikes', 200> | ErrorResponse;
+  }>('/bikes', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -208,8 +248,8 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -217,7 +257,7 @@ async function userRoutes(fastify, options) {
     const params = [id]; // Array to store query parameters (starting with riderId)
 
     try {
-      const { rows } = await fastify.pg.query(query, params);
+      const { rows } = await fastify.pg.query<AvailableBike>(query, params);
 
       // If no bikes are found, return an empty array
       if (rows.length === 0) {
@@ -233,7 +273,9 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/tags', {
+  fastify.get<{
+    Reply: OperationReply<'getUserTags', 200> | ErrorResponse;
+  }>('/user/tags', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -248,8 +290,8 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -259,11 +301,14 @@ async function userRoutes(fastify, options) {
 
     } catch (error) {
       console.error(`Error retrieving tags for riderid ${riderId}: `, error);
-      return reply.code(500).send({ error: `Error retrieving tags for riderid ${riderId}: ${error.message}}` });
+      return reply.code(500).send({ error: `Error retrieving tags for riderid ${riderId}: ${errorMessage(error)}}` });
     }
   });
 
-  fastify.post('/user/addTag', {
+  fastify.post<{
+    Body: OperationBody<'addTag'>;
+    Reply: OperationReply<'addTag', 200> | ErrorResponse;
+  }>('/user/addTag', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -295,8 +340,8 @@ async function userRoutes(fastify, options) {
       description
     } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -326,12 +371,15 @@ async function userRoutes(fastify, options) {
 
     } catch (error) {
       console.error(`Error adding tag for riderid ${riderId}: `, error);
-      return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${error.message}` });
+      return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${errorMessage(error)}` });
     }
 
   });
 
-  fastify.post('/user/saveTagAssignments', {
+  fastify.post<{
+    Body: OperationBody<'saveTagAssignments'>;
+    Reply: OperationReply<'saveTagAssignments', 200> | null | ErrorResponse;
+  }>('/user/saveTagAssignments', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -382,18 +430,21 @@ async function userRoutes(fastify, options) {
       return reply.code(200).send(tagsAdded.rows.length > 0 ? tagsAdded.rows : null);
     } catch (error) {
         console.error(`Error adding tag for riderid ${riderId}: `, error);
-        return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${error.message}` });
+        return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${errorMessage(error)}` });
     }
   });
 
-  fastify.delete('/user/removeTag',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.delete<{
+    Body: { name: unknown };
+    Reply: { statusCode: number; message?: string; details?: unknown } | ErrorResponse;
+  }>('/user/removeTag',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
     const {
       name
     } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -414,12 +465,14 @@ async function userRoutes(fastify, options) {
 
     } catch (error) {
       console.error(`Error adding tag for riderid ${riderId}: `, error);
-      return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${error.message}` });
+      return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${errorMessage(error)}` });
     }
 
   });
 
-  fastify.get('/user/zones', {
+  fastify.get<{
+    Reply: OperationReply<'getUserZones', 200> | ErrorResponse;
+  }>('/user/zones', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -435,8 +488,8 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -444,7 +497,7 @@ async function userRoutes(fastify, options) {
     const params = [id];
 
     try {
-      const { rows } = await fastify.pg.query(query, params);
+      const { rows } = await fastify.pg.query<UserZone>(query, params);
 
       // If no zones are found, return an empty array
       if (rows.length === 0) {
@@ -460,7 +513,9 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/powercurve', {
+  fastify.get<{
+    Reply: OperationReply<'getUserPowerCurve', 200> | ErrorResponse;
+  }>('/user/powercurve', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -473,8 +528,8 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -487,12 +542,15 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/powercurve/:year',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get<{
+    Params: { year: string };
+    Reply: { message: string } | ErrorResponse;
+  }>('/user/powercurve/:year',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
     const { year } = request.params;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -514,7 +572,7 @@ async function userRoutes(fastify, options) {
         `;
 
     const params = [riderId, yearToRefresh];
-    const { rows } = await fastify.pg.query(query, params);
+    const { rows } = await fastify.pg.query<RideIdRow>(query, params);
 
     if(!Array.isArray(rows) || rows.length === 0){
       return reply.code(400).send({ error: `No rides exist for year: ${yearToRefresh}` });
@@ -530,7 +588,9 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/settings', {
+  fastify.get<{
+    Reply: OperationReply<'getUserSettings', 200> | ErrorResponse;
+  }>('/user/settings', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -544,8 +604,8 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -567,7 +627,7 @@ async function userRoutes(fastify, options) {
     const params = [riderId];
 
     try {
-      const { rows } = await fastify.pg.query(query, params);
+      const { rows } = await fastify.pg.query<UserSetting>(query, params);
       return reply.code(200).send(rows);
     } catch (err) {
       console.error('Database error retrieving settings:', err);
@@ -575,7 +635,10 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/user/addUserSettingValue', {
+  fastify.post<{
+    Body: OperationBody<'addUserSettingValue'>;
+    Reply: OperationReply<'addUserSettingValue', 200> | ErrorResponse | null;
+  }>('/user/addUserSettingValue', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -598,8 +661,8 @@ async function userRoutes(fastify, options) {
     const { riderId } = request.user;
     const { property, value } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -617,7 +680,7 @@ async function userRoutes(fastify, options) {
     }
 
     try {
-      const { rows } = await fastify.pg.query(query, params);
+      const { rows } = await fastify.pg.query<UserSetting>(query, params);
       return rows.length > 0 ? reply.code(200).send(rows[0]) :  null;
     } catch (err) {
       console.error('Database error addUserSettingValue:', err);
@@ -625,7 +688,9 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/goals', {
+  fastify.get<{
+    Reply: OperationReply<'getUserGoals', 200> | ErrorResponse;
+  }>('/user/goals', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -638,8 +703,8 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -662,7 +727,7 @@ async function userRoutes(fastify, options) {
     const params = [riderId];
 
     try {
-      const { rows } = await fastify.pg.query(query, params);
+      const { rows } = await fastify.pg.query<UserGoal>(query, params);
       return reply.code(200).send(rows);
     } catch (err) {
       console.error('Database error retrieving goals:', err);
@@ -670,7 +735,10 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/user/addUpdateGoal', {
+  fastify.post<{
+    Body: OperationBody<'addUpdateGoal'>;
+    Reply: OperationReply<'addUpdateGoal', 200> | ErrorResponse;
+  }>('/user/addUpdateGoal', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -702,8 +770,8 @@ async function userRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -738,7 +806,7 @@ async function userRoutes(fastify, options) {
       let result;
       if (ridergoalid > 0) {
         // Update existing
-        result = await client.query(
+        result = await client.query<SavedGoal>(
           `UPDATE ridergoals
           SET goalid = $2, week = $3, month = $4, year = $5
           WHERE ridergoalid = $1 AND riderid = $6
@@ -747,7 +815,7 @@ async function userRoutes(fastify, options) {
         );
       } else {
         // Insert new
-        result = await client.query(
+        result = await client.query<SavedGoal>(
           `INSERT INTO ridergoals ([goalid, week, month, year, riderId)
           VALUES ($1, $2, $3, $4, $5)
           RETURNING *`,

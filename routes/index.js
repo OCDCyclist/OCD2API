@@ -19,6 +19,9 @@ const referenceRoutePath = fs.existsSync(path.join(__dirname, 'reference.ts'))
 const segmentsRoutePath = fs.existsSync(path.join(__dirname, 'segments.ts'))
   ? './segments.ts'
   : './segments';
+const userRoutePath = fs.existsSync(path.join(__dirname, 'user.ts'))
+  ? './user.ts'
+  : './user';
 
 const routePlugins = [
   require('./check'),
@@ -30,7 +33,7 @@ const routePlugins = [
   require(referenceRoutePath),
   require(segmentsRoutePath),
   require('./strava'),
-  require('./user'),
+  require(userRoutePath),
   require(gearRoutePath),
 ];
 
