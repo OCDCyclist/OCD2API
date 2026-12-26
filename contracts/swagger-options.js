@@ -14,6 +14,13 @@ module.exports = {
         name: 'rides',
         description: 'Ride lists, detail, and metrics.',
       },
+      { name: 'segments', description: 'Segments and segment efforts.' },
+      { name: 'clusters', description: 'Cluster definitions and centroids.' },
+      { name: 'gear', description: 'Bike and equipment records.' },
+      { name: 'user', description: 'Rider settings, goals, zones, and analytics.' },
+      { name: 'reference', description: 'Reference performance levels.' },
+      { name: 'dashboard', description: 'Rider dashboard summaries.' },
+      { name: 'trends', description: 'Cumulative and historical rider trends.' },
     ],
     components: {
       securitySchemes: {

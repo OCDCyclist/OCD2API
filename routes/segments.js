@@ -3,11 +3,27 @@ const { getStarredSegments,
         getSegmentEffortsByDOW,
         getSegmentEffortsByMonth,
 } = require('../db/dbQueries');
+const {
+  arrayContract,
+  idParams,
+  segmentEffortProperties,
+  segmentProperties,
+} = require('../contracts/api-schemas');
 
 async function segmentRoutes(fastify, options) {
   // Define the segment routes
 
-  fastify.get('/segment/starred',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/segment/starred', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getStarredSegments',
+        summary: 'Get starred segments',
+        tag: 'segments',
+        properties: segmentProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -28,7 +44,18 @@ async function segmentRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/segment/efforts/:segmentId',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/segment/efforts/:segmentId', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getSegmentEfforts',
+        summary: 'Get efforts for a segment',
+        tag: 'segments',
+        params: idParams('segmentId'),
+        properties: segmentEffortProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { segmentId } = request.params;
 
@@ -55,7 +82,29 @@ async function segmentRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/segment/byDOW',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/segment/byDOW', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getSegmentEffortsByDOW',
+        summary: 'Get segment attempts by day of week',
+        tag: 'segments',
+        properties: {
+          id: { type: 'integer' },
+          segmentname: { type: 'string' },
+          monday: { type: 'integer' },
+          tuesday: { type: 'integer' },
+          wednesday: { type: 'integer' },
+          thursday: { type: 'integer' },
+          friday: { type: 'integer' },
+          saturday: { type: 'integer' },
+          sunday: { type: 'integer' },
+          totalattempts: { type: 'integer' },
+          tags: { type: 'string', nullable: true },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -76,7 +125,34 @@ async function segmentRoutes(fastify, options) {
     }
   });
 
-   fastify.get('/segment/byMonth',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+   fastify.get('/segment/byMonth', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getSegmentEffortsByMonth',
+        summary: 'Get segment attempts by month',
+        tag: 'segments',
+        properties: {
+          id: { type: 'integer' },
+          segmentname: { type: 'string' },
+          january: { type: 'integer' },
+          february: { type: 'integer' },
+          march: { type: 'integer' },
+          april: { type: 'integer' },
+          may: { type: 'integer' },
+          june: { type: 'integer' },
+          july: { type: 'integer' },
+          august: { type: 'integer' },
+          september: { type: 'integer' },
+          october: { type: 'integer' },
+          november: { type: 'integer' },
+          december: { type: 'integer' },
+          totalattempts: { type: 'integer' },
+          tags: { type: 'string', nullable: true },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);

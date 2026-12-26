@@ -21,12 +21,35 @@ test('serves the OpenAPI contract without changing the access-check response', a
 
   const contract = JSON.parse(contractResponse.body);
   assert.deepEqual(Object.keys(contract.paths).sort(), [
+    '/bikes',
     '/checkAccess',
+    '/cluster/allClusterCentroids',
+    '/cluster/distinctClusterCentroids',
+    '/cluster/getAllClusterDefinitions',
+    '/cluster/getClusterDefinition',
     '/cluster/getRidesByCluster',
+    '/dashboard/riderSummary',
+    '/gear/addUpdateBike',
+    '/gear/bikes',
+    '/ocds/centuries',
+    '/ocds/centuriesdetail',
+    '/ocds/cummulatives',
+    '/ocds/milestones/TenK',
+    '/ocds/monthanddom',
+    '/ocds/outdoorindoor',
+    '/ocds/outdoorindooryearmonth',
+    '/ocds/ridedayfractions',
+    '/ocds/streaks/1',
+    '/ocds/streaks/7days200',
+    '/ocds/yearanddow',
+    '/ocds/yearandmonth',
+    '/reference/categoryLevels',
     '/ride/getRidesByDOMMonth',
     '/ride/getRidesByDateRange',
     '/ride/getSimilarRides/effort/{rideid}',
     '/ride/getSimilarRides/route/{rideid}',
+    '/ride/hrr/{rideid}',
+    '/ride/matches/{rideid}',
     '/ride/metrics/{rideid}',
     '/ride/rides/lastmonth',
     '/ride/rides/years',
@@ -35,7 +58,19 @@ test('serves the OpenAPI contract without changing the access-check response', a
     '/ride/ridesByYearMonth',
     '/ride/ridesByYearMonthDOM',
     '/ride/ridesByYearTrainer',
+    '/ride/segments/{rideid}',
     '/ride/{rideid}',
+    '/segment/byDOW',
+    '/segment/byMonth',
+    '/segment/efforts/{segmentId}',
+    '/segment/starred',
+    '/user/goals',
+    '/user/powercurve',
+    '/user/settings',
+    '/user/tags',
+    '/user/zones',
+    '/weight/{period}',
+    '/weighttracker',
   ]);
   assert.equal(
     contract.paths['/checkAccess'].get.responses['200'].content['application/json'].schema.type,
@@ -114,6 +149,42 @@ test('serves the OpenAPI contract without changing the access-check response', a
     .get.responses['200'].content['application/json'].schema.items;
   assert.equal(similarRidesSchema.properties.hrzones.type, 'array');
   assert.equal(similarRidesSchema.required.includes('hrzones'), false);
+
+  const areaOperations = [
+    ['getRideSegmentEfforts', '/ride/segments/{rideid}', 'array'],
+    ['getRideMatches', '/ride/matches/{rideid}', 'array'],
+    ['getRideHrr', '/ride/hrr/{rideid}', 'array'],
+    ['getReferencePowerLevels', '/reference/categoryLevels', 'array'],
+    ['getStarredSegments', '/segment/starred', 'array'],
+    ['getSegmentEfforts', '/segment/efforts/{segmentId}', 'array'],
+    ['getUserZones', '/user/zones', 'array'],
+    ['getUserPowerCurve', '/user/powercurve', 'array'],
+    ['getUserSettings', '/user/settings', 'array'],
+    ['getUserGoals', '/user/goals', 'array'],
+    ['getBikes', '/gear/bikes', 'array'],
+    ['getAllClusterCentroids', '/cluster/allClusterCentroids', 'array'],
+    ['getAllClusterDefinitions', '/cluster/getAllClusterDefinitions', 'array'],
+    ['getRiderSummary', '/dashboard/riderSummary', 'object'],
+    ['getCumulativeMetrics', '/ocds/cummulatives', 'array'],
+    ['getYearAndMonthMetrics', '/ocds/yearandmonth', 'array'],
+    ['getRideDayFractions', '/ocds/ridedayfractions', 'array'],
+  ];
+  for (const [operationId, path, type] of areaOperations) {
+    const operation = contract.paths[path].get;
+    assert.equal(operation.operationId, operationId);
+    assert.equal(operation.responses['200'].content['application/json'].schema.type, type);
+  }
+
+  assert.equal(
+    contract.paths['/segment/starred'].get.responses['200']
+      .content['application/json'].schema.items.properties.tags.nullable,
+    true,
+  );
+  assert.equal(
+    contract.paths['/gear/bikes'].get.responses['200']
+      .content['application/json'].schema.items.additionalProperties,
+    false,
+  );
 
   const accessResponse = await fastify.inject('/checkAccess');
   assert.equal(accessResponse.statusCode, 200);

@@ -1,10 +1,21 @@
 const {
   getDashboard,
 } = require('../db/dbQueries');
+const { dashboardProperties, objectContract } = require('../contracts/api-schemas');
 
 async function dashboardRoutes(fastify, options) {
   // Define the dashboard route
-  fastify.get('/dashboard/riderSummary',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/dashboard/riderSummary', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'getRiderSummary',
+        summary: 'Get rider dashboard summary',
+        tag: 'dashboard',
+        properties: dashboardProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
    const id = parseInt(riderId, 10);

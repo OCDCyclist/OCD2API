@@ -1,10 +1,21 @@
 const {
   getReferencePowerLevels,
 } = require('../db/dbQueries');
+const { arrayContract, referenceLevelProperties } = require('../contracts/api-schemas');
 
 async function referenceRoutes(fastify, options) {
 
-  fastify.get('/reference/categoryLevels',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/reference/categoryLevels', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getReferencePowerLevels',
+        summary: 'Get rider power reference levels',
+        tag: 'reference',
+        properties: referenceLevelProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);

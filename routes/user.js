@@ -2,6 +2,15 @@ const { DateTime } = require('luxon'); // Add Luxon for date parsing
 const { getTags, addTag, removeTag, assignTags} = require('../db/dbTagQueries');
  const { upsertWeight, getWeightTrackerData, getWeightPeriodData, getRiderPowerCurve, calculatePowerCurveMultiple } = require('../db/dbQueries');
 const {isRiderId, isLocationId, isAssignmentId, isValidTagArray} = require('../utility/general')
+const {
+  arrayContract,
+  bikeProperties,
+  goalProperties,
+  idParams,
+  objectContract,
+  powerCurveProperties,
+  settingProperties,
+} = require('../contracts/api-schemas');
 
 async function userRoutes(fastify, options) {
   // Define the user routes
@@ -67,7 +76,23 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/weighttracker',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/weighttracker', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'getWeightTracker',
+        summary: 'Get weight tracker summary',
+        tag: 'user',
+        properties: {
+          date: { type: 'string' },
+          weight: { type: 'number' },
+          bodyfatfraction: { type: 'number' },
+          bodyh2ofraction: { type: 'number' },
+        },
+        allowEmptyObject: true,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
     const id = parseInt(riderId, 10);
@@ -92,7 +117,32 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/weight/:period',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/weight/:period', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getWeightHistory',
+        summary: 'Get rider weight history',
+        tag: 'user',
+        params: idParams('period'),
+        properties: {
+          date: { type: 'string' },
+          weight: { type: 'number' },
+          weight7: { type: 'number' },
+          weight30: { type: 'number' },
+          weight365: { type: 'number' },
+          bodyfatfraction: { type: 'number' },
+          bodyfatfraction7: { type: 'number' },
+          bodyfatfraction30: { type: 'number' },
+          bodyfatfraction365: { type: 'number' },
+          bodyh2ofraction: { type: 'number' },
+          bodyh2ofraction7: { type: 'number' },
+          bodyh2ofraction30: { type: 'number' },
+          bodyh2ofraction365: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const { period } = request.params;
 
@@ -113,7 +163,22 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/bikes',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/bikes', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getAvailableBikes',
+        summary: 'Get non-retired bikes',
+        tag: 'user',
+        properties: {
+          bikeid: bikeProperties.bikeid,
+          bikename: bikeProperties.bikename,
+          stravaname: bikeProperties.stravaname,
+          isdefault: bikeProperties.isdefault,
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
     const id = parseInt(riderId, 10);
@@ -141,7 +206,19 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/tags',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/user/tags', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getUserTags',
+        summary: 'Get rider tags',
+        tag: 'user',
+        properties: {
+          name: { type: 'string' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -268,7 +345,20 @@ async function userRoutes(fastify, options) {
 
   });
 
-  fastify.get('/user/zones',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/user/zones', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getUserZones',
+        summary: 'Get rider training zones',
+        tag: 'user',
+        properties: {
+          zonetype: { type: 'string' },
+          zonevalues: { type: 'string' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -296,7 +386,17 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/powercurve',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/user/powercurve', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getUserPowerCurve',
+        summary: 'Get rider power curve',
+        tag: 'user',
+        properties: powerCurveProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -356,7 +456,17 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/settings',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/user/settings', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getUserSettings',
+        summary: 'Get rider settings history',
+        tag: 'user',
+        properties: settingProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -421,7 +531,17 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/user/goals',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/user/goals', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getUserGoals',
+        summary: 'Get rider goals',
+        tag: 'user',
+        properties: goalProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
