@@ -43,7 +43,23 @@ const {
   rideSegmentEffortProperties,
 } = require('../contracts/api-schemas');
 
-async function ridesRoutes(fastify, options) {
+type ErrorResponse = { error: string };
+
+function riderIdNumber(value: string | number): number | null {
+  const result = Number.parseInt(String(value), 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+function routeId(value: string): number | null {
+  const result = Number.parseInt(value, 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function ridesRoutes(fastify: FastifyInstance) {
 
   fastify.get('/ride/rides/lastmonth', {
     preValidation: [fastify.authenticate],
@@ -51,8 +67,8 @@ async function ridesRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -86,10 +102,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { years } = request.query;
+    const { years } = request.query as { years?: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -99,7 +115,7 @@ async function ridesRoutes(fastify, options) {
     }
 
    // Split the string into an array and parse each value into an integer
-   const yearsArray = years.split(',').map((year) => parseInt(year.trim(), 10));
+   const yearsArray = years.split(',').map((year: string) => parseInt(year.trim(), 10));
 
    if (!yearsArray.every(isValidYear)) {
      return reply.status(400).send({ error: "All 'years' values must be valid 4-digit years" });
@@ -121,10 +137,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.post('/ride/rides/history',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
-    const { years } = request.body;
+    const { years } = request.body as { years?: unknown };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -162,10 +178,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
-    const { date } = request.query;
+    const { date } = request.query as { date: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -203,10 +219,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
-    const { year, month } = request.query;
+    const { year, month } = request.query as { year: string; month: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -252,10 +268,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
-    const { year, month, dom } = request.query;
+    const { year, month, dom } = request.query as { year: string; month: string; dom: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -302,10 +318,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { year, dow } = request.query;
+    const { year, dow } = request.query as { year: string; dow: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -347,10 +363,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { dom, month } = request.query;
+    const { dom, month } = request.query as { dom: string; month: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -395,10 +411,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
-    const { startDate, endDate } = request.query;
+    const { startDate, endDate } = request.query as { startDate: string; endDate: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -438,10 +454,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { year } = request.query;
+    const { year, trainer: trainerValue } = request.query as { year: string; trainer: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -450,7 +466,7 @@ async function ridesRoutes(fastify, options) {
       return reply.code(400).send({ error: 'Invalid or missing year' });
     }
 
-    const trainer = parseBoolean(request.query.trainer);
+    const trainer = parseBoolean(trainerValue);
 
     try {
       const result = await getRidesByYearTrainer(fastify, id, yearValue, trainer);
@@ -477,10 +493,10 @@ async function ridesRoutes(fastify, options) {
     config: { openapi: rideDetailContract },
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -507,10 +523,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -532,8 +548,8 @@ async function ridesRoutes(fastify, options) {
   fastify.get('/ride/lookback',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -562,10 +578,10 @@ async function ridesRoutes(fastify, options) {
     config: { openapi: rideMetricsContract },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -597,10 +613,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -632,10 +648,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -748,10 +764,10 @@ async function ridesRoutes(fastify, options) {
       elapsedTime,
       powerNormalized,
       trainer,
-    } = request.body;
+    } = request.body as operations['addRide']['requestBody']['content']['application/json'];
 
     // Utility to convert elapsed time (hh:mm:ss) to seconds
-    const convertElapsedTime = (timeString) => {
+    const convertElapsedTime = (timeString: string) => {
       if (typeof timeString !== 'string' || !/^\d{2}:\d{2}:\d{2}$/.test(timeString)) {
         throw new TypeError('elapsedTime must use hh:mm:ss format');
       }
@@ -917,8 +933,8 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
-    const updates = request.body;
+    const { rideid } = request.params as { rideid: string };
+    const updates = request.body as operations['updateRide']['requestBody']['content']['application/json'];
 
     try {
       const result = await updateRide(fastify, riderId, rideid, updates);
@@ -943,8 +959,8 @@ async function ridesRoutes(fastify, options) {
   fastify.post('/ride/search',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -967,7 +983,7 @@ async function ridesRoutes(fastify, options) {
       minWeightKg,
       maxWeightKg,
       keyword,
-    } = request.body;
+    } = request.body as Record<string, string | number | undefined>;
 
     const filterParams = [
       startDate || null,
@@ -1002,10 +1018,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/metricsbinary/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1026,10 +1042,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/powercurve/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1049,10 +1065,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/powercurve/refresh/:year',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { year } = request.params;
+    const { year } = request.params as { year: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1072,10 +1088,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/powercurve/calculate/:year',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { year } = request.params;
+    const { year } = request.params as { year: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1095,10 +1111,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/download/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1124,10 +1140,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/boundingbox/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1147,10 +1163,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/boundingbox/calculate/:year',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { year } = request.params;
+    const { year } = request.params as { year: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1164,16 +1180,16 @@ async function ridesRoutes(fastify, options) {
       return reply.code(200).send({updates: result});
     } catch (err) {
       console.error(`Database error updating ride bounding box for year: ${yearToRefresh}:`, err);
-      return reply.code(500).send({ error: `${err.message}` });
+      return reply.code(500).send({ error: `${errorMessage(err)}` });
     }
   });
 
   fastify.get('/ride/fractalDimension/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1193,10 +1209,10 @@ async function ridesRoutes(fastify, options) {
 
   fastify.get('/ride/fractalDimension/calculate/:year',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
-    const { year } = request.params;
+    const { year } = request.params as { year: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1210,7 +1226,7 @@ async function ridesRoutes(fastify, options) {
       return reply.code(200).send({updates: result});
     } catch (err) {
       console.error(`Database error updating ride bounding box for year: ${yearToRefresh}:`, err);
-      return reply.code(500).send({ error: `${err.message}` });
+      return reply.code(500).send({ error: `${errorMessage(err)}` });
     }
   });
 
@@ -1229,10 +1245,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1270,10 +1286,10 @@ async function ridesRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { rideid } = request.params;
+    const { rideid } = request.params as { rideid: string };
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -1298,3 +1314,6 @@ async function ridesRoutes(fastify, options) {
 }
 
 module.exports = ridesRoutes;
+import type { FastifyInstance } from 'fastify';
+import type { operations } from '../contracts/openapi';
+
