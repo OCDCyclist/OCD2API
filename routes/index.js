@@ -22,12 +22,15 @@ const segmentsRoutePath = fs.existsSync(path.join(__dirname, 'segments.ts'))
 const userRoutePath = fs.existsSync(path.join(__dirname, 'user.ts'))
   ? './user.ts'
   : './user';
+const ocdsRoutePath = fs.existsSync(path.join(__dirname, 'ocds.ts'))
+  ? './ocds.ts'
+  : './ocds';
 
 const routePlugins = [
   require('./check'),
   require(clusterRoutePath),
   require(dashboardRoutePath),
-  require('./ocds'),
+  require(ocdsRoutePath),
   require(ridersRoutePath),
   require('./rides'),
   require(referenceRoutePath),
