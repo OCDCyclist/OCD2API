@@ -5,7 +5,7 @@ const fastifyFactory = require('fastify');
 
 const dbQueriesPath = require.resolve('../db/dbQueries');
 const dbTagsPath = require.resolve('../db/dbTagQueries');
-const routePath = require.resolve('../routes/user');
+const routePath = require.resolve('../routes/user.ts');
 
 function createHarness(overrides = {}) {
   const paths = [dbQueriesPath, dbTagsPath, routePath];
