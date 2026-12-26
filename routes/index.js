@@ -25,6 +25,9 @@ const userRoutePath = fs.existsSync(path.join(__dirname, 'user.ts'))
 const ocdsRoutePath = fs.existsSync(path.join(__dirname, 'ocds.ts'))
   ? './ocds.ts'
   : './ocds';
+const ridesRoutePath = fs.existsSync(path.join(__dirname, 'rides.ts'))
+  ? './rides.ts'
+  : './rides';
 
 const routePlugins = [
   require('./check'),
@@ -32,7 +35,7 @@ const routePlugins = [
   require(dashboardRoutePath),
   require(ocdsRoutePath),
   require(ridersRoutePath),
-  require('./rides'),
+  require(ridesRoutePath),
   require(referenceRoutePath),
   require(segmentsRoutePath),
   require('./strava'),

@@ -4,7 +4,7 @@ const test = require('node:test');
 const fastifyFactory = require('fastify');
 
 const dbQueriesPath = require.resolve('../db/dbQueries');
-const routePath = require.resolve('../routes/rides');
+const routePath = require.resolve('../routes/rides.ts');
 const queryNames = [
   'getRidesLastMonth',
   'getRidesHistory',
