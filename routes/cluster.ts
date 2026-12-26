@@ -1,3 +1,6 @@
+import type { FastifyInstance } from 'fastify';
+import type { operations } from '../contracts/openapi';
+
 const {
   getRidesforCluster,
   getRidesforCentroid,
@@ -21,9 +24,77 @@ const {
   objectContract,
 } = require('../contracts/api-schemas');
 
-async function clusterRoutes(fastify, options) {
+type ErrorResponse = { error: string };
+type StatusResponse = { status: boolean; message: string };
+type RideList = operations['getRidesByCluster']['responses'][200]['content']['application/json'];
+type CentroidNameBody = operations['setClusterCentroidName']['requestBody']['content']['application/json'];
+type CentroidColorBody = operations['setClusterCentroidColor']['requestBody']['content']['application/json'];
+type CentroidList = operations['getAllClusterCentroids']['responses'][200]['content']['application/json'];
+type SelectorList = operations['getDistinctClusterCentroids']['responses'][200]['content']['application/json'];
+type ClusterDefinition = operations['getAllClusterDefinitions']['responses'][200]['content']['application/json'][number];
+type ClusterDefinitionBody = operations['updateClusterDefinition']['requestBody']['content']['application/json'];
+type ClusterIdQuery = { clusterId?: string };
+type ClusterActionQuery = { clusterid?: string };
 
-  fastify.get('/cluster/getRidesByCluster', {
+type ClusterReadsRoute = {
+  Querystring: ClusterIdQuery & { cluster?: string };
+  Reply: RideList | ErrorResponse;
+};
+type CentroidReadsRoute = {
+  Querystring: ClusterIdQuery;
+  Reply: RideList | ErrorResponse;
+};
+type ClusterActionRoute = {
+  Querystring: ClusterActionQuery;
+  Reply: StatusResponse | ErrorResponse;
+};
+type CentroidNameRoute = {
+  Body: CentroidNameBody;
+  Reply: StatusResponse | ErrorResponse;
+};
+type CentroidColorRoute = {
+  Body: CentroidColorBody;
+  Reply: StatusResponse | ErrorResponse;
+};
+type CentroidListRoute = { Reply: CentroidList | ErrorResponse };
+type SelectorListRoute = { Reply: SelectorList | ErrorResponse };
+type DefinitionRoute = {
+  Querystring: { clusterId: string };
+  Reply: ClusterDefinition | [] | ErrorResponse;
+};
+type DefinitionListRoute = { Reply: ClusterDefinition[] | ErrorResponse };
+type DefinitionWriteRoute = {
+  Body: ClusterDefinitionBody;
+  Reply: StatusResponse | ErrorResponse;
+};
+
+function riderIdNumber(value: string | number): number | null {
+  const result = Number.parseInt(String(value), 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+function queryInteger(value: string | undefined): number | null {
+  const result = Number.parseInt(value ?? '', 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function queueClusterTagUpdate(fastify: FastifyInstance, riderId: string | number, clusterId: number) {
+  setImmediate(async () => {
+    try {
+      await fastify.pg.query('CALL update_ride_clusters_with_tags($1,$2)', [riderId, clusterId]);
+    } catch (updateError) {
+      console.error('Error updating cluster tags', updateError);
+    }
+  });
+}
+
+async function clusterRoutes(fastify: FastifyInstance) {
+
+  fastify.get<ClusterReadsRoute>('/cluster/getRidesByCluster', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: rideListContract({
@@ -40,18 +111,18 @@ async function clusterRoutes(fastify, options) {
     const { riderId } = request.user;
     const { clusterId, cluster } = request.query;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterId, 10);
-    if (isNaN(clusterIdValue)) {
+    const clusterIdValue = queryInteger(clusterId);
+    if (clusterIdValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing clusterId' });
     }
 
-    const clusterValue = parseInt(cluster, 10);
-    if (isNaN(clusterValue)) {
+    const clusterValue = queryInteger(cluster);
+    if (clusterValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing cluster' });
     }
 
@@ -68,20 +139,20 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/cluster/getRidesByCentroid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get<CentroidReadsRoute>('/cluster/getRidesByCentroid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterId } = request.query;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    let clusterIdValue = parseInt(clusterId, 10);
+    let clusterIdValue = queryInteger(clusterId);
 
-    if( !clusterIdValue || clusterIdValue === 0 ){
-      const row = await getActiveCentroid(fastify, id);
-      clusterIdValue = 6;//row.length > 0 ? row[0].clusterid : 0;
+    if (!clusterIdValue || clusterIdValue === 0) {
+      await getActiveCentroid(fastify, id);
+      clusterIdValue = 6;
     }
 
     try {
@@ -97,18 +168,18 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/cluster/cluster', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get<ClusterActionRoute>('/cluster/cluster', { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterid } = request.query;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterid, 10);
+    const clusterIdValue = queryInteger(clusterid);
 
-    if (isNaN(clusterIdValue)) {
+    if (clusterIdValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing clusterIdValue' });
     }
 
@@ -126,30 +197,21 @@ async function clusterRoutes(fastify, options) {
       reply.status(500).send({ error: 'An error occurred while clustering rides' });
     }
 
-    setImmediate(async () => {
-      // After successfully updating a cluster run the code to update the tags
-      try {
-          // this updates ride metrics like intensity factor, TSS
-          const updateClusterTags = 'CALL update_ride_clusters_with_tags($1,$2)';
-          await fastify.pg.query(updateClusterTags, [riderId, clusterIdValue]);
-      } catch (updateError) {
-          console.error('Error updating cluster tags', updateError);
-      }
-    });
+    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
   });
 
-  fastify.get('/cluster/setActive', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get<ClusterActionRoute>('/cluster/setActive', { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterid } = request.query;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterid, 10);
+    const clusterIdValue = queryInteger(clusterid);
 
-    if (isNaN(clusterIdValue)) {
+    if (clusterIdValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing clusterIdValue' });
     }
 
@@ -167,30 +229,21 @@ async function clusterRoutes(fastify, options) {
       reply.status(500).send({ error: 'An error occurred while setting a cluster active' });
     }
 
-    setImmediate(async () => {
-      // After successfully updating a cluster run the code to update the tags
-      try {
-          // this updates ride metrics like intensity factor, TSS
-          const updateClusterTags = 'CALL update_ride_clusters_with_tags($1,$2)';
-          await fastify.pg.query(updateClusterTags, [riderId, clusterIdValue]);
-      } catch (updateError) {
-          console.error('Error updating cluster tags', updateError);
-      }
-    });
+    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
   });
 
-  fastify.get('/cluster/delete', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get<ClusterActionRoute>('/cluster/delete', { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterid } = request.query;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterid, 10);
+    const clusterIdValue = queryInteger(clusterid);
 
-    if (isNaN(clusterIdValue)) {
+    if (clusterIdValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing clusterId' });
     }
 
@@ -203,7 +256,7 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/cluster/centroid/name', {
+  fastify.post<CentroidNameRoute>('/cluster/centroid/name', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -227,19 +280,19 @@ async function clusterRoutes(fastify, options) {
     const { riderId } = request.user;
     const { clusterId, cluster, name } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterId, 10);
+    const clusterIdValue = queryInteger(String(clusterId));
 
-    if (isNaN(clusterIdValue)) {
+    if (clusterIdValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing centroidId value' });
     }
 
-    const clusterNumber = parseInt(cluster, 10);
-    if (isNaN(clusterNumber)) {
+    const clusterNumber = queryInteger(String(cluster));
+    if (clusterNumber === null) {
       return reply.code(400).send({ error: 'Invalid or missing centroied number' });
     }
 
@@ -261,19 +314,10 @@ async function clusterRoutes(fastify, options) {
       reply.status(500).send({ error: 'An error occurred while updating centroid name' });
     }
 
-    setImmediate(async () => {
-      // After successfully updating a cluster run the code to update the tags
-      try {
-          // this updates ride metrics like intensity factor, TSS
-          const updateClusterTags = 'CALL update_ride_clusters_with_tags($1,$2)';
-          await fastify.pg.query(updateClusterTags, [riderId, clusterIdValue]);
-      } catch (updateError) {
-          console.error('Error updating cluster tags', updateError);
-      }
-    });
+    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
   });
 
-  fastify.post('/cluster/centroid/color', {
+  fastify.post<CentroidColorRoute>('/cluster/centroid/color', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -297,19 +341,19 @@ async function clusterRoutes(fastify, options) {
     const { riderId } = request.user;
     const { clusterId, cluster, color } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterId, 10);
+    const clusterIdValue = queryInteger(String(clusterId));
 
-    if (isNaN(clusterIdValue)) {
+    if (clusterIdValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing centroidId value' });
     }
 
-    const clusterNumber = parseInt(cluster, 10);
-    if (isNaN(clusterNumber)) {
+    const clusterNumber = queryInteger(String(cluster));
+    if (clusterNumber === null) {
       return reply.code(400).send({ error: 'Invalid or missing centroied number' });
     }
 
@@ -331,19 +375,10 @@ async function clusterRoutes(fastify, options) {
       reply.status(500).send({ error: 'An error occurred while updating centroid color' });
     }
 
-    setImmediate(async () => {
-      // After successfully updating a cluster run the code to update the tags
-      try {
-          // this updates ride metrics like intensity factor, TSS
-          const updateClusterTags = 'CALL update_ride_clusters_with_tags($1,$2)';
-          await fastify.pg.query(updateClusterTags, [riderId, clusterIdValue]);
-      } catch (updateError) {
-          console.error('Error updating cluster tags', updateError);
-      }
-    });
+    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
   });
 
-  fastify.get('/cluster/allClusterCentroids', {
+  fastify.get<CentroidListRoute>('/cluster/allClusterCentroids', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -356,8 +391,8 @@ async function clusterRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -374,7 +409,7 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/cluster/distinctClusterCentroids', {
+  fastify.get<SelectorListRoute>('/cluster/distinctClusterCentroids', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -392,8 +427,8 @@ async function clusterRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -410,7 +445,7 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/cluster/getClusterDefinition', {
+  fastify.get<DefinitionRoute>('/cluster/getClusterDefinition', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -425,14 +460,14 @@ async function clusterRoutes(fastify, options) {
     const { riderId } = request.user;
     const { clusterId } = request.query;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue = parseInt(clusterId, 10);
+    const clusterIdValue = queryInteger(clusterId);
 
-    if (isNaN(clusterIdValue)) {
+    if (clusterIdValue === null) {
       return reply.code(400).send({ error: 'Invalid or missing clusterIdValue' });
     }
 
@@ -445,11 +480,11 @@ async function clusterRoutes(fastify, options) {
       return reply.code(200).send(result[0]);
     } catch (err) {
       console.error('Database error:', err);
-      return reply.code(500).send({ error: `Database error: ${err.message}` });
+      return reply.code(500).send({ error: `Database error: ${errorMessage(err)}` });
     }
   });
 
-  fastify.get('/cluster/getAllClusterDefinitions', {
+  fastify.get<DefinitionListRoute>('/cluster/getAllClusterDefinitions', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -462,8 +497,8 @@ async function clusterRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -476,11 +511,11 @@ async function clusterRoutes(fastify, options) {
       return reply.code(200).send(result);
     } catch (err) {
       console.error('Database error:', err);
-      return reply.code(500).send({ error: `Database error: ${err.message}` });
+      return reply.code(500).send({ error: `Database error: ${errorMessage(err)}` });
     }
   });
 
-  fastify.post('/cluster/update', {
+  fastify.post<DefinitionWriteRoute>('/cluster/update', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -507,28 +542,28 @@ async function clusterRoutes(fastify, options) {
     const { riderId } = request.user;
     const { clusterId, startyear, endyear, clustercount, fields, active } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const clusterIdValue =  clusterId === undefined ? -1 : parseInt(clusterId, 10);
+    const clusterIdValue = clusterId === undefined ? -1 : Number.parseInt(String(clusterId), 10);
 
     if (isNaN(clusterIdValue)) {
       return reply.code(400).send({ error: 'Invalid or missing clusterId value' });
     }
 
-    const start = parseInt(startyear, 10);
+    const start = Number.parseInt(String(startyear), 10);
     if (isNaN(start)) {
       return reply.code(400).send({ error: 'Invalid or missing start year' });
     }
 
-    const end = parseInt(endyear, 10);
+    const end = Number.parseInt(String(endyear), 10);
     if (isNaN(end)) {
       return reply.code(400).send({ error: 'Invalid or missing end year' });
     }
 
-    const count = parseInt(clustercount, 10);
+    const count = Number.parseInt(String(clustercount), 10);
     if (isNaN(count)) {
       return reply.code(400).send({ error: 'Invalid or missing cluster count' });
     }

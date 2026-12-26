@@ -5,7 +5,7 @@ const fastifyFactory = require('fastify');
 
 const dbQueriesPath = require.resolve('../db/dbQueries');
 const clusteringPath = require.resolve('../utility/clustering');
-const routePath = require.resolve('../routes/cluster');
+const routePath = require.resolve('../routes/cluster.ts');
 const queryNames = [
   'getRidesforCluster',
   'getRidesforCentroid',
