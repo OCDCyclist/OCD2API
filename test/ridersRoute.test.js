@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const bcrypt = require('bcrypt');
 const fastifyFactory = require('fastify');
-const ridersRoutes = require('../routes/riders');
+const ridersRoutes = require('../routes/riders.ts');
 
 function createFastify(query) {
   const fastify = fastifyFactory({ logger: false });
