@@ -508,7 +508,37 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/ocds/refresh/cummulatives',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/ocds/refresh/cummulatives', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: {
+        tags: ['trends'],
+        operationId: 'refreshCumulativeMetrics',
+        summary: 'Queue cumulative metric refresh',
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['date'],
+          properties: { date: { type: 'string' } },
+        },
+        response: {
+          202: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['cumulativesQueued', 'dateFrom', 'metricsUpdated'],
+            properties: {
+              cumulativesQueued: { type: 'boolean' },
+              dateFrom: { type: 'string' },
+              metricsUpdated: { type: 'boolean' },
+            },
+          },
+          400: { type: 'object', properties: { error: { type: 'string' } } },
+          500: { type: 'object', properties: { error: { type: 'string' } } },
+        },
+      },
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { date } = request.body || {};
 

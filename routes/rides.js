@@ -655,7 +655,80 @@ async function ridesRoutes(fastify, options) {
   });
 
 
-  fastify.post('/ride/addRide',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/ride/addRide', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: {
+        tags: ['rides'],
+        operationId: 'addRide',
+        summary: 'Add a ride',
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: [
+            'date', 'distance', 'speedAvg', 'speedMax', 'cadence', 'hrAvg',
+            'hrMax', 'powerAvg', 'powerMax', 'elevationGain', 'elapsedTime',
+            'powerNormalized', 'trainer',
+          ],
+          properties: {
+            date: { type: 'string' },
+            distance: { type: 'number', minimum: 0 },
+            speedAvg: { type: 'number', minimum: 0 },
+            speedMax: { type: 'number', minimum: 0 },
+            cadence: { type: 'number', minimum: 0 },
+            hrAvg: { type: 'number', minimum: 0 },
+            hrMax: { type: 'number', minimum: 0 },
+            title: { type: 'string' },
+            powerAvg: { type: 'number', minimum: 0 },
+            powerMax: { type: 'number', minimum: 0 },
+            bikeID: { type: 'integer' },
+            stravaID: { type: 'integer' },
+            comment: { type: 'string' },
+            elevationGain: { type: 'number', minimum: 0 },
+            elapsedTime: { type: 'string', pattern: '^\\d{2}:\\d{2}:\\d{2}$' },
+            powerNormalized: { type: 'number', minimum: 0 },
+            trainer: { type: 'integer', enum: [0, 1] },
+          },
+        },
+        response: {
+          201: {
+            type: 'object',
+            additionalProperties: true,
+            required: [
+              'rideid', 'riderid', 'date', 'distance', 'speedavg', 'speedmax',
+              'cadence', 'hravg', 'hrmax', 'title', 'poweravg', 'powermax',
+              'bikeid', 'stravaid', 'comment', 'elevationgain', 'elapsedtime',
+              'powernormalized', 'trainer',
+            ],
+            properties: {
+              rideid: { type: 'integer' },
+              riderid: { type: 'integer' },
+              date: { type: 'string' },
+              distance: { type: 'number' },
+              speedavg: { type: 'number' },
+              speedmax: { type: 'number' },
+              cadence: { type: 'number' },
+              hravg: { type: 'number' },
+              hrmax: { type: 'number' },
+              title: { type: 'string' },
+              poweravg: { type: 'number' },
+              powermax: { type: 'number' },
+              bikeid: { type: 'integer', nullable: true },
+              stravaid: { type: 'integer', nullable: true },
+              comment: { type: 'string', nullable: true },
+              elevationgain: { type: 'number' },
+              elapsedtime: { type: 'number' },
+              powernormalized: { type: 'number' },
+              trainer: { type: 'integer' },
+            },
+          },
+          400: { type: 'object', properties: { error: { type: 'string' } } },
+          500: { type: 'object', properties: { error: { type: 'string' } } },
+        },
+      },
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const {
       date,
@@ -800,7 +873,49 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/ride/:rideid/update', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/ride/:rideid/update', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: {
+        tags: ['rides'],
+        operationId: 'updateRide',
+        summary: 'Update ride fields',
+        security: [{ bearerAuth: [] }],
+        params: idParams('rideid'),
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          minProperties: 1,
+          properties: {
+            date: { type: 'string' },
+            distance: { type: ['number', 'string'] },
+            speedavg: { type: ['number', 'string'] },
+            speedmax: { type: ['number', 'string'] },
+            cadence: { type: ['number', 'string'] },
+            hravg: { type: ['number', 'string'] },
+            hrmax: { type: ['number', 'string'] },
+            title: { type: 'string' },
+            poweravg: { type: ['number', 'string'] },
+            powermax: { type: ['number', 'string'] },
+            bikeid: { type: ['integer', 'string'] },
+            stravaid: { type: ['integer', 'string'] },
+            comment: { type: 'string' },
+            elevationgain: { type: ['number', 'string'] },
+            elevationloss: { type: ['number', 'string'] },
+            elapsedtime: { type: ['number', 'string'] },
+            powernormalized: { type: ['number', 'string'] },
+            trainer: { type: ['integer', 'string'] },
+            tss: { type: ['number', 'string'] },
+            intensityfactor: { type: ['number', 'string'] },
+          },
+        },
+        response: {
+          200: { ...rideDetailContract.response[200].oneOf[0] },
+          500: { type: 'object', properties: { error: { type: 'string' } } },
+        },
+      },
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { rideid } = request.params;
     const updates = request.body;

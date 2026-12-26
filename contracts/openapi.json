@@ -280,6 +280,230 @@
         }
       }
     },
+    "/cluster/centroid/name": {
+      "post": {
+        "operationId": "setClusterCentroidName",
+        "summary": "Update a cluster centroid name",
+        "tags": [
+          "clusters"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "clusterId",
+                  "cluster",
+                  "name"
+                ],
+                "properties": {
+                  "clusterId": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "cluster": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 15
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cluster/centroid/color": {
+      "post": {
+        "operationId": "setClusterCentroidColor",
+        "summary": "Update a cluster centroid color",
+        "tags": [
+          "clusters"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "clusterId",
+                  "cluster",
+                  "color"
+                ],
+                "properties": {
+                  "clusterId": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "cluster": {
+                    "type": "integer"
+                  },
+                  "color": {
+                    "type": "string",
+                    "maxLength": 10
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cluster/allClusterCentroids": {
       "get": {
         "operationId": "getAllClusterCentroids",
@@ -638,6 +862,123 @@
                       "active": {
                         "type": "boolean"
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cluster/update": {
+      "post": {
+        "operationId": "updateClusterDefinition",
+        "summary": "Add or update a cluster definition",
+        "tags": [
+          "clusters"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "clusterId",
+                  "startyear",
+                  "endyear",
+                  "clustercount",
+                  "fields",
+                  "active"
+                ],
+                "properties": {
+                  "clusterId": {
+                    "type": "integer"
+                  },
+                  "startyear": {
+                    "type": "integer"
+                  },
+                  "endyear": {
+                    "type": "integer"
+                  },
+                  "clustercount": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "fields": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
                     }
                   }
                 }
@@ -3067,6 +3408,424 @@
                   "required": [
                     "error"
                   ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/refresh/cummulatives": {
+      "post": {
+        "operationId": "refreshCumulativeMetrics",
+        "summary": "Queue cumulative metric refresh",
+        "tags": [
+          "trends"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "cumulativesQueued",
+                    "dateFrom",
+                    "metricsUpdated"
+                  ],
+                  "properties": {
+                    "cumulativesQueued": {
+                      "type": "boolean"
+                    },
+                    "dateFrom": {
+                      "type": "string"
+                    },
+                    "metricsUpdated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/riders/register": {
+      "post": {
+        "operationId": "registerRider",
+        "summary": "Register a rider",
+        "tags": [
+          "authentication"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "username",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 6
+                  },
+                  "email": {
+                    "type": "string",
+                    "minLength": 6
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "riderid",
+                    "username",
+                    "email"
+                  ],
+                  "properties": {
+                    "riderid": {
+                      "type": "integer"
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/riders/login": {
+      "post": {
+        "operationId": "loginRider",
+        "summary": "Log in a rider",
+        "tags": [
+          "authentication"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "message",
+                    "token"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/riders/{riderId}/password": {
+      "put": {
+        "operationId": "changeRiderPassword",
+        "summary": "Change a rider password",
+        "tags": [
+          "authentication"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "oldPassword",
+                  "newPassword"
+                ],
+                "properties": {
+                  "oldPassword": {
+                    "type": "string"
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "riderId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
                   "properties": {
                     "error": {
                       "type": "string"
@@ -5934,6 +6693,639 @@
         }
       }
     },
+    "/ride/addRide": {
+      "post": {
+        "operationId": "addRide",
+        "summary": "Add a ride",
+        "tags": [
+          "rides"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "distance",
+                  "speedAvg",
+                  "speedMax",
+                  "cadence",
+                  "hrAvg",
+                  "hrMax",
+                  "powerAvg",
+                  "powerMax",
+                  "elevationGain",
+                  "elapsedTime",
+                  "powerNormalized",
+                  "trainer"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "distance": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "speedAvg": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "speedMax": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "cadence": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "hrAvg": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "hrMax": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "powerAvg": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "powerMax": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bikeID": {
+                    "type": "integer"
+                  },
+                  "stravaID": {
+                    "type": "integer"
+                  },
+                  "comment": {
+                    "type": "string"
+                  },
+                  "elevationGain": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "elapsedTime": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+                  },
+                  "powerNormalized": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "trainer": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "rideid",
+                    "riderid",
+                    "date",
+                    "distance",
+                    "speedavg",
+                    "speedmax",
+                    "cadence",
+                    "hravg",
+                    "hrmax",
+                    "title",
+                    "poweravg",
+                    "powermax",
+                    "bikeid",
+                    "stravaid",
+                    "comment",
+                    "elevationgain",
+                    "elapsedtime",
+                    "powernormalized",
+                    "trainer"
+                  ],
+                  "properties": {
+                    "rideid": {
+                      "type": "integer"
+                    },
+                    "riderid": {
+                      "type": "integer"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "distance": {
+                      "type": "number"
+                    },
+                    "speedavg": {
+                      "type": "number"
+                    },
+                    "speedmax": {
+                      "type": "number"
+                    },
+                    "cadence": {
+                      "type": "number"
+                    },
+                    "hravg": {
+                      "type": "number"
+                    },
+                    "hrmax": {
+                      "type": "number"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "poweravg": {
+                      "type": "number"
+                    },
+                    "powermax": {
+                      "type": "number"
+                    },
+                    "bikeid": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "stravaid": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "comment": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "elevationgain": {
+                      "type": "number"
+                    },
+                    "elapsedtime": {
+                      "type": "number"
+                    },
+                    "powernormalized": {
+                      "type": "number"
+                    },
+                    "trainer": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/{rideid}/update": {
+      "post": {
+        "operationId": "updateRide",
+        "summary": "Update ride fields",
+        "tags": [
+          "rides"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "distance": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "speedavg": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "speedmax": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "cadence": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "hravg": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "hrmax": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "poweravg": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "powermax": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "bikeid": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "stravaid": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "comment": {
+                    "type": "string"
+                  },
+                  "elevationgain": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "elevationloss": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "elapsedtime": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "powernormalized": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "trainer": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "tss": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "intensityfactor": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "rideid",
+                    "date",
+                    "distance",
+                    "speedavg",
+                    "speedmax",
+                    "cadence",
+                    "hravg",
+                    "hrmax",
+                    "title",
+                    "poweravg",
+                    "powermax",
+                    "bikeid",
+                    "bikename",
+                    "stravaname",
+                    "stravaid",
+                    "comment",
+                    "elevationgain",
+                    "elapsedtime",
+                    "powernormalized",
+                    "intensityfactor",
+                    "tss",
+                    "matches",
+                    "trainer",
+                    "elevationloss",
+                    "datenotime",
+                    "device_name",
+                    "fracdim",
+                    "tags",
+                    "calculated_weight_kg",
+                    "cluster",
+                    "hrzones",
+                    "powerzones",
+                    "cadencezones"
+                  ],
+                  "properties": {
+                    "rideid": {
+                      "type": "integer"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "distance": {
+                      "type": "number"
+                    },
+                    "speedavg": {
+                      "type": "number"
+                    },
+                    "speedmax": {
+                      "type": "number"
+                    },
+                    "cadence": {
+                      "type": "number"
+                    },
+                    "hravg": {
+                      "type": "number"
+                    },
+                    "hrmax": {
+                      "type": "number"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "poweravg": {
+                      "type": "number"
+                    },
+                    "powermax": {
+                      "type": "number"
+                    },
+                    "bikeid": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "bikename": {
+                      "type": "string"
+                    },
+                    "stravaname": {
+                      "type": "string"
+                    },
+                    "stravaid": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "comment": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "elevationgain": {
+                      "type": "number"
+                    },
+                    "elapsedtime": {
+                      "type": "number"
+                    },
+                    "powernormalized": {
+                      "type": "number"
+                    },
+                    "intensityfactor": {
+                      "type": "number"
+                    },
+                    "tss": {
+                      "type": "number"
+                    },
+                    "matches": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "trainer": {
+                      "type": "integer"
+                    },
+                    "elevationloss": {
+                      "type": "number"
+                    },
+                    "datenotime": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "device_name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "fracdim": {
+                      "type": "number"
+                    },
+                    "tags": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "calculated_weight_kg": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "cluster": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "hrzones": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "powerzones": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "cadencezones": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ride/getSimilarRides/route/{rideid}": {
       "get": {
         "operationId": "getSimilarRidesByRoute",
@@ -7037,6 +8429,148 @@
         }
       }
     },
+    "/addWeight": {
+      "post": {
+        "operationId": "addWeight",
+        "summary": "Add or update a rider weight measurement",
+        "tags": [
+          "user"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "weight",
+                  "bodyfatfraction",
+                  "bodyh2ofraction"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "weight": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bodyfatfraction": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bodyh2ofraction": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "weight",
+                    "bodyfatfraction",
+                    "bodyh2ofraction"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "bodyfatfraction": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "bodyh2ofraction": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/weighttracker": {
       "get": {
         "operationId": "getWeightTracker",
@@ -7429,6 +8963,225 @@
         }
       }
     },
+    "/user/addTag": {
+      "post": {
+        "operationId": "addTag",
+        "summary": "Add or update a rider tag",
+        "tags": [
+          "user"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "description"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 30
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "tagid",
+                    "riderid",
+                    "name",
+                    "description"
+                  ],
+                  "properties": {
+                    "tagid": {
+                      "type": "integer"
+                    },
+                    "riderid": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/saveTagAssignments": {
+      "post": {
+        "operationId": "saveTagAssignments",
+        "summary": "Replace tags assigned to a location",
+        "tags": [
+          "user"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "locationId",
+                  "assignmentId",
+                  "tags"
+                ],
+                "properties": {
+                  "locationId": {
+                    "type": "integer"
+                  },
+                  "assignmentId": {
+                    "type": "integer"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "success"
+                    ],
+                    "properties": {
+                      "success": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/zones": {
       "get": {
         "operationId": "getUserZones",
@@ -7707,6 +9460,134 @@
         }
       }
     },
+    "/user/addUserSettingValue": {
+      "post": {
+        "operationId": "addUserSettingValue",
+        "summary": "Add a rider setting value",
+        "tags": [
+          "user"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "property",
+                  "value"
+                ],
+                "properties": {
+                  "property": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "nullable": true,
+                        "enum": [
+                          null
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "riderid",
+                    "property",
+                    "date",
+                    "propertyvaluestring",
+                    "propertyvalue"
+                  ],
+                  "properties": {
+                    "riderid": {
+                      "type": "integer"
+                    },
+                    "property": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "propertyvaluestring": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "propertyvalue": {
+                      "type": "number",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/goals": {
       "get": {
         "operationId": "getUserGoals",
@@ -7756,6 +9637,138 @@
                       "year": {
                         "type": "number"
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/addUpdateGoal": {
+      "post": {
+        "operationId": "addUpdateGoal",
+        "summary": "Add or update a rider goal",
+        "tags": [
+          "user"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ridergoalid",
+                  "goalid",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "properties": {
+                  "ridergoalid": {
+                    "type": "integer"
+                  },
+                  "goalid": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "week": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "month": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "year": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ridergoalid",
+                    "riderid",
+                    "goalid",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "properties": {
+                    "ridergoalid": {
+                      "type": "integer"
+                    },
+                    "riderid": {
+                      "type": "integer"
+                    },
+                    "goalid": {
+                      "type": "integer"
+                    },
+                    "week": {
+                      "type": "number"
+                    },
+                    "month": {
+                      "type": "number"
+                    },
+                    "year": {
+                      "type": "number"
                     }
                   }
                 }
@@ -7940,6 +9953,55 @@
         "tags": [
           "gear"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bikeid",
+                  "bikename",
+                  "brand",
+                  "make",
+                  "isdefault",
+                  "retired"
+                ],
+                "properties": {
+                  "bikeid": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "bikename": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "brand": {
+                    "type": "string"
+                  },
+                  "make": {
+                    "type": "string"
+                  },
+                  "isdefault": {
+                    "type": "boolean"
+                  },
+                  "retired": {
+                    "type": "boolean"
+                  },
+                  "stravaname": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "stravaid": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
         "security": [
           {
             "bearerAuth": []
@@ -8079,6 +10141,10 @@
     {
       "name": "trends",
       "description": "Cumulative and historical rider trends."
+    },
+    {
+      "name": "authentication",
+      "description": "Rider authentication and credentials."
     }
   ]
 }

@@ -203,7 +203,27 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/cluster/centroid/name', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/cluster/centroid/name', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'setClusterCentroidName',
+        summary: 'Update a cluster centroid name',
+        tag: 'clusters',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['clusterId', 'cluster', 'name'],
+          properties: {
+            clusterId: { anyOf: [{ type: 'integer' }, { type: 'string' }] },
+            cluster: { type: 'integer' },
+            name: { type: 'string', maxLength: 15 },
+          },
+        },
+        properties: { status: { type: 'boolean' }, message: { type: 'string' } },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterId, cluster, name } = request.body;
 
@@ -253,7 +273,27 @@ async function clusterRoutes(fastify, options) {
     });
   });
 
-  fastify.post('/cluster/centroid/color', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/cluster/centroid/color', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'setClusterCentroidColor',
+        summary: 'Update a cluster centroid color',
+        tag: 'clusters',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['clusterId', 'cluster', 'color'],
+          properties: {
+            clusterId: { anyOf: [{ type: 'integer' }, { type: 'string' }] },
+            cluster: { type: 'integer' },
+            color: { type: 'string', maxLength: 10 },
+          },
+        },
+        properties: { status: { type: 'boolean' }, message: { type: 'string' } },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterId, cluster, color } = request.body;
 
@@ -440,7 +480,30 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/cluster/update', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/cluster/update', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'updateClusterDefinition',
+        summary: 'Add or update a cluster definition',
+        tag: 'clusters',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['clusterId', 'startyear', 'endyear', 'clustercount', 'fields', 'active'],
+          properties: {
+            clusterId: { type: 'integer' },
+            startyear: { type: 'integer' },
+            endyear: { type: 'integer' },
+            clustercount: { type: 'integer', minimum: 0 },
+            fields: { type: 'string' },
+            active: { type: 'boolean' },
+          },
+        },
+        properties: { status: { type: 'boolean' }, message: { type: 'string' } },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterId, startyear, endyear, clustercount, fields, active } = request.body;
 
