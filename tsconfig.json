@@ -26,6 +26,7 @@
     "scripts/**/*.js",
     "scripts/**/*.ts",
     "contracts/**/*.ts",
+    "types/**/*.d.ts",
     "test/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]

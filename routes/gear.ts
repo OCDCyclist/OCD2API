@@ -1,5 +1,6 @@
-const { DateTime } = require('luxon'); // Add Luxon for date parsing
-const {isRiderId, isLocationId, isAssignmentId, isValidTagArray} = require('../utility/general')
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { operations } from '../contracts/openapi';
+
 const {
   arrayContract,
   bikeProperties,
@@ -7,10 +8,28 @@ const {
   objectContract,
 } = require('../contracts/api-schemas');
 
-async function gearRoutes(fastify, options) {
-  // Define the gear routes
+type BikeSummary = operations['getBikes']['responses'][200]['content']['application/json'][number];
+type BikeRecord = operations['addUpdateBike']['responses'][200]['content']['application/json'];
+type BikeWrite = operations['addUpdateBike']['requestBody']['content']['application/json'];
 
-  fastify.get('/gear/bikes', {
+type ErrorResponse = { error: string };
+
+type BikeListRoute = {
+  Reply: BikeSummary[] | ErrorResponse;
+};
+
+type BikeWriteRoute = {
+  Body: BikeWrite;
+  Reply: BikeRecord | ErrorResponse;
+};
+
+function riderIdFromRequest(request: FastifyRequest): number | null {
+  const riderId = Number.parseInt(String(request.user.riderId), 10);
+  return Number.isNaN(riderId) ? null : riderId;
+}
+
+async function gearRoutes(fastify: FastifyInstance) {
+  fastify.get<BikeListRoute>('/gear/bikes', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -21,14 +40,12 @@ async function gearRoutes(fastify, options) {
       }),
     },
   }, async (request, reply) => {
-    const { riderId } = request.user;  // request.user is populated after JWT verification
-
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdFromRequest(request);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    let query = `
+    const query = `
       Select
         bikeid,
         bikename,
@@ -46,26 +63,17 @@ async function gearRoutes(fastify, options) {
       From
         get_rider_bikes($1);
     `;
-    const params = [id]; // Array to store query parameters (starting with riderId)
 
     try {
-      const { rows } = await fastify.pg.query(query, params);
-
-      // If no bikes are found, return an empty array
-      if (rows.length === 0) {
-        return reply.code(200).send([]);
-      }
-
-      // Send the bike data
+      const { rows } = await fastify.pg.query<BikeSummary>(query, [id]);
       return reply.code(200).send(rows);
-
     } catch (err) {
       console.error('Database error get_rider_bikes:', err);
       return reply.code(500).send({ error: 'Database error get_rider_bikes' });
     }
   });
 
-  fastify.post('/gear/addUpdateBike', {
+  fastify.post<BikeWriteRoute>('/gear/addUpdateBike', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: objectContract({
@@ -98,53 +106,44 @@ async function gearRoutes(fastify, options) {
       }),
     },
   }, async (request, reply) => {
-    const { riderId } = request.user;
-
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdFromRequest(request);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
     const {
-        bikeid,
-        bikename,
-        brand,
-        make,
-        isdefault,
-        retired,
-        stravaname,
-        stravaid
+      bikeid,
+      bikename,
+      brand,
+      make,
+      isdefault,
+      retired,
+      stravaname,
+      stravaid,
     } = request.body;
 
-    if( typeof bikeid !== 'number' || bikeid < 0) {
+    if (typeof bikeid !== 'number' || bikeid < 0) {
       return reply.code(400).send({ error: 'Invalid bikeid' });
     }
-
     if (typeof bikename !== 'string' || bikename.trim().length === 0) {
       return reply.code(400).send({ error: 'Invalid bikename' });
     }
-
     if (typeof brand !== 'string') {
       return reply.code(400).send({ error: 'Invalid brand' });
     }
-
     if (typeof make !== 'string') {
       return reply.code(400).send({ error: 'Invalid make' });
     }
-
     if (typeof isdefault !== 'boolean') {
       return reply.code(400).send({ error: 'Invalid isdefault value' });
     }
-
     if (typeof retired !== 'boolean') {
       return reply.code(400).send({ error: 'Invalid retired value' });
     }
-
-    if (stravaname && (typeof stravaname !== 'string')) {
+    if (stravaname != null && typeof stravaname !== 'string') {
       return reply.code(400).send({ error: 'Invalid stravaname' });
     }
-
-    if (stravaid && (typeof stravaid !== 'string')) {
+    if (stravaid != null && typeof stravaid !== 'string') {
       return reply.code(400).send({ error: 'Invalid stravaid' });
     }
 
@@ -152,34 +151,28 @@ async function gearRoutes(fastify, options) {
     try {
       await client.query('BEGIN');
 
-      if (isdefault === true) {
-        // Clear other defaults
+      if (isdefault) {
         await client.query(
-          `UPDATE bikes SET isdefault = 0 WHERE riderid = $1`,
-          [riderId]
+          'UPDATE bikes SET isdefault = 0 WHERE riderid = $1',
+          [id],
         );
       }
 
-      let result;
-      if (bikeid) {
-        // Update existing
-        result = await client.query(
+      const result = bikeid
+        ? await client.query<BikeRecord>(
           `UPDATE bikes
           SET bikename = $1, brand = $2, make = $3, isdefault = $4,
               retired = $5, stravaname = $6, stravaid = $7
           WHERE bikeid = $8 AND riderid = $9
           RETURNING *`,
-          [bikename, brand, make, isdefault ? 1 : 0, retired ? 1 : 0, stravaname, stravaid, bikeid, riderId]
-        );
-      } else {
-        // Insert new
-        result = await client.query(
+          [bikename, brand, make, isdefault ? 1 : 0, retired ? 1 : 0, stravaname, stravaid, bikeid, id],
+        )
+        : await client.query<BikeRecord>(
           `INSERT INTO bikes (riderid, bikename, brand, make, isdefault, retired, stravaname, stravaid)
           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
           RETURNING *`,
-          [riderId, bikename, brand, make, isdefault ? 1 : 0, retired ? 1 : 0, stravaname, stravaid]
+          [id, bikename, brand, make, isdefault ? 1 : 0, retired ? 1 : 0, stravaname, stravaid],
         );
-      }
 
       await client.query('COMMIT');
       return reply.send(result.rows[0]);

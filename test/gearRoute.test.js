@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
-const gearRoutes = require('../routes/gear');
+const gearRoutes = require('../routes/gear.ts');
 
 function createFastify(riderId, pg) {
   const fastify = fastifyFactory({ logger: false });

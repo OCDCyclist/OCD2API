@@ -4,7 +4,7 @@
   "main": "app.js",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "c8 --all --check-coverage --lines=80 --branches=70 --reporter=text --exclude='test/**' --exclude='dist/**' --exclude='contracts/openapi.d.ts' --exclude='scripts/**' --exclude='.github/**' --exclude='app.js' --exclude='login-local.js' node --test",
+    "test:coverage": "c8 --all --check-coverage --lines=80 --branches=70 --reporter=text --exclude='test/**' --exclude='dist/**' --exclude='types/**/*.d.ts' --exclude='contracts/openapi.d.ts' --exclude='scripts/**' --exclude='.github/**' --exclude='app.js' --exclude='login-local.js' node --test",
     "start": "node app.js",
     "build:ts": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
@@ -15,6 +15,9 @@
   "author": "",
   "license": "ISC",
   "description": "",
+  "engines": {
+    "node": ">=22.18"
+  },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
     "@fastify/cors": "^10.0.0",
