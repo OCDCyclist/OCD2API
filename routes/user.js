@@ -15,7 +15,34 @@ const {
 async function userRoutes(fastify, options) {
   // Define the user routes
 
-  fastify.post('/addWeight',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/addWeight', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'addWeight',
+        summary: 'Add or update a rider weight measurement',
+        tag: 'user',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['date', 'weight', 'bodyfatfraction', 'bodyh2ofraction'],
+          properties: {
+            date: { type: 'string', format: 'date' },
+            weight: { type: 'number', minimum: 0 },
+            bodyfatfraction: { type: 'number', minimum: 0 },
+            bodyh2ofraction: { type: 'number', minimum: 0 },
+          },
+        },
+        properties: {
+          date: { type: 'string' },
+          weight: { type: ['number', 'string'] },
+          bodyfatfraction: { type: ['number', 'string'] },
+          bodyh2ofraction: { type: ['number', 'string'] },
+        },
+        allowNull: true,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const {
       date,
@@ -236,7 +263,32 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/user/addTag',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/user/addTag', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'addTag',
+        summary: 'Add or update a rider tag',
+        tag: 'user',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['name', 'description'],
+          properties: {
+            name: { type: 'string', minLength: 1, maxLength: 30 },
+            description: { type: 'string', maxLength: 255 },
+          },
+        },
+        properties: {
+          tagid: { type: 'integer' },
+          riderid: { type: 'integer' },
+          name: { type: 'string' },
+          description: { type: 'string' },
+        },
+        allowNull: true,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const {
       name,
@@ -279,7 +331,29 @@ async function userRoutes(fastify, options) {
 
   });
 
-  fastify.post('/user/saveTagAssignments',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/user/saveTagAssignments', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'saveTagAssignments',
+        summary: 'Replace tags assigned to a location',
+        tag: 'user',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['locationId', 'assignmentId', 'tags'],
+          properties: {
+            locationId: { type: 'integer' },
+            assignmentId: { type: 'integer' },
+            tags: { type: 'array', items: { type: 'string', minLength: 1 } },
+          },
+        },
+        properties: {
+          success: { type: 'boolean' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const {
       locationId,
@@ -464,6 +538,7 @@ async function userRoutes(fastify, options) {
         summary: 'Get rider settings history',
         tag: 'user',
         properties: settingProperties,
+        allowNull: true,
       }),
     },
   }, async (request, reply) => {
@@ -500,7 +575,26 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/user/addUserSettingValue', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/user/addUserSettingValue', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'addUserSettingValue',
+        summary: 'Add a rider setting value',
+        tag: 'user',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['property', 'value'],
+          properties: {
+            property: { type: 'string' },
+            value: { anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'null' }] },
+          },
+        },
+        properties: settingProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { property, value } = request.body;
 
@@ -576,7 +670,36 @@ async function userRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/user/addUpdateGoal', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/user/addUpdateGoal', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'addUpdateGoal',
+        summary: 'Add or update a rider goal',
+        tag: 'user',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['ridergoalid', 'goalid', 'week', 'month', 'year'],
+          properties: {
+            ridergoalid: { type: 'integer' },
+            goalid: { type: 'integer', minimum: 0 },
+            week: { type: 'number', minimum: 0 },
+            month: { type: 'number', minimum: 0 },
+            year: { type: 'number', minimum: 0 },
+          },
+        },
+        properties: {
+          ridergoalid: { type: 'integer' },
+          riderid: { type: 'integer' },
+          goalid: { type: 'integer' },
+          week: { type: 'number' },
+          month: { type: 'number' },
+          year: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);

@@ -21,6 +21,7 @@ module.exports = {
       { name: 'reference', description: 'Reference performance levels.' },
       { name: 'dashboard', description: 'Rider dashboard summaries.' },
       { name: 'trends', description: 'Cumulative and historical rider trends.' },
+      { name: 'authentication', description: 'Rider authentication and credentials.' },
     ],
     components: {
       securitySchemes: {

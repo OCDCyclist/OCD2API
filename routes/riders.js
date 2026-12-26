@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const { objectContract } = require('../contracts/api-schemas');
 
 // In-memory storage for simplicity
 const riders = [];
@@ -7,7 +8,31 @@ let riderCounter = 1; // To simulate auto-incrementing IDs
 async function ridersRoutes(fastify, options) {
 
   // Register a new rider
-  fastify.post('/riders/register', async (request, reply) => {
+  fastify.post('/riders/register', {
+    config: {
+      openapi: objectContract({
+        operationId: 'registerRider',
+        summary: 'Register a rider',
+        tag: 'authentication',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['username', 'email', 'password'],
+          properties: {
+            username: { type: 'string', minLength: 6 },
+            email: { type: 'string', minLength: 6 },
+            password: { type: 'string', minLength: 8 },
+          },
+        },
+        responseCode: 201,
+        properties: {
+          riderid: { type: 'integer' },
+          username: { type: 'string' },
+          email: { type: 'string' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     /*
         Postman example:
         Method: POST
@@ -86,7 +111,38 @@ async function ridersRoutes(fastify, options) {
   });
 
   // Login a rider
-  fastify.post('/riders/login', async (request, reply) => {
+  fastify.post('/riders/login', {
+    config: {
+      openapi: {
+        tags: ['authentication'],
+        operationId: 'loginRider',
+        summary: 'Log in a rider',
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['username', 'password'],
+          properties: {
+            username: { type: 'string' },
+            password: { type: 'string' },
+          },
+        },
+        response: {
+          200: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['message', 'token'],
+            properties: {
+              message: { type: 'string' },
+              token: { type: 'string' },
+            },
+          },
+          400: { type: 'object', properties: { error: { type: 'string' } } },
+          401: { type: 'object', properties: { error: { type: 'string' } } },
+          500: { type: 'object', properties: { error: { type: 'string' } } },
+        },
+      },
+    },
+  }, async (request, reply) => {
     /*
         Method: POST
 
@@ -145,7 +201,41 @@ async function ridersRoutes(fastify, options) {
   });
 
   // Update rider's password
-  fastify.put('/riders/:riderId/password', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.put('/riders/:riderId/password', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: {
+        tags: ['authentication'],
+        operationId: 'changeRiderPassword',
+        summary: 'Change a rider password',
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: 'object',
+          required: ['riderId'],
+          properties: { riderId: { type: 'string' } },
+        },
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['oldPassword', 'newPassword'],
+          properties: {
+            oldPassword: { type: 'string' },
+            newPassword: { type: 'string', minLength: 8 },
+          },
+        },
+        response: {
+          200: {
+            type: 'object',
+            required: ['message'],
+            properties: { message: { type: 'string' } },
+          },
+          400: { type: 'object', properties: { error: { type: 'string' } } },
+          401: { type: 'object', properties: { error: { type: 'string' } } },
+          500: { type: 'object', properties: { error: { type: 'string' } } },
+        },
+      },
+    },
+  }, async (request, reply) => {
     /*
         Method: PUT
 

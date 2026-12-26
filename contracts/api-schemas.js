@@ -36,6 +36,7 @@ const arrayContract = ({
   properties,
   params,
   querystring,
+  body,
 }) => ({
   tags: [tag],
   operationId,
@@ -43,6 +44,7 @@ const arrayContract = ({
   security: [{ bearerAuth: [] }],
   ...(params ? { params } : {}),
   ...(querystring ? { querystring } : {}),
+  ...(body ? { body } : {}),
   response: {
     200: arraySchema(properties),
     400: errorSchema,
@@ -56,23 +58,26 @@ const objectContract = ({
   tag,
   properties,
   params,
+  body,
   responseCode = 200,
   allowEmptyArray = false,
   allowEmptyObject = false,
+  allowNull = false,
 }) => ({
   tags: [tag],
   operationId,
   summary,
   security: [{ bearerAuth: [] }],
   ...(params ? { params } : {}),
+  ...(body ? { body } : {}),
   response: {
-    [responseCode]: allowEmptyArray || allowEmptyObject
+    [responseCode]: allowEmptyArray || allowEmptyObject || allowNull
       ? {
           oneOf: [
             objectSchema(properties),
-            allowEmptyArray
-              ? { type: 'array', maxItems: 0 }
-              : { type: 'object', maxProperties: 0 },
+            ...(allowEmptyArray ? [{ type: 'array', maxItems: 0 }] : []),
+            ...(allowEmptyObject ? [{ type: 'object', maxProperties: 0 }] : []),
+            ...(allowNull ? [{ type: 'null' }] : []),
           ],
         }
       : objectSchema(properties),

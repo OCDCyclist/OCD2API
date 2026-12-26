@@ -21,13 +21,17 @@ test('serves the OpenAPI contract without changing the access-check response', a
 
   const contract = JSON.parse(contractResponse.body);
   assert.deepEqual(Object.keys(contract.paths).sort(), [
+    '/addWeight',
     '/bikes',
     '/checkAccess',
     '/cluster/allClusterCentroids',
+    '/cluster/centroid/color',
+    '/cluster/centroid/name',
     '/cluster/distinctClusterCentroids',
     '/cluster/getAllClusterDefinitions',
     '/cluster/getClusterDefinition',
     '/cluster/getRidesByCluster',
+    '/cluster/update',
     '/dashboard/riderSummary',
     '/gear/addUpdateBike',
     '/gear/bikes',
@@ -38,12 +42,14 @@ test('serves the OpenAPI contract without changing the access-check response', a
     '/ocds/monthanddom',
     '/ocds/outdoorindoor',
     '/ocds/outdoorindooryearmonth',
+    '/ocds/refresh/cummulatives',
     '/ocds/ridedayfractions',
     '/ocds/streaks/1',
     '/ocds/streaks/7days200',
     '/ocds/yearanddow',
     '/ocds/yearandmonth',
     '/reference/categoryLevels',
+    '/ride/addRide',
     '/ride/getRidesByDOMMonth',
     '/ride/getRidesByDateRange',
     '/ride/getSimilarRides/effort/{rideid}',
@@ -60,12 +66,20 @@ test('serves the OpenAPI contract without changing the access-check response', a
     '/ride/ridesByYearTrainer',
     '/ride/segments/{rideid}',
     '/ride/{rideid}',
+    '/ride/{rideid}/update',
+    '/riders/login',
+    '/riders/register',
+    '/riders/{riderId}/password',
     '/segment/byDOW',
     '/segment/byMonth',
     '/segment/efforts/{segmentId}',
     '/segment/starred',
+    '/user/addTag',
+    '/user/addUpdateGoal',
+    '/user/addUserSettingValue',
     '/user/goals',
     '/user/powercurve',
+    '/user/saveTagAssignments',
     '/user/settings',
     '/user/tags',
     '/user/zones',
@@ -185,6 +199,31 @@ test('serves the OpenAPI contract without changing the access-check response', a
       .content['application/json'].schema.items.additionalProperties,
     false,
   );
+
+  const writeOperations = [
+    ['addUpdateBike', '/gear/addUpdateBike', 'post', ['bikeid', 'bikename']],
+    ['addWeight', '/addWeight', 'post', ['date', 'weight']],
+    ['addTag', '/user/addTag', 'post', ['name', 'description']],
+    ['saveTagAssignments', '/user/saveTagAssignments', 'post', ['locationId', 'assignmentId', 'tags']],
+    ['addUserSettingValue', '/user/addUserSettingValue', 'post', ['property', 'value']],
+    ['addUpdateGoal', '/user/addUpdateGoal', 'post', ['ridergoalid', 'goalid']],
+    ['addRide', '/ride/addRide', 'post', ['date', 'distance']],
+    ['updateRide', '/ride/{rideid}/update', 'post', []],
+    ['updateClusterDefinition', '/cluster/update', 'post', ['clusterId', 'startyear']],
+    ['setClusterCentroidName', '/cluster/centroid/name', 'post', ['clusterId', 'name']],
+    ['setClusterCentroidColor', '/cluster/centroid/color', 'post', ['clusterId', 'color']],
+    ['loginRider', '/riders/login', 'post', ['username', 'password']],
+    ['registerRider', '/riders/register', 'post', ['username', 'email']],
+    ['changeRiderPassword', '/riders/{riderId}/password', 'put', ['oldPassword', 'newPassword']],
+    ['refreshCumulativeMetrics', '/ocds/refresh/cummulatives', 'post', ['date']],
+  ];
+  for (const [operationId, path, method, required] of writeOperations) {
+    const operation = contract.paths[path][method];
+    assert.equal(operation.operationId, operationId);
+    const requiredFields =
+      operation.requestBody.content['application/json'].schema.required ?? [];
+    assert.deepEqual(requiredFields.filter((field) => required.includes(field)), required);
+  }
 
   const accessResponse = await fastify.inject('/checkAccess');
   assert.equal(accessResponse.statusCode, 200);
