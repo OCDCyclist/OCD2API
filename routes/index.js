@@ -7,10 +7,13 @@ const gearRoutePath = fs.existsSync(path.join(__dirname, 'gear.ts'))
 const ridersRoutePath = fs.existsSync(path.join(__dirname, 'riders.ts'))
   ? './riders.ts'
   : './riders';
+const clusterRoutePath = fs.existsSync(path.join(__dirname, 'cluster.ts'))
+  ? './cluster.ts'
+  : './cluster';
 
 const routePlugins = [
   require('./check'),
-  require('./cluster'),
+  require(clusterRoutePath),
   require('./dashboard'),
   require('./ocds'),
   require(ridersRoutePath),
