@@ -1,10 +1,26 @@
 const { DateTime } = require('luxon'); // Add Luxon for date parsing
 const {isRiderId, isLocationId, isAssignmentId, isValidTagArray} = require('../utility/general')
+const {
+  arrayContract,
+  bikeProperties,
+  bikeRecordProperties,
+  objectContract,
+} = require('../contracts/api-schemas');
 
 async function gearRoutes(fastify, options) {
   // Define the gear routes
 
-  fastify.get('/gear/bikes',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/gear/bikes', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getBikes',
+        summary: 'Get rider bikes',
+        tag: 'gear',
+        properties: bikeProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
     const id = parseInt(riderId, 10);
@@ -49,7 +65,17 @@ async function gearRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/gear/addUpdateBike', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post('/gear/addUpdateBike', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'addUpdateBike',
+        summary: 'Add or update a bike',
+        tag: 'gear',
+        properties: bikeRecordProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);

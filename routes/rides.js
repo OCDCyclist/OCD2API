@@ -35,6 +35,13 @@ const {
 const { isValidYear, isValidDate } = require('../utility/general');
 const { parseBoolean } = require('../utility/general');
 const { rideDetailContract, rideListContract, rideMetricsContract } = require('../contracts/ride-schemas');
+const {
+  arrayContract,
+  hrrProperties,
+  idParams,
+  matchProperties,
+  rideSegmentEffortProperties,
+} = require('../contracts/api-schemas');
 
 async function ridesRoutes(fastify, options) {
 
@@ -487,7 +494,18 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/segments/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/segments/:rideid', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getRideSegmentEfforts',
+        summary: 'Get segment efforts for a ride',
+        tag: 'rides',
+        params: idParams('rideid'),
+        properties: rideSegmentEffortProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { rideid } = request.params;
 
@@ -566,7 +584,18 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/matches/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/matches/:rideid', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getRideMatches',
+        summary: 'Get power matches for a ride',
+        tag: 'rides',
+        params: idParams('rideid'),
+        properties: matchProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { rideid } = request.params;
 
@@ -590,7 +619,18 @@ async function ridesRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ride/hrr/:rideid',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ride/hrr/:rideid', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getRideHrr',
+        summary: 'Get heart-rate recovery metrics for a ride',
+        tag: 'rides',
+        params: idParams('rideid'),
+        properties: hrrProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { rideid } = request.params;
 

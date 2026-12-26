@@ -14,6 +14,12 @@ const {
 } = require('../db/dbQueries');
 const { clusterRides } = require('../utility/clustering');
 const { rideListContract } = require('../contracts/ride-schemas');
+const {
+  arrayContract,
+  centroidDefinitionProperties,
+  clusterDefinitionProperties,
+  objectContract,
+} = require('../contracts/api-schemas');
 
 async function clusterRoutes(fastify, options) {
 
@@ -297,7 +303,17 @@ async function clusterRoutes(fastify, options) {
     });
   });
 
-  fastify.get('/cluster/allClusterCentroids', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/cluster/allClusterCentroids', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getAllClusterCentroids',
+        summary: 'Get all cluster centroids',
+        tag: 'clusters',
+        properties: centroidDefinitionProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -318,7 +334,22 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/cluster/distinctClusterCentroids', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/cluster/distinctClusterCentroids', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getDistinctClusterCentroids',
+        summary: 'Get cluster selectors',
+        tag: 'clusters',
+        properties: {
+          clusterid: { type: 'integer' },
+          startyear: { type: 'integer' },
+          endyear: { type: 'integer' },
+          active: { type: 'boolean' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -339,7 +370,18 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/cluster/getClusterDefinition', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/cluster/getClusterDefinition', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: objectContract({
+        operationId: 'getClusterDefinition',
+        summary: 'Get a cluster definition',
+        tag: 'clusters',
+        properties: clusterDefinitionProperties,
+        allowEmptyArray: true,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
     const { clusterId } = request.query;
 
@@ -367,7 +409,17 @@ async function clusterRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/cluster/getAllClusterDefinitions', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/cluster/getAllClusterDefinitions', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getAllClusterDefinitions',
+        summary: 'Get all cluster definitions',
+        tag: 'clusters',
+        properties: clusterDefinitionProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);

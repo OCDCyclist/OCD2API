@@ -17,9 +17,28 @@ const {
   enqueueCummulativesRefresh,
   normalizeCummulativesDate,
 } = require('../processing/cummulativesQueue');
+const {
+  arrayContract,
+  cumulativeProperties,
+  yearMonthProperties,
+} = require('../contracts/api-schemas');
 async function ocdRoutes(fastify, options) {
   // Define the dashboard route
-  fastify.get('/ocds/cummulatives',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/cummulatives', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getCumulativeMetrics',
+        summary: 'Get cumulative rider metrics',
+        tag: 'trends',
+        querystring: {
+          type: 'object',
+          properties: { years: { type: 'string' } },
+        },
+        properties: cumulativeProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const years = request.query.years ? request.query.years.split(',').map(Number) : [];
 
@@ -43,7 +62,17 @@ async function ocdRoutes(fastify, options) {
     }
   );
 
-  fastify.get('/ocds/yearandmonth',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/yearandmonth', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getYearAndMonthMetrics',
+        summary: 'Get metrics grouped by year and month',
+        tag: 'trends',
+        properties: yearMonthProperties,
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
       const id = parseInt(riderId, 10);
@@ -65,7 +94,59 @@ async function ocdRoutes(fastify, options) {
       }
   });
 
-  fastify.get('/ocds/yearanddow',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/yearanddow', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getYearAndDayOfWeekMetrics',
+        summary: 'Get metrics grouped by year and day of week',
+        tag: 'trends',
+        properties: {
+          year: { type: 'integer' },
+          distancemonday: { type: 'number' },
+          distancetuesday: { type: 'number' },
+          distancewednesday: { type: 'number' },
+          distancethursday: { type: 'number' },
+          distancefriday: { type: 'number' },
+          distancesaturday: { type: 'number' },
+          distancesunday: { type: 'number' },
+          distance: { type: 'number' },
+          elevationgainmonday: { type: 'number' },
+          elevationgaintuesday: { type: 'number' },
+          elevationgainwednesday: { type: 'number' },
+          elevationgainthursday: { type: 'number' },
+          elevationgainfriday: { type: 'number' },
+          elevationgainsaturday: { type: 'number' },
+          elevationgainsunday: { type: 'number' },
+          elevationgain: { type: 'number' },
+          elapsedtimemonday: { type: 'number' },
+          elapsedtimetuesday: { type: 'number' },
+          elapsedtimewednesday: { type: 'number' },
+          elapsedtimethursday: { type: 'number' },
+          elapsedtimefriday: { type: 'number' },
+          elapsedtimesaturday: { type: 'number' },
+          elapsedtimesunday: { type: 'number' },
+          elapsedtime: { type: 'number' },
+          hraveragemonday: { type: 'number' },
+          hraveragetuesday: { type: 'number' },
+          hraveragewednesday: { type: 'number' },
+          hraveragethursday: { type: 'number' },
+          hraveragefriday: { type: 'number' },
+          hraveragesaturday: { type: 'number' },
+          hraveragesunday: { type: 'number' },
+          hraverage: { type: 'number' },
+          poweraveragemonday: { type: 'number' },
+          poweraveragetuesday: { type: 'number' },
+          poweraveragewednesday: { type: 'number' },
+          poweraveragethursday: { type: 'number' },
+          poweraveragefriday: { type: 'number' },
+          poweraveragesaturday: { type: 'number' },
+          poweraveragesunday: { type: 'number' },
+          poweraverage: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
       const id = parseInt(riderId, 10);
@@ -87,7 +168,35 @@ async function ocdRoutes(fastify, options) {
       }
   });
 
-  fastify.get('/ocds/monthanddom',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/monthanddom', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getMonthAndDayOfMonthMetrics',
+        summary: 'Get metrics grouped by month and day of month',
+        tag: 'trends',
+        properties: {
+          riderid: { type: 'integer' },
+          dom: { type: 'integer' },
+          distance: { type: 'number' },
+          elevationgain: { type: 'number' },
+          elapsedtime: { type: 'number' },
+          hraverage: { type: 'number' },
+          poweraverage: { type: 'number' },
+          ...Object.fromEntries([
+            'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+            'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+          ].flatMap((month) => [
+            [`distance${month}`, { type: 'number' }],
+            [`elevationgain${month}`, { type: 'number' }],
+            [`elapsedtime${month}`, { type: 'number' }],
+            [`hraverage${month}`, { type: 'number' }],
+            [`poweraverage${month}`, { type: 'number' }],
+          ])),
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
     const id = parseInt(riderId, 10);
@@ -109,7 +218,21 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/streaks/1',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/streaks/1', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getOneDayStreaks',
+        summary: 'Get consecutive ride-day streaks',
+        tag: 'trends',
+        properties: {
+          start_date: { type: 'string' },
+          end_date: { type: 'string' },
+          streak_length: { type: 'integer' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -131,7 +254,21 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/streaks/7days200',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/streaks/7days200', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getSevenDayStreaks',
+        summary: 'Get seven-day riding streaks',
+        tag: 'trends',
+        properties: {
+          start_date: { type: 'string' },
+          end_date: { type: 'string' },
+          streak_length: { type: 'integer' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -153,7 +290,20 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/milestones/TenK',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/milestones/TenK', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getTenThousandMileMilestones',
+        summary: 'Get 10,000-mile milestones',
+        tag: 'trends',
+        properties: {
+          ride_date: { type: 'string' },
+          distance_miles: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -175,7 +325,24 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/outdoorindoor',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/outdoorindoor', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getOutdoorIndoorSummary',
+        summary: 'Get yearly indoor and outdoor distance',
+        tag: 'trends',
+        properties: {
+          year: { type: 'integer' },
+          distance_outdoor: { type: 'number' },
+          distance_indoor: { type: 'number' },
+          total_distance: { type: 'number' },
+          pct_outdoor: { type: 'number' },
+          pct_indoor: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -197,7 +364,25 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/outdoorindooryearmonth',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/outdoorindooryearmonth', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getOutdoorIndoorByMonth',
+        summary: 'Get monthly indoor and outdoor distance',
+        tag: 'trends',
+        properties: {
+          year: { type: 'integer' },
+          month: { type: 'integer' },
+          distance_outdoor: { type: 'number' },
+          distance_indoor: { type: 'number' },
+          total_distance: { type: 'number' },
+          pct_outdoor: { type: 'number' },
+          pct_indoor: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -219,7 +404,22 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/ridedayfractions',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/ridedayfractions', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getRideDayFractions',
+        summary: 'Get monthly ride-day fractions',
+        tag: 'trends',
+        properties: {
+          year_month: { type: 'string' },
+          ride_days_count: { type: 'integer' },
+          days_in_month: { type: 'integer' },
+          fraction_of_days_with_rides: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -241,7 +441,22 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/centuries',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/centuries', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: arrayContract({
+        operationId: 'getRiderCenturies',
+        summary: 'Get century ride summaries',
+        tag: 'trends',
+        properties: {
+          year: { type: 'integer' },
+          month: { type: 'integer' },
+          day: { type: 'integer' },
+          total_distance: { type: 'number' },
+        },
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);
@@ -263,7 +478,15 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/centuriesdetail',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.get('/ocds/centuriesdetail', {
+    preValidation: [fastify.authenticate],
+    config: {
+      openapi: require('../contracts/ride-schemas').rideListContract({
+        operationId: 'getRiderCenturyDetails',
+        summary: 'Get century ride details',
+      }),
+    },
+  }, async (request, reply) => {
     const { riderId } = request.user;
 
     const id = parseInt(riderId, 10);

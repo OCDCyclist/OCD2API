@@ -280,6 +280,2805 @@
         }
       }
     },
+    "/cluster/allClusterCentroids": {
+      "get": {
+        "operationId": "getAllClusterCentroids",
+        "summary": "Get all cluster centroids",
+        "tags": [
+          "clusters"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "clusterid",
+                      "startyear",
+                      "endyear",
+                      "cluster",
+                      "distance",
+                      "speedavg",
+                      "elevationgain",
+                      "hravg",
+                      "powernormalized",
+                      "name",
+                      "color",
+                      "ride_count"
+                    ],
+                    "properties": {
+                      "clusterid": {
+                        "type": "integer"
+                      },
+                      "startyear": {
+                        "type": "integer"
+                      },
+                      "endyear": {
+                        "type": "integer"
+                      },
+                      "cluster": {
+                        "type": "integer"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "ride_count": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cluster/distinctClusterCentroids": {
+      "get": {
+        "operationId": "getDistinctClusterCentroids",
+        "summary": "Get cluster selectors",
+        "tags": [
+          "clusters"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "clusterid",
+                      "startyear",
+                      "endyear",
+                      "active"
+                    ],
+                    "properties": {
+                      "clusterid": {
+                        "type": "integer"
+                      },
+                      "startyear": {
+                        "type": "integer"
+                      },
+                      "endyear": {
+                        "type": "integer"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cluster/getClusterDefinition": {
+      "get": {
+        "operationId": "getClusterDefinition",
+        "summary": "Get a cluster definition",
+        "tags": [
+          "clusters"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "clusterid",
+                        "startyear",
+                        "endyear",
+                        "clustercount",
+                        "fields",
+                        "active"
+                      ],
+                      "properties": {
+                        "clusterid": {
+                          "type": "integer"
+                        },
+                        "startyear": {
+                          "type": "integer"
+                        },
+                        "endyear": {
+                          "type": "integer"
+                        },
+                        "clustercount": {
+                          "type": "integer"
+                        },
+                        "fields": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cluster/getAllClusterDefinitions": {
+      "get": {
+        "operationId": "getAllClusterDefinitions",
+        "summary": "Get all cluster definitions",
+        "tags": [
+          "clusters"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "clusterid",
+                      "startyear",
+                      "endyear",
+                      "clustercount",
+                      "fields",
+                      "active"
+                    ],
+                    "properties": {
+                      "clusterid": {
+                        "type": "integer"
+                      },
+                      "startyear": {
+                        "type": "integer"
+                      },
+                      "endyear": {
+                        "type": "integer"
+                      },
+                      "clustercount": {
+                        "type": "integer"
+                      },
+                      "fields": {
+                        "type": "string"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/riderSummary": {
+      "get": {
+        "operationId": "getRiderSummary",
+        "summary": "Get rider dashboard summary",
+        "tags": [
+          "dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "miles_today_actual",
+                    "miles_week_actual",
+                    "miles_month_actual",
+                    "miles_year_actual",
+                    "miles_alltime_actual",
+                    "miles_week_target",
+                    "miles_month_target",
+                    "miles_year_target",
+                    "miles_week_delta",
+                    "miles_month_delta",
+                    "miles_year_delta",
+                    "miles_week_perday",
+                    "miles_month_perday",
+                    "miles_year_perday",
+                    "miles_alltime_perday",
+                    "elevation_today_actual",
+                    "elevation_week_actual",
+                    "elevation_month_actual",
+                    "elevation_year_actual",
+                    "elevation_alltime_actual",
+                    "elevation_alltime_perday",
+                    "time_today_actual",
+                    "time_week_actual",
+                    "time_month_actual",
+                    "time_year_actual",
+                    "time_alltime_actual",
+                    "time_week_target",
+                    "time_month_target",
+                    "time_year_target",
+                    "time_week_delta",
+                    "time_month_delta",
+                    "time_year_delta",
+                    "time_week_perday",
+                    "time_month_perday",
+                    "time_year_perday",
+                    "time_alltime_perday",
+                    "total_days_alltime"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "miles_today_actual": {
+                      "type": "string"
+                    },
+                    "miles_week_actual": {
+                      "type": "string"
+                    },
+                    "miles_month_actual": {
+                      "type": "string"
+                    },
+                    "miles_year_actual": {
+                      "type": "string"
+                    },
+                    "miles_alltime_actual": {
+                      "type": "string"
+                    },
+                    "miles_week_target": {
+                      "type": "string"
+                    },
+                    "miles_month_target": {
+                      "type": "string"
+                    },
+                    "miles_year_target": {
+                      "type": "string"
+                    },
+                    "miles_week_delta": {
+                      "type": "string"
+                    },
+                    "miles_month_delta": {
+                      "type": "string"
+                    },
+                    "miles_year_delta": {
+                      "type": "string"
+                    },
+                    "miles_week_perday": {
+                      "type": "string"
+                    },
+                    "miles_month_perday": {
+                      "type": "string"
+                    },
+                    "miles_year_perday": {
+                      "type": "string"
+                    },
+                    "miles_alltime_perday": {
+                      "type": "string"
+                    },
+                    "elevation_today_actual": {
+                      "type": "string"
+                    },
+                    "elevation_week_actual": {
+                      "type": "string"
+                    },
+                    "elevation_month_actual": {
+                      "type": "string"
+                    },
+                    "elevation_year_actual": {
+                      "type": "string"
+                    },
+                    "elevation_alltime_actual": {
+                      "type": "string"
+                    },
+                    "elevation_alltime_perday": {
+                      "type": "string"
+                    },
+                    "time_today_actual": {
+                      "type": "string"
+                    },
+                    "time_week_actual": {
+                      "type": "string"
+                    },
+                    "time_month_actual": {
+                      "type": "string"
+                    },
+                    "time_year_actual": {
+                      "type": "string"
+                    },
+                    "time_alltime_actual": {
+                      "type": "string"
+                    },
+                    "time_week_target": {
+                      "type": "string"
+                    },
+                    "time_month_target": {
+                      "type": "string"
+                    },
+                    "time_year_target": {
+                      "type": "string"
+                    },
+                    "time_week_delta": {
+                      "type": "string"
+                    },
+                    "time_month_delta": {
+                      "type": "string"
+                    },
+                    "time_year_delta": {
+                      "type": "string"
+                    },
+                    "time_week_perday": {
+                      "type": "string"
+                    },
+                    "time_month_perday": {
+                      "type": "string"
+                    },
+                    "time_year_perday": {
+                      "type": "string"
+                    },
+                    "time_alltime_perday": {
+                      "type": "string"
+                    },
+                    "total_days_alltime": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/cummulatives": {
+      "get": {
+        "operationId": "getCumulativeMetrics",
+        "summary": "Get cumulative rider metrics",
+        "tags": [
+          "trends"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "years",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ride_date",
+                      "moving_total_distance1",
+                      "moving_total_elevationgain1",
+                      "moving_total_elapsedtime1",
+                      "moving_hr_average1",
+                      "moving_power_average1",
+                      "moving_total_distance7",
+                      "moving_total_elevationgain7",
+                      "moving_total_elapsedtime7",
+                      "moving_hr_average7",
+                      "moving_power_average7",
+                      "moving_total_distance30",
+                      "moving_total_elevationgain30",
+                      "moving_total_elapsedtime30",
+                      "moving_hr_average30",
+                      "moving_power_average30",
+                      "moving_total_distance365",
+                      "moving_total_elevationgain365",
+                      "moving_total_elapsedtime365",
+                      "moving_hr_average365",
+                      "moving_power_average365",
+                      "moving_total_distancealltime",
+                      "moving_total_elevationgainalltime",
+                      "moving_total_elapsedtimealltime",
+                      "moving_hr_averagealltime",
+                      "moving_power_averagealltime",
+                      "total_tss",
+                      "fatigue",
+                      "fitness",
+                      "form",
+                      "tss30",
+                      "runconsecutivedays",
+                      "run7days200"
+                    ],
+                    "properties": {
+                      "ride_date": {
+                        "type": "string"
+                      },
+                      "moving_total_distance1": {
+                        "type": "number"
+                      },
+                      "moving_total_elevationgain1": {
+                        "type": "number"
+                      },
+                      "moving_total_elapsedtime1": {
+                        "type": "number"
+                      },
+                      "moving_hr_average1": {
+                        "type": "number"
+                      },
+                      "moving_power_average1": {
+                        "type": "number"
+                      },
+                      "moving_total_distance7": {
+                        "type": "number"
+                      },
+                      "moving_total_elevationgain7": {
+                        "type": "number"
+                      },
+                      "moving_total_elapsedtime7": {
+                        "type": "number"
+                      },
+                      "moving_hr_average7": {
+                        "type": "number"
+                      },
+                      "moving_power_average7": {
+                        "type": "number"
+                      },
+                      "moving_total_distance30": {
+                        "type": "number"
+                      },
+                      "moving_total_elevationgain30": {
+                        "type": "number"
+                      },
+                      "moving_total_elapsedtime30": {
+                        "type": "number"
+                      },
+                      "moving_hr_average30": {
+                        "type": "number"
+                      },
+                      "moving_power_average30": {
+                        "type": "number"
+                      },
+                      "moving_total_distance365": {
+                        "type": "number"
+                      },
+                      "moving_total_elevationgain365": {
+                        "type": "number"
+                      },
+                      "moving_total_elapsedtime365": {
+                        "type": "number"
+                      },
+                      "moving_hr_average365": {
+                        "type": "number"
+                      },
+                      "moving_power_average365": {
+                        "type": "number"
+                      },
+                      "moving_total_distancealltime": {
+                        "type": "number"
+                      },
+                      "moving_total_elevationgainalltime": {
+                        "type": "number"
+                      },
+                      "moving_total_elapsedtimealltime": {
+                        "type": "number"
+                      },
+                      "moving_hr_averagealltime": {
+                        "type": "number"
+                      },
+                      "moving_power_averagealltime": {
+                        "type": "number"
+                      },
+                      "total_tss": {
+                        "type": "number"
+                      },
+                      "fatigue": {
+                        "type": "number"
+                      },
+                      "fitness": {
+                        "type": "number"
+                      },
+                      "form": {
+                        "type": "number"
+                      },
+                      "tss30": {
+                        "type": "number"
+                      },
+                      "runconsecutivedays": {
+                        "type": "integer"
+                      },
+                      "run7days200": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/yearandmonth": {
+      "get": {
+        "operationId": "getYearAndMonthMetrics",
+        "summary": "Get metrics grouped by year and month",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideyear",
+                      "total_distance_miles",
+                      "jan_distance",
+                      "feb_distance",
+                      "mar_distance",
+                      "apr_distance",
+                      "may_distance",
+                      "jun_distance",
+                      "jul_distance",
+                      "aug_distance",
+                      "sep_distance",
+                      "oct_distance",
+                      "nov_distance",
+                      "dec_distance",
+                      "total_elevationgain",
+                      "jan_elevationgain",
+                      "feb_elevationgain",
+                      "mar_elevationgain",
+                      "apr_elevationgain",
+                      "may_elevationgain",
+                      "jun_elevationgain",
+                      "jul_elevationgain",
+                      "aug_elevationgain",
+                      "sep_elevationgain",
+                      "oct_elevationgain",
+                      "nov_elevationgain",
+                      "dec_elevationgain",
+                      "elapsedtime_hours",
+                      "jan_elapsedtime_hours",
+                      "feb_elapsedtime_hours",
+                      "mar_elapsedtime_hours",
+                      "apr_elapsedtime_hours",
+                      "may_elapsedtime_hours",
+                      "jun_elapsedtime_hours",
+                      "jul_elapsedtime_hours",
+                      "aug_elapsedtime_hours",
+                      "sep_elapsedtime_hours",
+                      "oct_elapsedtime_hours",
+                      "nov_elapsedtime_hours",
+                      "dec_elapsedtime_hours",
+                      "avg_speed",
+                      "jan_avg_speed",
+                      "feb_avg_speed",
+                      "mar_avg_speed",
+                      "apr_avg_speed",
+                      "may_avg_speed",
+                      "jun_avg_speed",
+                      "jul_avg_speed",
+                      "aug_avg_speed",
+                      "sep_avg_speed",
+                      "oct_avg_speed",
+                      "nov_avg_speed",
+                      "dec_avg_speed",
+                      "avg_cadence",
+                      "jan_avg_cadence",
+                      "feb_avg_cadence",
+                      "mar_avg_cadence",
+                      "apr_avg_cadence",
+                      "may_avg_cadence",
+                      "jun_avg_cadence",
+                      "jul_avg_cadence",
+                      "aug_avg_cadence",
+                      "sep_avg_cadence",
+                      "oct_avg_cadence",
+                      "nov_avg_cadence",
+                      "dec_avg_cadence",
+                      "avg_hr",
+                      "jan_avg_hr",
+                      "feb_avg_hr",
+                      "mar_avg_hr",
+                      "apr_avg_hr",
+                      "may_avg_hr",
+                      "jun_avg_hr",
+                      "jul_avg_hr",
+                      "aug_avg_hr",
+                      "sep_avg_hr",
+                      "oct_avg_hr",
+                      "nov_avg_hr",
+                      "dec_avg_hr",
+                      "max_hr",
+                      "jan_max_hr",
+                      "feb_max_hr",
+                      "mar_max_hr",
+                      "apr_max_hr",
+                      "may_max_hr",
+                      "jun_max_hr",
+                      "jul_max_hr",
+                      "aug_max_hr",
+                      "sep_max_hr",
+                      "oct_max_hr",
+                      "nov_max_hr",
+                      "dec_max_hr",
+                      "avg_power",
+                      "jan_avg_power",
+                      "feb_avg_power",
+                      "mar_avg_power",
+                      "apr_avg_power",
+                      "may_avg_power",
+                      "jun_avg_power",
+                      "jul_avg_power",
+                      "aug_avg_power",
+                      "sep_avg_power",
+                      "oct_avg_power",
+                      "nov_avg_power",
+                      "dec_avg_power",
+                      "max_power",
+                      "jan_max_power",
+                      "feb_max_power",
+                      "mar_max_power",
+                      "apr_max_power",
+                      "may_max_power",
+                      "jun_max_power",
+                      "jul_max_power",
+                      "aug_max_power",
+                      "sep_max_power",
+                      "oct_max_power",
+                      "nov_max_power",
+                      "dec_max_power"
+                    ],
+                    "properties": {
+                      "rideyear": {
+                        "type": "integer"
+                      },
+                      "total_distance_miles": {
+                        "type": "number"
+                      },
+                      "jan_distance": {
+                        "type": "number"
+                      },
+                      "feb_distance": {
+                        "type": "number"
+                      },
+                      "mar_distance": {
+                        "type": "number"
+                      },
+                      "apr_distance": {
+                        "type": "number"
+                      },
+                      "may_distance": {
+                        "type": "number"
+                      },
+                      "jun_distance": {
+                        "type": "number"
+                      },
+                      "jul_distance": {
+                        "type": "number"
+                      },
+                      "aug_distance": {
+                        "type": "number"
+                      },
+                      "sep_distance": {
+                        "type": "number"
+                      },
+                      "oct_distance": {
+                        "type": "number"
+                      },
+                      "nov_distance": {
+                        "type": "number"
+                      },
+                      "dec_distance": {
+                        "type": "number"
+                      },
+                      "total_elevationgain": {
+                        "type": "number"
+                      },
+                      "jan_elevationgain": {
+                        "type": "number"
+                      },
+                      "feb_elevationgain": {
+                        "type": "number"
+                      },
+                      "mar_elevationgain": {
+                        "type": "number"
+                      },
+                      "apr_elevationgain": {
+                        "type": "number"
+                      },
+                      "may_elevationgain": {
+                        "type": "number"
+                      },
+                      "jun_elevationgain": {
+                        "type": "number"
+                      },
+                      "jul_elevationgain": {
+                        "type": "number"
+                      },
+                      "aug_elevationgain": {
+                        "type": "number"
+                      },
+                      "sep_elevationgain": {
+                        "type": "number"
+                      },
+                      "oct_elevationgain": {
+                        "type": "number"
+                      },
+                      "nov_elevationgain": {
+                        "type": "number"
+                      },
+                      "dec_elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "jan_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "feb_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "mar_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "apr_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "may_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "jun_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "jul_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "aug_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "sep_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "oct_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "nov_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "dec_elapsedtime_hours": {
+                        "type": "number"
+                      },
+                      "avg_speed": {
+                        "type": "number"
+                      },
+                      "jan_avg_speed": {
+                        "type": "number"
+                      },
+                      "feb_avg_speed": {
+                        "type": "number"
+                      },
+                      "mar_avg_speed": {
+                        "type": "number"
+                      },
+                      "apr_avg_speed": {
+                        "type": "number"
+                      },
+                      "may_avg_speed": {
+                        "type": "number"
+                      },
+                      "jun_avg_speed": {
+                        "type": "number"
+                      },
+                      "jul_avg_speed": {
+                        "type": "number"
+                      },
+                      "aug_avg_speed": {
+                        "type": "number"
+                      },
+                      "sep_avg_speed": {
+                        "type": "number"
+                      },
+                      "oct_avg_speed": {
+                        "type": "number"
+                      },
+                      "nov_avg_speed": {
+                        "type": "number"
+                      },
+                      "dec_avg_speed": {
+                        "type": "number"
+                      },
+                      "avg_cadence": {
+                        "type": "number"
+                      },
+                      "jan_avg_cadence": {
+                        "type": "number"
+                      },
+                      "feb_avg_cadence": {
+                        "type": "number"
+                      },
+                      "mar_avg_cadence": {
+                        "type": "number"
+                      },
+                      "apr_avg_cadence": {
+                        "type": "number"
+                      },
+                      "may_avg_cadence": {
+                        "type": "number"
+                      },
+                      "jun_avg_cadence": {
+                        "type": "number"
+                      },
+                      "jul_avg_cadence": {
+                        "type": "number"
+                      },
+                      "aug_avg_cadence": {
+                        "type": "number"
+                      },
+                      "sep_avg_cadence": {
+                        "type": "number"
+                      },
+                      "oct_avg_cadence": {
+                        "type": "number"
+                      },
+                      "nov_avg_cadence": {
+                        "type": "number"
+                      },
+                      "dec_avg_cadence": {
+                        "type": "number"
+                      },
+                      "avg_hr": {
+                        "type": "number"
+                      },
+                      "jan_avg_hr": {
+                        "type": "number"
+                      },
+                      "feb_avg_hr": {
+                        "type": "number"
+                      },
+                      "mar_avg_hr": {
+                        "type": "number"
+                      },
+                      "apr_avg_hr": {
+                        "type": "number"
+                      },
+                      "may_avg_hr": {
+                        "type": "number"
+                      },
+                      "jun_avg_hr": {
+                        "type": "number"
+                      },
+                      "jul_avg_hr": {
+                        "type": "number"
+                      },
+                      "aug_avg_hr": {
+                        "type": "number"
+                      },
+                      "sep_avg_hr": {
+                        "type": "number"
+                      },
+                      "oct_avg_hr": {
+                        "type": "number"
+                      },
+                      "nov_avg_hr": {
+                        "type": "number"
+                      },
+                      "dec_avg_hr": {
+                        "type": "number"
+                      },
+                      "max_hr": {
+                        "type": "number"
+                      },
+                      "jan_max_hr": {
+                        "type": "number"
+                      },
+                      "feb_max_hr": {
+                        "type": "number"
+                      },
+                      "mar_max_hr": {
+                        "type": "number"
+                      },
+                      "apr_max_hr": {
+                        "type": "number"
+                      },
+                      "may_max_hr": {
+                        "type": "number"
+                      },
+                      "jun_max_hr": {
+                        "type": "number"
+                      },
+                      "jul_max_hr": {
+                        "type": "number"
+                      },
+                      "aug_max_hr": {
+                        "type": "number"
+                      },
+                      "sep_max_hr": {
+                        "type": "number"
+                      },
+                      "oct_max_hr": {
+                        "type": "number"
+                      },
+                      "nov_max_hr": {
+                        "type": "number"
+                      },
+                      "dec_max_hr": {
+                        "type": "number"
+                      },
+                      "avg_power": {
+                        "type": "number"
+                      },
+                      "jan_avg_power": {
+                        "type": "number"
+                      },
+                      "feb_avg_power": {
+                        "type": "number"
+                      },
+                      "mar_avg_power": {
+                        "type": "number"
+                      },
+                      "apr_avg_power": {
+                        "type": "number"
+                      },
+                      "may_avg_power": {
+                        "type": "number"
+                      },
+                      "jun_avg_power": {
+                        "type": "number"
+                      },
+                      "jul_avg_power": {
+                        "type": "number"
+                      },
+                      "aug_avg_power": {
+                        "type": "number"
+                      },
+                      "sep_avg_power": {
+                        "type": "number"
+                      },
+                      "oct_avg_power": {
+                        "type": "number"
+                      },
+                      "nov_avg_power": {
+                        "type": "number"
+                      },
+                      "dec_avg_power": {
+                        "type": "number"
+                      },
+                      "max_power": {
+                        "type": "number"
+                      },
+                      "jan_max_power": {
+                        "type": "number"
+                      },
+                      "feb_max_power": {
+                        "type": "number"
+                      },
+                      "mar_max_power": {
+                        "type": "number"
+                      },
+                      "apr_max_power": {
+                        "type": "number"
+                      },
+                      "may_max_power": {
+                        "type": "number"
+                      },
+                      "jun_max_power": {
+                        "type": "number"
+                      },
+                      "jul_max_power": {
+                        "type": "number"
+                      },
+                      "aug_max_power": {
+                        "type": "number"
+                      },
+                      "sep_max_power": {
+                        "type": "number"
+                      },
+                      "oct_max_power": {
+                        "type": "number"
+                      },
+                      "nov_max_power": {
+                        "type": "number"
+                      },
+                      "dec_max_power": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/yearanddow": {
+      "get": {
+        "operationId": "getYearAndDayOfWeekMetrics",
+        "summary": "Get metrics grouped by year and day of week",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "year",
+                      "distancemonday",
+                      "distancetuesday",
+                      "distancewednesday",
+                      "distancethursday",
+                      "distancefriday",
+                      "distancesaturday",
+                      "distancesunday",
+                      "distance",
+                      "elevationgainmonday",
+                      "elevationgaintuesday",
+                      "elevationgainwednesday",
+                      "elevationgainthursday",
+                      "elevationgainfriday",
+                      "elevationgainsaturday",
+                      "elevationgainsunday",
+                      "elevationgain",
+                      "elapsedtimemonday",
+                      "elapsedtimetuesday",
+                      "elapsedtimewednesday",
+                      "elapsedtimethursday",
+                      "elapsedtimefriday",
+                      "elapsedtimesaturday",
+                      "elapsedtimesunday",
+                      "elapsedtime",
+                      "hraveragemonday",
+                      "hraveragetuesday",
+                      "hraveragewednesday",
+                      "hraveragethursday",
+                      "hraveragefriday",
+                      "hraveragesaturday",
+                      "hraveragesunday",
+                      "hraverage",
+                      "poweraveragemonday",
+                      "poweraveragetuesday",
+                      "poweraveragewednesday",
+                      "poweraveragethursday",
+                      "poweraveragefriday",
+                      "poweraveragesaturday",
+                      "poweraveragesunday",
+                      "poweraverage"
+                    ],
+                    "properties": {
+                      "year": {
+                        "type": "integer"
+                      },
+                      "distancemonday": {
+                        "type": "number"
+                      },
+                      "distancetuesday": {
+                        "type": "number"
+                      },
+                      "distancewednesday": {
+                        "type": "number"
+                      },
+                      "distancethursday": {
+                        "type": "number"
+                      },
+                      "distancefriday": {
+                        "type": "number"
+                      },
+                      "distancesaturday": {
+                        "type": "number"
+                      },
+                      "distancesunday": {
+                        "type": "number"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "elevationgainmonday": {
+                        "type": "number"
+                      },
+                      "elevationgaintuesday": {
+                        "type": "number"
+                      },
+                      "elevationgainwednesday": {
+                        "type": "number"
+                      },
+                      "elevationgainthursday": {
+                        "type": "number"
+                      },
+                      "elevationgainfriday": {
+                        "type": "number"
+                      },
+                      "elevationgainsaturday": {
+                        "type": "number"
+                      },
+                      "elevationgainsunday": {
+                        "type": "number"
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtimemonday": {
+                        "type": "number"
+                      },
+                      "elapsedtimetuesday": {
+                        "type": "number"
+                      },
+                      "elapsedtimewednesday": {
+                        "type": "number"
+                      },
+                      "elapsedtimethursday": {
+                        "type": "number"
+                      },
+                      "elapsedtimefriday": {
+                        "type": "number"
+                      },
+                      "elapsedtimesaturday": {
+                        "type": "number"
+                      },
+                      "elapsedtimesunday": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "hraveragemonday": {
+                        "type": "number"
+                      },
+                      "hraveragetuesday": {
+                        "type": "number"
+                      },
+                      "hraveragewednesday": {
+                        "type": "number"
+                      },
+                      "hraveragethursday": {
+                        "type": "number"
+                      },
+                      "hraveragefriday": {
+                        "type": "number"
+                      },
+                      "hraveragesaturday": {
+                        "type": "number"
+                      },
+                      "hraveragesunday": {
+                        "type": "number"
+                      },
+                      "hraverage": {
+                        "type": "number"
+                      },
+                      "poweraveragemonday": {
+                        "type": "number"
+                      },
+                      "poweraveragetuesday": {
+                        "type": "number"
+                      },
+                      "poweraveragewednesday": {
+                        "type": "number"
+                      },
+                      "poweraveragethursday": {
+                        "type": "number"
+                      },
+                      "poweraveragefriday": {
+                        "type": "number"
+                      },
+                      "poweraveragesaturday": {
+                        "type": "number"
+                      },
+                      "poweraveragesunday": {
+                        "type": "number"
+                      },
+                      "poweraverage": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/monthanddom": {
+      "get": {
+        "operationId": "getMonthAndDayOfMonthMetrics",
+        "summary": "Get metrics grouped by month and day of month",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "riderid",
+                      "dom",
+                      "distance",
+                      "elevationgain",
+                      "elapsedtime",
+                      "hraverage",
+                      "poweraverage",
+                      "distancejan",
+                      "elevationgainjan",
+                      "elapsedtimejan",
+                      "hraveragejan",
+                      "poweraveragejan",
+                      "distancefeb",
+                      "elevationgainfeb",
+                      "elapsedtimefeb",
+                      "hraveragefeb",
+                      "poweraveragefeb",
+                      "distancemar",
+                      "elevationgainmar",
+                      "elapsedtimemar",
+                      "hraveragemar",
+                      "poweraveragemar",
+                      "distanceapr",
+                      "elevationgainapr",
+                      "elapsedtimeapr",
+                      "hraverageapr",
+                      "poweraverageapr",
+                      "distancemay",
+                      "elevationgainmay",
+                      "elapsedtimemay",
+                      "hraveragemay",
+                      "poweraveragemay",
+                      "distancejun",
+                      "elevationgainjun",
+                      "elapsedtimejun",
+                      "hraveragejun",
+                      "poweraveragejun",
+                      "distancejul",
+                      "elevationgainjul",
+                      "elapsedtimejul",
+                      "hraveragejul",
+                      "poweraveragejul",
+                      "distanceaug",
+                      "elevationgainaug",
+                      "elapsedtimeaug",
+                      "hraverageaug",
+                      "poweraverageaug",
+                      "distancesep",
+                      "elevationgainsep",
+                      "elapsedtimesep",
+                      "hraveragesep",
+                      "poweraveragesep",
+                      "distanceoct",
+                      "elevationgainoct",
+                      "elapsedtimeoct",
+                      "hraverageoct",
+                      "poweraverageoct",
+                      "distancenov",
+                      "elevationgainnov",
+                      "elapsedtimenov",
+                      "hraveragenov",
+                      "poweraveragenov",
+                      "distancedec",
+                      "elevationgaindec",
+                      "elapsedtimedec",
+                      "hraveragedec",
+                      "poweraveragedec"
+                    ],
+                    "properties": {
+                      "riderid": {
+                        "type": "integer"
+                      },
+                      "dom": {
+                        "type": "integer"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "hraverage": {
+                        "type": "number"
+                      },
+                      "poweraverage": {
+                        "type": "number"
+                      },
+                      "distancejan": {
+                        "type": "number"
+                      },
+                      "elevationgainjan": {
+                        "type": "number"
+                      },
+                      "elapsedtimejan": {
+                        "type": "number"
+                      },
+                      "hraveragejan": {
+                        "type": "number"
+                      },
+                      "poweraveragejan": {
+                        "type": "number"
+                      },
+                      "distancefeb": {
+                        "type": "number"
+                      },
+                      "elevationgainfeb": {
+                        "type": "number"
+                      },
+                      "elapsedtimefeb": {
+                        "type": "number"
+                      },
+                      "hraveragefeb": {
+                        "type": "number"
+                      },
+                      "poweraveragefeb": {
+                        "type": "number"
+                      },
+                      "distancemar": {
+                        "type": "number"
+                      },
+                      "elevationgainmar": {
+                        "type": "number"
+                      },
+                      "elapsedtimemar": {
+                        "type": "number"
+                      },
+                      "hraveragemar": {
+                        "type": "number"
+                      },
+                      "poweraveragemar": {
+                        "type": "number"
+                      },
+                      "distanceapr": {
+                        "type": "number"
+                      },
+                      "elevationgainapr": {
+                        "type": "number"
+                      },
+                      "elapsedtimeapr": {
+                        "type": "number"
+                      },
+                      "hraverageapr": {
+                        "type": "number"
+                      },
+                      "poweraverageapr": {
+                        "type": "number"
+                      },
+                      "distancemay": {
+                        "type": "number"
+                      },
+                      "elevationgainmay": {
+                        "type": "number"
+                      },
+                      "elapsedtimemay": {
+                        "type": "number"
+                      },
+                      "hraveragemay": {
+                        "type": "number"
+                      },
+                      "poweraveragemay": {
+                        "type": "number"
+                      },
+                      "distancejun": {
+                        "type": "number"
+                      },
+                      "elevationgainjun": {
+                        "type": "number"
+                      },
+                      "elapsedtimejun": {
+                        "type": "number"
+                      },
+                      "hraveragejun": {
+                        "type": "number"
+                      },
+                      "poweraveragejun": {
+                        "type": "number"
+                      },
+                      "distancejul": {
+                        "type": "number"
+                      },
+                      "elevationgainjul": {
+                        "type": "number"
+                      },
+                      "elapsedtimejul": {
+                        "type": "number"
+                      },
+                      "hraveragejul": {
+                        "type": "number"
+                      },
+                      "poweraveragejul": {
+                        "type": "number"
+                      },
+                      "distanceaug": {
+                        "type": "number"
+                      },
+                      "elevationgainaug": {
+                        "type": "number"
+                      },
+                      "elapsedtimeaug": {
+                        "type": "number"
+                      },
+                      "hraverageaug": {
+                        "type": "number"
+                      },
+                      "poweraverageaug": {
+                        "type": "number"
+                      },
+                      "distancesep": {
+                        "type": "number"
+                      },
+                      "elevationgainsep": {
+                        "type": "number"
+                      },
+                      "elapsedtimesep": {
+                        "type": "number"
+                      },
+                      "hraveragesep": {
+                        "type": "number"
+                      },
+                      "poweraveragesep": {
+                        "type": "number"
+                      },
+                      "distanceoct": {
+                        "type": "number"
+                      },
+                      "elevationgainoct": {
+                        "type": "number"
+                      },
+                      "elapsedtimeoct": {
+                        "type": "number"
+                      },
+                      "hraverageoct": {
+                        "type": "number"
+                      },
+                      "poweraverageoct": {
+                        "type": "number"
+                      },
+                      "distancenov": {
+                        "type": "number"
+                      },
+                      "elevationgainnov": {
+                        "type": "number"
+                      },
+                      "elapsedtimenov": {
+                        "type": "number"
+                      },
+                      "hraveragenov": {
+                        "type": "number"
+                      },
+                      "poweraveragenov": {
+                        "type": "number"
+                      },
+                      "distancedec": {
+                        "type": "number"
+                      },
+                      "elevationgaindec": {
+                        "type": "number"
+                      },
+                      "elapsedtimedec": {
+                        "type": "number"
+                      },
+                      "hraveragedec": {
+                        "type": "number"
+                      },
+                      "poweraveragedec": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/streaks/1": {
+      "get": {
+        "operationId": "getOneDayStreaks",
+        "summary": "Get consecutive ride-day streaks",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start_date",
+                      "end_date",
+                      "streak_length"
+                    ],
+                    "properties": {
+                      "start_date": {
+                        "type": "string"
+                      },
+                      "end_date": {
+                        "type": "string"
+                      },
+                      "streak_length": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/streaks/7days200": {
+      "get": {
+        "operationId": "getSevenDayStreaks",
+        "summary": "Get seven-day riding streaks",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start_date",
+                      "end_date",
+                      "streak_length"
+                    ],
+                    "properties": {
+                      "start_date": {
+                        "type": "string"
+                      },
+                      "end_date": {
+                        "type": "string"
+                      },
+                      "streak_length": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/milestones/TenK": {
+      "get": {
+        "operationId": "getTenThousandMileMilestones",
+        "summary": "Get 10,000-mile milestones",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ride_date",
+                      "distance_miles"
+                    ],
+                    "properties": {
+                      "ride_date": {
+                        "type": "string"
+                      },
+                      "distance_miles": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/outdoorindoor": {
+      "get": {
+        "operationId": "getOutdoorIndoorSummary",
+        "summary": "Get yearly indoor and outdoor distance",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "year",
+                      "distance_outdoor",
+                      "distance_indoor",
+                      "total_distance",
+                      "pct_outdoor",
+                      "pct_indoor"
+                    ],
+                    "properties": {
+                      "year": {
+                        "type": "integer"
+                      },
+                      "distance_outdoor": {
+                        "type": "number"
+                      },
+                      "distance_indoor": {
+                        "type": "number"
+                      },
+                      "total_distance": {
+                        "type": "number"
+                      },
+                      "pct_outdoor": {
+                        "type": "number"
+                      },
+                      "pct_indoor": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/outdoorindooryearmonth": {
+      "get": {
+        "operationId": "getOutdoorIndoorByMonth",
+        "summary": "Get monthly indoor and outdoor distance",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "year",
+                      "month",
+                      "distance_outdoor",
+                      "distance_indoor",
+                      "total_distance",
+                      "pct_outdoor",
+                      "pct_indoor"
+                    ],
+                    "properties": {
+                      "year": {
+                        "type": "integer"
+                      },
+                      "month": {
+                        "type": "integer"
+                      },
+                      "distance_outdoor": {
+                        "type": "number"
+                      },
+                      "distance_indoor": {
+                        "type": "number"
+                      },
+                      "total_distance": {
+                        "type": "number"
+                      },
+                      "pct_outdoor": {
+                        "type": "number"
+                      },
+                      "pct_indoor": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/ridedayfractions": {
+      "get": {
+        "operationId": "getRideDayFractions",
+        "summary": "Get monthly ride-day fractions",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "year_month",
+                      "ride_days_count",
+                      "days_in_month",
+                      "fraction_of_days_with_rides"
+                    ],
+                    "properties": {
+                      "year_month": {
+                        "type": "string"
+                      },
+                      "ride_days_count": {
+                        "type": "integer"
+                      },
+                      "days_in_month": {
+                        "type": "integer"
+                      },
+                      "fraction_of_days_with_rides": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/centuries": {
+      "get": {
+        "operationId": "getRiderCenturies",
+        "summary": "Get century ride summaries",
+        "tags": [
+          "trends"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "year",
+                      "month",
+                      "day",
+                      "total_distance"
+                    ],
+                    "properties": {
+                      "year": {
+                        "type": "integer"
+                      },
+                      "month": {
+                        "type": "integer"
+                      },
+                      "day": {
+                        "type": "integer"
+                      },
+                      "total_distance": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ocds/centuriesdetail": {
+      "get": {
+        "operationId": "getRiderCenturyDetails",
+        "summary": "Get century ride details",
+        "tags": [
+          "rides"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ride rows matching the requested filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ride rows matching the requested filter.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "distance",
+                      "speedavg",
+                      "speedmax",
+                      "cadence",
+                      "hravg",
+                      "hrmax",
+                      "title",
+                      "poweravg",
+                      "powermax",
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "stravaid",
+                      "comment",
+                      "elevationgain",
+                      "elapsedtime",
+                      "powernormalized",
+                      "intensityfactor",
+                      "tss",
+                      "matches",
+                      "trainer",
+                      "elevationloss",
+                      "datenotime",
+                      "device_name",
+                      "fracdim",
+                      "tags",
+                      "calculated_weight_kg"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "speedavg": {
+                        "type": "number"
+                      },
+                      "speedmax": {
+                        "type": "number"
+                      },
+                      "cadence": {
+                        "type": "number"
+                      },
+                      "hravg": {
+                        "type": "number"
+                      },
+                      "hrmax": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "poweravg": {
+                        "type": "number"
+                      },
+                      "powermax": {
+                        "type": "number"
+                      },
+                      "bikeid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "comment": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "elevationgain": {
+                        "type": "number"
+                      },
+                      "elapsedtime": {
+                        "type": "number"
+                      },
+                      "powernormalized": {
+                        "type": "number"
+                      },
+                      "intensityfactor": {
+                        "type": "number"
+                      },
+                      "tss": {
+                        "type": "number"
+                      },
+                      "matches": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "trainer": {
+                        "type": "integer"
+                      },
+                      "elevationloss": {
+                        "type": "number"
+                      },
+                      "datenotime": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "device_name": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "fracdim": {
+                        "type": "number"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "calculated_weight_kg": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "cluster": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "hrzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "powerzones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "cadencezones": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ride/rides/lastmonth": {
       "get": {
         "operationId": "getRidesLastMonth",
@@ -2629,6 +5428,160 @@
         }
       }
     },
+    "/ride/segments/{rideid}": {
+      "get": {
+        "operationId": "getRideSegmentEfforts",
+        "summary": "Get segment efforts for a ride",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rideid",
+                      "date",
+                      "stravaid",
+                      "effortid",
+                      "elapsed_time",
+                      "moving_time",
+                      "distance",
+                      "starttime",
+                      "endtime",
+                      "average_cadence",
+                      "average_watts",
+                      "average_heartrate",
+                      "max_heartrate",
+                      "name",
+                      "climb_category",
+                      "effort_count",
+                      "rank",
+                      "id"
+                    ],
+                    "properties": {
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer"
+                      },
+                      "effortid": {
+                        "type": "integer"
+                      },
+                      "elapsed_time": {
+                        "type": "number"
+                      },
+                      "moving_time": {
+                        "type": "number"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "starttime": {
+                        "type": "string"
+                      },
+                      "endtime": {
+                        "type": "string"
+                      },
+                      "average_cadence": {
+                        "type": "number"
+                      },
+                      "average_watts": {
+                        "type": "number"
+                      },
+                      "average_heartrate": {
+                        "type": "number"
+                      },
+                      "max_heartrate": {
+                        "type": "number"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "climb_category": {
+                        "type": "integer"
+                      },
+                      "effort_count": {
+                        "type": "integer"
+                      },
+                      "rank": {
+                        "type": "integer"
+                      },
+                      "id": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ride/metrics/{rideid}": {
       "get": {
         "operationId": "getRideMetricsById",
@@ -2693,6 +5646,246 @@
                       },
                       "starttime": {
                         "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/matches/{rideid}": {
+      "get": {
+        "operationId": "getRideMatches",
+        "summary": "Get power matches for a ride",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "period",
+                      "targetpower",
+                      "actualperiod",
+                      "maxaveragepower",
+                      "averagepower",
+                      "peakpower",
+                      "averageheartrate",
+                      "starttime"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "period": {
+                        "type": "number"
+                      },
+                      "targetpower": {
+                        "type": "number"
+                      },
+                      "actualperiod": {
+                        "type": "number"
+                      },
+                      "maxaveragepower": {
+                        "type": "number"
+                      },
+                      "averagepower": {
+                        "type": "number"
+                      },
+                      "peakpower": {
+                        "type": "number"
+                      },
+                      "averageheartrate": {
+                        "type": "number"
+                      },
+                      "starttime": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ride/hrr/{rideid}": {
+      "get": {
+        "operationId": "getRideHrr",
+        "summary": "Get heart-rate recovery metrics for a ride",
+        "tags": [
+          "rides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rideid",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "startindex",
+                      "endindex",
+                      "idxpeakpower",
+                      "idxhrpeak",
+                      "idxstoppedaling",
+                      "peakpower",
+                      "hrpeak",
+                      "hrr60",
+                      "hrr120",
+                      "tau"
+                    ],
+                    "properties": {
+                      "startindex": {
+                        "type": "integer"
+                      },
+                      "endindex": {
+                        "type": "integer"
+                      },
+                      "idxpeakpower": {
+                        "type": "integer"
+                      },
+                      "idxhrpeak": {
+                        "type": "integer"
+                      },
+                      "idxstoppedaling": {
+                        "type": "integer"
+                      },
+                      "peakpower": {
+                        "type": "number"
+                      },
+                      "hrpeak": {
+                        "type": "number"
+                      },
+                      "hrr60": {
+                        "type": "number"
+                      },
+                      "hrr120": {
+                        "type": "number"
+                      },
+                      "tau": {
+                        "type": "number"
                       }
                     }
                   }
@@ -3198,6 +6391,1656 @@
           }
         }
       }
+    },
+    "/reference/categoryLevels": {
+      "get": {
+        "operationId": "getReferencePowerLevels",
+        "summary": "Get rider power reference levels",
+        "tags": [
+          "reference"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "level",
+                      "rank",
+                      "sec0005",
+                      "sec0060",
+                      "sec0300",
+                      "sec1200"
+                    ],
+                    "properties": {
+                      "level": {
+                        "type": "string"
+                      },
+                      "rank": {
+                        "type": "integer"
+                      },
+                      "sec0005": {
+                        "type": "number"
+                      },
+                      "sec0060": {
+                        "type": "number"
+                      },
+                      "sec0300": {
+                        "type": "number"
+                      },
+                      "sec1200": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segment/starred": {
+      "get": {
+        "operationId": "getStarredSegments",
+        "summary": "Get starred segments",
+        "tags": [
+          "segments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "name",
+                      "distance",
+                      "average_grade",
+                      "maximum_grade",
+                      "elevation_high",
+                      "elevation_low",
+                      "total_elevation_gain",
+                      "total_elevation_loss",
+                      "climb_category",
+                      "effort_count",
+                      "total_effort_count",
+                      "athlete_count",
+                      "starred_date",
+                      "pr_time",
+                      "pr_date",
+                      "tags"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "average_grade": {
+                        "type": "number"
+                      },
+                      "maximum_grade": {
+                        "type": "number"
+                      },
+                      "elevation_high": {
+                        "type": "number"
+                      },
+                      "elevation_low": {
+                        "type": "number"
+                      },
+                      "total_elevation_gain": {
+                        "type": "number"
+                      },
+                      "total_elevation_loss": {
+                        "type": "number"
+                      },
+                      "climb_category": {
+                        "type": "integer"
+                      },
+                      "effort_count": {
+                        "type": "integer"
+                      },
+                      "total_effort_count": {
+                        "type": "integer"
+                      },
+                      "athlete_count": {
+                        "type": "integer"
+                      },
+                      "starred_date": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "pr_time": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "pr_date": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segment/efforts/{segmentId}": {
+      "get": {
+        "operationId": "getSegmentEfforts",
+        "summary": "Get efforts for a segment",
+        "tags": [
+          "segments"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "segmentId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "rank",
+                      "id",
+                      "strava_effortid",
+                      "strava_rideid",
+                      "segment_name",
+                      "distance",
+                      "total_elevation_gain",
+                      "start_date",
+                      "elapsed_time",
+                      "moving_time",
+                      "average_cadence",
+                      "average_watts",
+                      "average_heartrate",
+                      "max_heartrate",
+                      "start_index",
+                      "end_index",
+                      "tags"
+                    ],
+                    "properties": {
+                      "rank": {
+                        "type": "integer"
+                      },
+                      "id": {
+                        "type": "integer"
+                      },
+                      "strava_effortid": {
+                        "type": "integer"
+                      },
+                      "strava_rideid": {
+                        "type": "integer"
+                      },
+                      "segment_name": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "total_elevation_gain": {
+                        "type": "number"
+                      },
+                      "start_date": {
+                        "type": "string"
+                      },
+                      "elapsed_time": {
+                        "type": "number"
+                      },
+                      "moving_time": {
+                        "type": "number"
+                      },
+                      "average_cadence": {
+                        "type": "number"
+                      },
+                      "average_watts": {
+                        "type": "number"
+                      },
+                      "average_heartrate": {
+                        "type": "number"
+                      },
+                      "max_heartrate": {
+                        "type": "number"
+                      },
+                      "start_index": {
+                        "type": "integer"
+                      },
+                      "end_index": {
+                        "type": "integer"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segment/byDOW": {
+      "get": {
+        "operationId": "getSegmentEffortsByDOW",
+        "summary": "Get segment attempts by day of week",
+        "tags": [
+          "segments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "segmentname",
+                      "monday",
+                      "tuesday",
+                      "wednesday",
+                      "thursday",
+                      "friday",
+                      "saturday",
+                      "sunday",
+                      "totalattempts",
+                      "tags"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "segmentname": {
+                        "type": "string"
+                      },
+                      "monday": {
+                        "type": "integer"
+                      },
+                      "tuesday": {
+                        "type": "integer"
+                      },
+                      "wednesday": {
+                        "type": "integer"
+                      },
+                      "thursday": {
+                        "type": "integer"
+                      },
+                      "friday": {
+                        "type": "integer"
+                      },
+                      "saturday": {
+                        "type": "integer"
+                      },
+                      "sunday": {
+                        "type": "integer"
+                      },
+                      "totalattempts": {
+                        "type": "integer"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segment/byMonth": {
+      "get": {
+        "operationId": "getSegmentEffortsByMonth",
+        "summary": "Get segment attempts by month",
+        "tags": [
+          "segments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "segmentname",
+                      "january",
+                      "february",
+                      "march",
+                      "april",
+                      "may",
+                      "june",
+                      "july",
+                      "august",
+                      "september",
+                      "october",
+                      "november",
+                      "december",
+                      "totalattempts",
+                      "tags"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "segmentname": {
+                        "type": "string"
+                      },
+                      "january": {
+                        "type": "integer"
+                      },
+                      "february": {
+                        "type": "integer"
+                      },
+                      "march": {
+                        "type": "integer"
+                      },
+                      "april": {
+                        "type": "integer"
+                      },
+                      "may": {
+                        "type": "integer"
+                      },
+                      "june": {
+                        "type": "integer"
+                      },
+                      "july": {
+                        "type": "integer"
+                      },
+                      "august": {
+                        "type": "integer"
+                      },
+                      "september": {
+                        "type": "integer"
+                      },
+                      "october": {
+                        "type": "integer"
+                      },
+                      "november": {
+                        "type": "integer"
+                      },
+                      "december": {
+                        "type": "integer"
+                      },
+                      "totalattempts": {
+                        "type": "integer"
+                      },
+                      "tags": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weighttracker": {
+      "get": {
+        "operationId": "getWeightTracker",
+        "summary": "Get weight tracker summary",
+        "tags": [
+          "user"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "date",
+                        "weight",
+                        "bodyfatfraction",
+                        "bodyh2ofraction"
+                      ],
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "weight": {
+                          "type": "number"
+                        },
+                        "bodyfatfraction": {
+                          "type": "number"
+                        },
+                        "bodyh2ofraction": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "maxProperties": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weight/{period}": {
+      "get": {
+        "operationId": "getWeightHistory",
+        "summary": "Get rider weight history",
+        "tags": [
+          "user"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "period",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "date",
+                      "weight",
+                      "weight7",
+                      "weight30",
+                      "weight365",
+                      "bodyfatfraction",
+                      "bodyfatfraction7",
+                      "bodyfatfraction30",
+                      "bodyfatfraction365",
+                      "bodyh2ofraction",
+                      "bodyh2ofraction7",
+                      "bodyh2ofraction30",
+                      "bodyh2ofraction365"
+                    ],
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "weight": {
+                        "type": "number"
+                      },
+                      "weight7": {
+                        "type": "number"
+                      },
+                      "weight30": {
+                        "type": "number"
+                      },
+                      "weight365": {
+                        "type": "number"
+                      },
+                      "bodyfatfraction": {
+                        "type": "number"
+                      },
+                      "bodyfatfraction7": {
+                        "type": "number"
+                      },
+                      "bodyfatfraction30": {
+                        "type": "number"
+                      },
+                      "bodyfatfraction365": {
+                        "type": "number"
+                      },
+                      "bodyh2ofraction": {
+                        "type": "number"
+                      },
+                      "bodyh2ofraction7": {
+                        "type": "number"
+                      },
+                      "bodyh2ofraction30": {
+                        "type": "number"
+                      },
+                      "bodyh2ofraction365": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bikes": {
+      "get": {
+        "operationId": "getAvailableBikes",
+        "summary": "Get non-retired bikes",
+        "tags": [
+          "user"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "bikeid",
+                      "bikename",
+                      "stravaname",
+                      "isdefault"
+                    ],
+                    "properties": {
+                      "bikeid": {
+                        "type": "integer"
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "stravaname": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "isdefault": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/tags": {
+      "get": {
+        "operationId": "getUserTags",
+        "summary": "Get rider tags",
+        "tags": [
+          "user"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/zones": {
+      "get": {
+        "operationId": "getUserZones",
+        "summary": "Get rider training zones",
+        "tags": [
+          "user"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "zonetype",
+                      "zonevalues"
+                    ],
+                    "properties": {
+                      "zonetype": {
+                        "type": "string"
+                      },
+                      "zonevalues": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/powercurve": {
+      "get": {
+        "operationId": "getUserPowerCurve",
+        "summary": "Get rider power curve",
+        "tags": [
+          "user"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "duration_seconds",
+                      "max_power_watts",
+                      "max_power_wkg",
+                      "period",
+                      "rideid",
+                      "date",
+                      "stravaid",
+                      "title"
+                    ],
+                    "properties": {
+                      "duration_seconds": {
+                        "type": "number"
+                      },
+                      "max_power_watts": {
+                        "type": "number"
+                      },
+                      "max_power_wkg": {
+                        "type": "number"
+                      },
+                      "period": {
+                        "type": "string"
+                      },
+                      "rideid": {
+                        "type": "integer"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "stravaid": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/settings": {
+      "get": {
+        "operationId": "getUserSettings",
+        "summary": "Get rider settings history",
+        "tags": [
+          "user"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "riderid",
+                      "property",
+                      "date",
+                      "propertyvaluestring",
+                      "propertyvalue"
+                    ],
+                    "properties": {
+                      "riderid": {
+                        "type": "integer"
+                      },
+                      "property": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "propertyvaluestring": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "propertyvalue": {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/goals": {
+      "get": {
+        "operationId": "getUserGoals",
+        "summary": "Get rider goals",
+        "tags": [
+          "user"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ridergoalid",
+                      "goalid",
+                      "type",
+                      "week",
+                      "month",
+                      "year"
+                    ],
+                    "properties": {
+                      "ridergoalid": {
+                        "type": "integer"
+                      },
+                      "goalid": {
+                        "type": "integer"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "week": {
+                        "type": "number"
+                      },
+                      "month": {
+                        "type": "number"
+                      },
+                      "year": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gear/bikes": {
+      "get": {
+        "operationId": "getBikes",
+        "summary": "Get rider bikes",
+        "tags": [
+          "gear"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "bikeid",
+                      "bikename",
+                      "brand",
+                      "make",
+                      "isdefault",
+                      "retired",
+                      "stravaname",
+                      "stravaid",
+                      "rides",
+                      "distance",
+                      "hours",
+                      "earliest",
+                      "latest"
+                    ],
+                    "properties": {
+                      "bikeid": {
+                        "type": "integer"
+                      },
+                      "bikename": {
+                        "type": "string"
+                      },
+                      "brand": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "make": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "isdefault": {
+                        "type": "boolean"
+                      },
+                      "retired": {
+                        "type": "boolean"
+                      },
+                      "stravaname": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "stravaid": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "rides": {
+                        "type": "integer"
+                      },
+                      "distance": {
+                        "type": "number"
+                      },
+                      "hours": {
+                        "type": "number"
+                      },
+                      "earliest": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "latest": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gear/addUpdateBike": {
+      "post": {
+        "operationId": "addUpdateBike",
+        "summary": "Add or update a bike",
+        "tags": [
+          "gear"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bikeid",
+                    "riderid",
+                    "bikename",
+                    "brand",
+                    "make",
+                    "isdefault",
+                    "retired",
+                    "stravaname",
+                    "stravaid"
+                  ],
+                  "properties": {
+                    "bikeid": {
+                      "type": "integer"
+                    },
+                    "riderid": {
+                      "type": "integer"
+                    },
+                    "bikename": {
+                      "type": "string"
+                    },
+                    "brand": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "make": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isdefault": {
+                      "type": "integer"
+                    },
+                    "retired": {
+                      "type": "integer"
+                    },
+                    "stravaname": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "stravaid": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "tags": [
@@ -3208,6 +8051,34 @@
     {
       "name": "rides",
       "description": "Ride lists, detail, and metrics."
+    },
+    {
+      "name": "segments",
+      "description": "Segments and segment efforts."
+    },
+    {
+      "name": "clusters",
+      "description": "Cluster definitions and centroids."
+    },
+    {
+      "name": "gear",
+      "description": "Bike and equipment records."
+    },
+    {
+      "name": "user",
+      "description": "Rider settings, goals, zones, and analytics."
+    },
+    {
+      "name": "reference",
+      "description": "Reference performance levels."
+    },
+    {
+      "name": "dashboard",
+      "description": "Rider dashboard summaries."
+    },
+    {
+      "name": "trends",
+      "description": "Cumulative and historical rider trends."
     }
   ]
 }

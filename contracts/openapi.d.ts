@@ -38,6 +38,295 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cluster/allClusterCentroids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get all cluster centroids */
+        get: operations["getAllClusterCentroids"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cluster/distinctClusterCentroids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get cluster selectors */
+        get: operations["getDistinctClusterCentroids"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cluster/getClusterDefinition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a cluster definition */
+        get: operations["getClusterDefinition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cluster/getAllClusterDefinitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get all cluster definitions */
+        get: operations["getAllClusterDefinitions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/riderSummary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider dashboard summary */
+        get: operations["getRiderSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/cummulatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get cumulative rider metrics */
+        get: operations["getCumulativeMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/yearandmonth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get metrics grouped by year and month */
+        get: operations["getYearAndMonthMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/yearanddow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get metrics grouped by year and day of week */
+        get: operations["getYearAndDayOfWeekMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/monthanddom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get metrics grouped by month and day of month */
+        get: operations["getMonthAndDayOfMonthMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/streaks/1": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get consecutive ride-day streaks */
+        get: operations["getOneDayStreaks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/streaks/7days200": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get seven-day riding streaks */
+        get: operations["getSevenDayStreaks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/milestones/TenK": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get 10,000-mile milestones */
+        get: operations["getTenThousandMileMilestones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/outdoorindoor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get yearly indoor and outdoor distance */
+        get: operations["getOutdoorIndoorSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/outdoorindooryearmonth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get monthly indoor and outdoor distance */
+        get: operations["getOutdoorIndoorByMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/ridedayfractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get monthly ride-day fractions */
+        get: operations["getRideDayFractions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/centuries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get century ride summaries */
+        get: operations["getRiderCenturies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ocds/centuriesdetail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get century ride details */
+        get: operations["getRiderCenturyDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ride/rides/lastmonth": {
         parameters: {
             query?: never;
@@ -208,6 +497,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ride/segments/{rideid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get segment efforts for a ride */
+        get: operations["getRideSegmentEfforts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ride/metrics/{rideid}": {
         parameters: {
             query?: never;
@@ -217,6 +523,40 @@ export interface paths {
         };
         /** Get ride metrics */
         get: operations["getRideMetricsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/matches/{rideid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get power matches for a ride */
+        get: operations["getRideMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ride/hrr/{rideid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get heart-rate recovery metrics for a ride */
+        get: operations["getRideHrr"];
         put?: never;
         post?: never;
         delete?: never;
@@ -253,6 +593,261 @@ export interface paths {
         get: operations["getSimilarRidesByEffort"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reference/categoryLevels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider power reference levels */
+        get: operations["getReferencePowerLevels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segment/starred": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get starred segments */
+        get: operations["getStarredSegments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segment/efforts/{segmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get efforts for a segment */
+        get: operations["getSegmentEfforts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segment/byDOW": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get segment attempts by day of week */
+        get: operations["getSegmentEffortsByDOW"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segment/byMonth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get segment attempts by month */
+        get: operations["getSegmentEffortsByMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weighttracker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get weight tracker summary */
+        get: operations["getWeightTracker"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weight/{period}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider weight history */
+        get: operations["getWeightHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bikes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get non-retired bikes */
+        get: operations["getAvailableBikes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider tags */
+        get: operations["getUserTags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider training zones */
+        get: operations["getUserZones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/powercurve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider power curve */
+        get: operations["getUserPowerCurve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider settings history */
+        get: operations["getUserSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider goals */
+        get: operations["getUserGoals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gear/bikes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rider bikes */
+        get: operations["getBikes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gear/addUpdateBike": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add or update a bike */
+        post: operations["addUpdateBike"];
         delete?: never;
         options?: never;
         head?: never;
@@ -297,6 +892,1194 @@ export interface operations {
                 clusterId: number;
                 cluster: number;
             };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ride rows matching the requested filter. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        distance: number;
+                        speedavg: number;
+                        speedmax: number;
+                        cadence: number;
+                        hravg: number;
+                        hrmax: number;
+                        title: string;
+                        poweravg: number;
+                        powermax: number;
+                        bikeid: number | null;
+                        bikename: string;
+                        stravaname: string;
+                        stravaid: number | null;
+                        comment: string | null;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        powernormalized: number;
+                        intensityfactor: number;
+                        tss: number;
+                        matches: number | null;
+                        trainer: number;
+                        elevationloss: number;
+                        datenotime: string | null;
+                        device_name: string | null;
+                        fracdim: number;
+                        tags: string | null;
+                        calculated_weight_kg: number | null;
+                        cluster?: string | null;
+                        hrzones?: number[];
+                        powerzones?: number[];
+                        cadencezones?: number[];
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getAllClusterCentroids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        clusterid: number;
+                        startyear: number;
+                        endyear: number;
+                        cluster: number;
+                        distance: number;
+                        speedavg: number;
+                        elevationgain: number;
+                        hravg: number;
+                        powernormalized: number;
+                        name: string;
+                        color: string;
+                        ride_count: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getDistinctClusterCentroids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        clusterid: number;
+                        startyear: number;
+                        endyear: number;
+                        active: boolean;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getClusterDefinition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        clusterid: number;
+                        startyear: number;
+                        endyear: number;
+                        clustercount: number;
+                        fields: string;
+                        active: boolean;
+                    } | unknown[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getAllClusterDefinitions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        clusterid: number;
+                        startyear: number;
+                        endyear: number;
+                        clustercount: number;
+                        fields: string;
+                        active: boolean;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRiderSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        date: string;
+                        miles_today_actual: string;
+                        miles_week_actual: string;
+                        miles_month_actual: string;
+                        miles_year_actual: string;
+                        miles_alltime_actual: string;
+                        miles_week_target: string;
+                        miles_month_target: string;
+                        miles_year_target: string;
+                        miles_week_delta: string;
+                        miles_month_delta: string;
+                        miles_year_delta: string;
+                        miles_week_perday: string;
+                        miles_month_perday: string;
+                        miles_year_perday: string;
+                        miles_alltime_perday: string;
+                        elevation_today_actual: string;
+                        elevation_week_actual: string;
+                        elevation_month_actual: string;
+                        elevation_year_actual: string;
+                        elevation_alltime_actual: string;
+                        elevation_alltime_perday: string;
+                        time_today_actual: string;
+                        time_week_actual: string;
+                        time_month_actual: string;
+                        time_year_actual: string;
+                        time_alltime_actual: string;
+                        time_week_target: string;
+                        time_month_target: string;
+                        time_year_target: string;
+                        time_week_delta: string;
+                        time_month_delta: string;
+                        time_year_delta: string;
+                        time_week_perday: string;
+                        time_month_perday: string;
+                        time_year_perday: string;
+                        time_alltime_perday: string;
+                        total_days_alltime: number;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getCumulativeMetrics: {
+        parameters: {
+            query?: {
+                years?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ride_date: string;
+                        moving_total_distance1: number;
+                        moving_total_elevationgain1: number;
+                        moving_total_elapsedtime1: number;
+                        moving_hr_average1: number;
+                        moving_power_average1: number;
+                        moving_total_distance7: number;
+                        moving_total_elevationgain7: number;
+                        moving_total_elapsedtime7: number;
+                        moving_hr_average7: number;
+                        moving_power_average7: number;
+                        moving_total_distance30: number;
+                        moving_total_elevationgain30: number;
+                        moving_total_elapsedtime30: number;
+                        moving_hr_average30: number;
+                        moving_power_average30: number;
+                        moving_total_distance365: number;
+                        moving_total_elevationgain365: number;
+                        moving_total_elapsedtime365: number;
+                        moving_hr_average365: number;
+                        moving_power_average365: number;
+                        moving_total_distancealltime: number;
+                        moving_total_elevationgainalltime: number;
+                        moving_total_elapsedtimealltime: number;
+                        moving_hr_averagealltime: number;
+                        moving_power_averagealltime: number;
+                        total_tss: number;
+                        fatigue: number;
+                        fitness: number;
+                        form: number;
+                        tss30: number;
+                        runconsecutivedays: number;
+                        run7days200: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getYearAndMonthMetrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideyear: number;
+                        total_distance_miles: number;
+                        jan_distance: number;
+                        feb_distance: number;
+                        mar_distance: number;
+                        apr_distance: number;
+                        may_distance: number;
+                        jun_distance: number;
+                        jul_distance: number;
+                        aug_distance: number;
+                        sep_distance: number;
+                        oct_distance: number;
+                        nov_distance: number;
+                        dec_distance: number;
+                        total_elevationgain: number;
+                        jan_elevationgain: number;
+                        feb_elevationgain: number;
+                        mar_elevationgain: number;
+                        apr_elevationgain: number;
+                        may_elevationgain: number;
+                        jun_elevationgain: number;
+                        jul_elevationgain: number;
+                        aug_elevationgain: number;
+                        sep_elevationgain: number;
+                        oct_elevationgain: number;
+                        nov_elevationgain: number;
+                        dec_elevationgain: number;
+                        elapsedtime_hours: number;
+                        jan_elapsedtime_hours: number;
+                        feb_elapsedtime_hours: number;
+                        mar_elapsedtime_hours: number;
+                        apr_elapsedtime_hours: number;
+                        may_elapsedtime_hours: number;
+                        jun_elapsedtime_hours: number;
+                        jul_elapsedtime_hours: number;
+                        aug_elapsedtime_hours: number;
+                        sep_elapsedtime_hours: number;
+                        oct_elapsedtime_hours: number;
+                        nov_elapsedtime_hours: number;
+                        dec_elapsedtime_hours: number;
+                        avg_speed: number;
+                        jan_avg_speed: number;
+                        feb_avg_speed: number;
+                        mar_avg_speed: number;
+                        apr_avg_speed: number;
+                        may_avg_speed: number;
+                        jun_avg_speed: number;
+                        jul_avg_speed: number;
+                        aug_avg_speed: number;
+                        sep_avg_speed: number;
+                        oct_avg_speed: number;
+                        nov_avg_speed: number;
+                        dec_avg_speed: number;
+                        avg_cadence: number;
+                        jan_avg_cadence: number;
+                        feb_avg_cadence: number;
+                        mar_avg_cadence: number;
+                        apr_avg_cadence: number;
+                        may_avg_cadence: number;
+                        jun_avg_cadence: number;
+                        jul_avg_cadence: number;
+                        aug_avg_cadence: number;
+                        sep_avg_cadence: number;
+                        oct_avg_cadence: number;
+                        nov_avg_cadence: number;
+                        dec_avg_cadence: number;
+                        avg_hr: number;
+                        jan_avg_hr: number;
+                        feb_avg_hr: number;
+                        mar_avg_hr: number;
+                        apr_avg_hr: number;
+                        may_avg_hr: number;
+                        jun_avg_hr: number;
+                        jul_avg_hr: number;
+                        aug_avg_hr: number;
+                        sep_avg_hr: number;
+                        oct_avg_hr: number;
+                        nov_avg_hr: number;
+                        dec_avg_hr: number;
+                        max_hr: number;
+                        jan_max_hr: number;
+                        feb_max_hr: number;
+                        mar_max_hr: number;
+                        apr_max_hr: number;
+                        may_max_hr: number;
+                        jun_max_hr: number;
+                        jul_max_hr: number;
+                        aug_max_hr: number;
+                        sep_max_hr: number;
+                        oct_max_hr: number;
+                        nov_max_hr: number;
+                        dec_max_hr: number;
+                        avg_power: number;
+                        jan_avg_power: number;
+                        feb_avg_power: number;
+                        mar_avg_power: number;
+                        apr_avg_power: number;
+                        may_avg_power: number;
+                        jun_avg_power: number;
+                        jul_avg_power: number;
+                        aug_avg_power: number;
+                        sep_avg_power: number;
+                        oct_avg_power: number;
+                        nov_avg_power: number;
+                        dec_avg_power: number;
+                        max_power: number;
+                        jan_max_power: number;
+                        feb_max_power: number;
+                        mar_max_power: number;
+                        apr_max_power: number;
+                        may_max_power: number;
+                        jun_max_power: number;
+                        jul_max_power: number;
+                        aug_max_power: number;
+                        sep_max_power: number;
+                        oct_max_power: number;
+                        nov_max_power: number;
+                        dec_max_power: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getYearAndDayOfWeekMetrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        year: number;
+                        distancemonday: number;
+                        distancetuesday: number;
+                        distancewednesday: number;
+                        distancethursday: number;
+                        distancefriday: number;
+                        distancesaturday: number;
+                        distancesunday: number;
+                        distance: number;
+                        elevationgainmonday: number;
+                        elevationgaintuesday: number;
+                        elevationgainwednesday: number;
+                        elevationgainthursday: number;
+                        elevationgainfriday: number;
+                        elevationgainsaturday: number;
+                        elevationgainsunday: number;
+                        elevationgain: number;
+                        elapsedtimemonday: number;
+                        elapsedtimetuesday: number;
+                        elapsedtimewednesday: number;
+                        elapsedtimethursday: number;
+                        elapsedtimefriday: number;
+                        elapsedtimesaturday: number;
+                        elapsedtimesunday: number;
+                        elapsedtime: number;
+                        hraveragemonday: number;
+                        hraveragetuesday: number;
+                        hraveragewednesday: number;
+                        hraveragethursday: number;
+                        hraveragefriday: number;
+                        hraveragesaturday: number;
+                        hraveragesunday: number;
+                        hraverage: number;
+                        poweraveragemonday: number;
+                        poweraveragetuesday: number;
+                        poweraveragewednesday: number;
+                        poweraveragethursday: number;
+                        poweraveragefriday: number;
+                        poweraveragesaturday: number;
+                        poweraveragesunday: number;
+                        poweraverage: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getMonthAndDayOfMonthMetrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        riderid: number;
+                        dom: number;
+                        distance: number;
+                        elevationgain: number;
+                        elapsedtime: number;
+                        hraverage: number;
+                        poweraverage: number;
+                        distancejan: number;
+                        elevationgainjan: number;
+                        elapsedtimejan: number;
+                        hraveragejan: number;
+                        poweraveragejan: number;
+                        distancefeb: number;
+                        elevationgainfeb: number;
+                        elapsedtimefeb: number;
+                        hraveragefeb: number;
+                        poweraveragefeb: number;
+                        distancemar: number;
+                        elevationgainmar: number;
+                        elapsedtimemar: number;
+                        hraveragemar: number;
+                        poweraveragemar: number;
+                        distanceapr: number;
+                        elevationgainapr: number;
+                        elapsedtimeapr: number;
+                        hraverageapr: number;
+                        poweraverageapr: number;
+                        distancemay: number;
+                        elevationgainmay: number;
+                        elapsedtimemay: number;
+                        hraveragemay: number;
+                        poweraveragemay: number;
+                        distancejun: number;
+                        elevationgainjun: number;
+                        elapsedtimejun: number;
+                        hraveragejun: number;
+                        poweraveragejun: number;
+                        distancejul: number;
+                        elevationgainjul: number;
+                        elapsedtimejul: number;
+                        hraveragejul: number;
+                        poweraveragejul: number;
+                        distanceaug: number;
+                        elevationgainaug: number;
+                        elapsedtimeaug: number;
+                        hraverageaug: number;
+                        poweraverageaug: number;
+                        distancesep: number;
+                        elevationgainsep: number;
+                        elapsedtimesep: number;
+                        hraveragesep: number;
+                        poweraveragesep: number;
+                        distanceoct: number;
+                        elevationgainoct: number;
+                        elapsedtimeoct: number;
+                        hraverageoct: number;
+                        poweraverageoct: number;
+                        distancenov: number;
+                        elevationgainnov: number;
+                        elapsedtimenov: number;
+                        hraveragenov: number;
+                        poweraveragenov: number;
+                        distancedec: number;
+                        elevationgaindec: number;
+                        elapsedtimedec: number;
+                        hraveragedec: number;
+                        poweraveragedec: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getOneDayStreaks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        start_date: string;
+                        end_date: string;
+                        streak_length: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getSevenDayStreaks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        start_date: string;
+                        end_date: string;
+                        streak_length: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getTenThousandMileMilestones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ride_date: string;
+                        distance_miles: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getOutdoorIndoorSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        year: number;
+                        distance_outdoor: number;
+                        distance_indoor: number;
+                        total_distance: number;
+                        pct_outdoor: number;
+                        pct_indoor: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getOutdoorIndoorByMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        year: number;
+                        month: number;
+                        distance_outdoor: number;
+                        distance_indoor: number;
+                        total_distance: number;
+                        pct_outdoor: number;
+                        pct_indoor: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRideDayFractions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        year_month: string;
+                        ride_days_count: number;
+                        days_in_month: number;
+                        fraction_of_days_with_rides: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRiderCenturies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        year: number;
+                        month: number;
+                        day: number;
+                        total_distance: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRiderCenturyDetails: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -1202,6 +2985,73 @@ export interface operations {
             };
         };
     };
+    getRideSegmentEfforts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rideid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rideid: number;
+                        date: string;
+                        stravaid: number;
+                        effortid: number;
+                        elapsed_time: number;
+                        moving_time: number;
+                        distance: number;
+                        starttime: string;
+                        endtime: string;
+                        average_cadence: number;
+                        average_watts: number;
+                        average_heartrate: number;
+                        max_heartrate: number;
+                        name: string;
+                        climb_category: number;
+                        effort_count: number;
+                        rank: number;
+                        id: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     getRideMetricsById: {
         parameters: {
             query?: never;
@@ -1228,6 +3078,123 @@ export interface operations {
                     } & {
                         [key: string]: unknown;
                     })[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRideMatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rideid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        type: string;
+                        period: number;
+                        targetpower: number;
+                        actualperiod: number;
+                        maxaveragepower: number;
+                        averagepower: number;
+                        peakpower: number;
+                        averageheartrate: number;
+                        starttime: string;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getRideHrr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rideid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        startindex: number;
+                        endindex: number;
+                        idxpeakpower: number;
+                        idxhrpeak: number;
+                        idxstoppedaling: number;
+                        peakpower: number;
+                        hrpeak: number;
+                        hrr60: number;
+                        hrr120: number;
+                        tau: number;
+                    }[];
                 };
             };
             /** @description Default Response */
@@ -1392,6 +3359,847 @@ export interface operations {
                         powerzones?: number[];
                         cadencezones?: number[];
                     }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getReferencePowerLevels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        level: string;
+                        rank: number;
+                        sec0005: number;
+                        sec0060: number;
+                        sec0300: number;
+                        sec1200: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getStarredSegments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        name: string;
+                        distance: number;
+                        average_grade: number;
+                        maximum_grade: number;
+                        elevation_high: number;
+                        elevation_low: number;
+                        total_elevation_gain: number;
+                        total_elevation_loss: number;
+                        climb_category: number;
+                        effort_count: number;
+                        total_effort_count: number;
+                        athlete_count: number;
+                        starred_date: string | null;
+                        pr_time: number | null;
+                        pr_date: string | null;
+                        tags: string | null;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getSegmentEfforts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                segmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        rank: number;
+                        id: number;
+                        strava_effortid: number;
+                        strava_rideid: number;
+                        segment_name: string;
+                        distance: number;
+                        total_elevation_gain: number;
+                        start_date: string;
+                        elapsed_time: number;
+                        moving_time: number;
+                        average_cadence: number;
+                        average_watts: number;
+                        average_heartrate: number;
+                        max_heartrate: number;
+                        start_index: number;
+                        end_index: number;
+                        tags: string | null;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getSegmentEffortsByDOW: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        segmentname: string;
+                        monday: number;
+                        tuesday: number;
+                        wednesday: number;
+                        thursday: number;
+                        friday: number;
+                        saturday: number;
+                        sunday: number;
+                        totalattempts: number;
+                        tags: string | null;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getSegmentEffortsByMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        segmentname: string;
+                        january: number;
+                        february: number;
+                        march: number;
+                        april: number;
+                        may: number;
+                        june: number;
+                        july: number;
+                        august: number;
+                        september: number;
+                        october: number;
+                        november: number;
+                        december: number;
+                        totalattempts: number;
+                        tags: string | null;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getWeightTracker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        date: string;
+                        weight: number;
+                        bodyfatfraction: number;
+                        bodyh2ofraction: number;
+                    } | Record<string, never>;
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getWeightHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        date: string;
+                        weight: number;
+                        weight7: number;
+                        weight30: number;
+                        weight365: number;
+                        bodyfatfraction: number;
+                        bodyfatfraction7: number;
+                        bodyfatfraction30: number;
+                        bodyfatfraction365: number;
+                        bodyh2ofraction: number;
+                        bodyh2ofraction7: number;
+                        bodyh2ofraction30: number;
+                        bodyh2ofraction365: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getAvailableBikes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bikeid: number;
+                        bikename: string;
+                        stravaname: string | null;
+                        isdefault: boolean;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getUserTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getUserZones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        zonetype: string;
+                        zonevalues: string;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getUserPowerCurve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        duration_seconds: number;
+                        max_power_watts: number;
+                        max_power_wkg: number;
+                        period: string;
+                        rideid: number;
+                        date: string;
+                        stravaid: number;
+                        title: string;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getUserSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        riderid: number;
+                        property: string;
+                        date: string;
+                        propertyvaluestring: string | null;
+                        propertyvalue: number | null;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getUserGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ridergoalid: number;
+                        goalid: number;
+                        type: string;
+                        week: number;
+                        month: number;
+                        year: number;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getBikes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bikeid: number;
+                        bikename: string;
+                        brand: string | null;
+                        make: string | null;
+                        isdefault: boolean;
+                        retired: boolean;
+                        stravaname: string | null;
+                        stravaid: string | null;
+                        rides: number;
+                        distance: number;
+                        hours: number;
+                        earliest: string | null;
+                        latest: string | null;
+                    }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    addUpdateBike: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bikeid: number;
+                        riderid: number;
+                        bikename: string;
+                        brand: string | null;
+                        make: string | null;
+                        isdefault: number;
+                        retired: number;
+                        stravaname: string | null;
+                        stravaid: string | null;
+                    };
                 };
             };
             /** @description Default Response */
