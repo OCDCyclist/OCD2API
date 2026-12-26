@@ -1,3 +1,10 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const gearRoutePath = fs.existsSync(path.join(__dirname, 'gear.ts'))
+  ? './gear.ts'
+  : './gear';
+
 const routePlugins = [
   require('./check'),
   require('./cluster'),
@@ -9,7 +16,7 @@ const routePlugins = [
   require('./segments'),
   require('./strava'),
   require('./user'),
-  require('./gear'),
+  require(gearRoutePath),
 ];
 
 function registerRoutes(fastify) {
