@@ -1,3 +1,6 @@
+import type { FastifyInstance } from 'fastify';
+import type { operations } from '../contracts/openapi';
+
 const {
   getCummulativesByYear,
   getYearAndMonth,
@@ -22,9 +25,29 @@ const {
   cumulativeProperties,
   yearMonthProperties,
 } = require('../contracts/api-schemas');
-async function ocdRoutes(fastify, options) {
-  // Define the dashboard route
-  fastify.get('/ocds/cummulatives', {
+
+type ErrorResponse = { error: string };
+type OperationReply<Name extends keyof operations> =
+  operations[Name] extends {
+    responses: { 200: { content: { 'application/json': infer Reply } } };
+  }
+    ? Reply
+    : never;
+type OperationBody<Name extends keyof operations> =
+  operations[Name] extends { requestBody: { content: { 'application/json': infer Body } } }
+    ? Body
+    : never;
+
+function riderIdNumber(value: string | number): number | null {
+  const result = Number.parseInt(String(value), 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+async function ocdRoutes(fastify: FastifyInstance) {
+  fastify.get<{
+    Querystring: { years?: string };
+    Reply: OperationReply<'getCumulativeMetrics'> | ErrorResponse;
+  }>('/ocds/cummulatives', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -42,8 +65,8 @@ async function ocdRoutes(fastify, options) {
     const { riderId } = request.user;  // request.user is populated after JWT verification
     const years = request.query.years ? request.query.years.split(',').map(Number) : [];
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -62,7 +85,9 @@ async function ocdRoutes(fastify, options) {
     }
   );
 
-  fastify.get('/ocds/yearandmonth', {
+  fastify.get<{
+    Reply: OperationReply<'getYearAndMonthMetrics'> | ErrorResponse;
+  }>('/ocds/yearandmonth', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -75,8 +100,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
-      const id = parseInt(riderId, 10);
-      if (isNaN(id)) {
+      const id = riderIdNumber(riderId);
+      if (id === null) {
         return reply.code(400).send({ error: 'Invalid or missing riderId' });
       }
 
@@ -94,7 +119,9 @@ async function ocdRoutes(fastify, options) {
       }
   });
 
-  fastify.get('/ocds/yearanddow', {
+  fastify.get<{
+    Reply: OperationReply<'getYearAndDayOfWeekMetrics'> | ErrorResponse;
+  }>('/ocds/yearanddow', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -149,8 +176,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
-      const id = parseInt(riderId, 10);
-      if (isNaN(id)) {
+      const id = riderIdNumber(riderId);
+      if (id === null) {
         return reply.code(400).send({ error: 'Invalid or missing riderId' });
       }
 
@@ -168,7 +195,9 @@ async function ocdRoutes(fastify, options) {
       }
   });
 
-  fastify.get('/ocds/monthanddom', {
+  fastify.get<{
+    Reply: OperationReply<'getMonthAndDayOfMonthMetrics'> | ErrorResponse;
+  }>('/ocds/monthanddom', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -199,8 +228,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;  // request.user is populated after JWT verification
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -218,7 +247,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/streaks/1', {
+  fastify.get<{
+    Reply: OperationReply<'getOneDayStreaks'> | ErrorResponse;
+  }>('/ocds/streaks/1', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -235,8 +266,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -254,7 +285,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/streaks/7days200', {
+  fastify.get<{
+    Reply: OperationReply<'getSevenDayStreaks'> | ErrorResponse;
+  }>('/ocds/streaks/7days200', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -271,8 +304,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -290,7 +323,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/milestones/TenK', {
+  fastify.get<{
+    Reply: OperationReply<'getTenThousandMileMilestones'> | ErrorResponse;
+  }>('/ocds/milestones/TenK', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -306,8 +341,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -325,7 +360,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/outdoorindoor', {
+  fastify.get<{
+    Reply: OperationReply<'getOutdoorIndoorSummary'> | ErrorResponse;
+  }>('/ocds/outdoorindoor', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -345,8 +382,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -364,7 +401,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/outdoorindooryearmonth', {
+  fastify.get<{
+    Reply: OperationReply<'getOutdoorIndoorByMonth'> | ErrorResponse;
+  }>('/ocds/outdoorindooryearmonth', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -385,8 +424,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -404,7 +443,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/ridedayfractions', {
+  fastify.get<{
+    Reply: OperationReply<'getRideDayFractions'> | ErrorResponse;
+  }>('/ocds/ridedayfractions', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -422,8 +463,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -441,7 +482,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/centuries', {
+  fastify.get<{
+    Reply: OperationReply<'getRiderCenturies'> | ErrorResponse;
+  }>('/ocds/centuries', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -459,8 +502,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -478,7 +521,9 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/ocds/centuriesdetail', {
+  fastify.get<{
+    Reply: OperationReply<'getRiderCenturyDetails'> | ErrorResponse;
+  }>('/ocds/centuriesdetail', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: require('../contracts/ride-schemas').rideListContract({
@@ -489,8 +534,8 @@ async function ocdRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -508,7 +553,10 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/ocds/refresh/cummulatives', {
+  fastify.post<{
+    Body: OperationBody<'refreshCumulativeMetrics'>;
+    Reply: operations['refreshCumulativeMetrics']['responses'][202]['content']['application/json'] | ErrorResponse;
+  }>('/ocds/refresh/cummulatives', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: {
@@ -540,10 +588,10 @@ async function ocdRoutes(fastify, options) {
     },
   }, async (request, reply) => {
     const { riderId } = request.user;
-    const { date } = request.body || {};
+    const { date } = (request.body ?? {}) as Partial<OperationBody<'refreshCumulativeMetrics'>>;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
@@ -568,12 +616,15 @@ async function ocdRoutes(fastify, options) {
     }
   });
 
-  fastify.post('/ocds/reprocess/filename',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
+  fastify.post<{
+    Body: { filename?: string };
+    Reply: { filename: typeof processExistingRideFile; reprocessed: boolean } | ErrorResponse;
+  }>('/ocds/reprocess/filename',  { preValidation: [fastify.authenticate] }, async (request, reply) => {
     const { riderId } = request.user;
     const { filename } = request.body;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 

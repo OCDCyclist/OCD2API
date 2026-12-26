@@ -6,7 +6,7 @@ const fastifyFactory = require('fastify');
 const dbQueriesPath = require.resolve('../db/dbQueries');
 const processFilePath = require.resolve('../processing/processExistingFile');
 const queuePath = require.resolve('../processing/cummulativesQueue');
-const routePath = require.resolve('../routes/ocds');
+const routePath = require.resolve('../routes/ocds.ts');
 
 function mockDependencies(overrides = {}) {
   const paths = [dbQueriesPath, processFilePath, queuePath, routePath];
