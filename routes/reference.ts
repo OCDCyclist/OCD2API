@@ -1,11 +1,17 @@
+import type { FastifyInstance } from 'fastify';
+import type { operations } from '../contracts/openapi';
+
 const {
   getReferencePowerLevels,
 } = require('../db/dbQueries');
 const { arrayContract, referenceLevelProperties } = require('../contracts/api-schemas');
 
-async function referenceRoutes(fastify, options) {
+type ErrorResponse = { error: string };
+type ReferenceLevels =
+  operations['getReferencePowerLevels']['responses'][200]['content']['application/json'];
 
-  fastify.get('/reference/categoryLevels', {
+async function referenceRoutes(fastify: FastifyInstance) {
+  fastify.get<{ Reply: ReferenceLevels | ErrorResponse }>('/reference/categoryLevels', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -18,13 +24,13 @@ async function referenceRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = Number.parseInt(String(riderId), 10);
+    if (Number.isNaN(id)) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
     try {
-      const result = await getReferencePowerLevels(fastify, id);
+      const result: ReferenceLevels | unknown = await getReferencePowerLevels(fastify, id);
 
       if (!Array.isArray(result)) {
         return reply.code(200).send([]);
@@ -35,7 +41,6 @@ async function referenceRoutes(fastify, options) {
       return reply.code(500).send({ error: 'Database error getReferencePowerLevels' });
     }
   });
-
 }
 
 module.exports = referenceRoutes;
