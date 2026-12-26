@@ -4,8 +4,8 @@ const test = require('node:test');
 const fastifyFactory = require('fastify');
 
 const dbQueriesPath = require.resolve('../db/dbQueries');
-const dashboardPath = require.resolve('../routes/dashboard');
-const referencePath = require.resolve('../routes/reference');
+const dashboardPath = require.resolve('../routes/dashboard.ts');
+const referencePath = require.resolve('../routes/reference.ts');
 
 function mockQueries(overrides = {}) {
   const previousQueries = require.cache[dbQueriesPath];

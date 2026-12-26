@@ -1,3 +1,6 @@
+import type { FastifyInstance } from 'fastify';
+import type { operations } from '../contracts/openapi';
+
 const { getStarredSegments,
         getSegmentEfforts,
         getSegmentEffortsByDOW,
@@ -10,10 +13,19 @@ const {
   segmentProperties,
 } = require('../contracts/api-schemas');
 
-async function segmentRoutes(fastify, options) {
-  // Define the segment routes
+type ErrorResponse = { error: string };
+type StarredSegments = operations['getStarredSegments']['responses'][200]['content']['application/json'];
+type SegmentEfforts = operations['getSegmentEfforts']['responses'][200]['content']['application/json'];
+type SegmentEffortsByDOW = operations['getSegmentEffortsByDOW']['responses'][200]['content']['application/json'];
+type SegmentEffortsByMonth = operations['getSegmentEffortsByMonth']['responses'][200]['content']['application/json'];
 
-  fastify.get('/segment/starred', {
+function riderIdNumber(value: string | number): number | null {
+  const result = Number.parseInt(String(value), 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+async function segmentRoutes(fastify: FastifyInstance) {
+  fastify.get<{ Reply: StarredSegments | ErrorResponse }>('/segment/starred', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -26,13 +38,13 @@ async function segmentRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
     try {
-      const result = await getStarredSegments(fastify, riderId)
+      const result: StarredSegments | unknown = await getStarredSegments(fastify, riderId);
 
       if (Array.isArray(result)) {
         return reply.code(200).send(result);
@@ -44,7 +56,10 @@ async function segmentRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/segment/efforts/:segmentId', {
+  fastify.get<{
+    Params: { segmentId: string };
+    Reply: SegmentEfforts | ErrorResponse;
+  }>('/segment/efforts/:segmentId', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -59,18 +74,18 @@ async function segmentRoutes(fastify, options) {
     const { riderId } = request.user;
     const { segmentId } = request.params;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    const segid = parseInt(segmentId, 10);
-    if (isNaN(segid)) {
+    const segid = Number.parseInt(segmentId, 10);
+    if (Number.isNaN(segid)) {
       return reply.code(400).send({ error: 'Invalid or missing segmentId' });
     }
 
     try {
-      const result = await getSegmentEfforts(fastify, riderId, segid)
+      const result: SegmentEfforts | unknown = await getSegmentEfforts(fastify, riderId, segid);
 
       if (Array.isArray(result)) {
         return reply.code(200).send(result);
@@ -82,7 +97,7 @@ async function segmentRoutes(fastify, options) {
     }
   });
 
-  fastify.get('/segment/byDOW', {
+  fastify.get<{ Reply: SegmentEffortsByDOW | ErrorResponse }>('/segment/byDOW', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -107,13 +122,13 @@ async function segmentRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
     try {
-      const result = await getSegmentEffortsByDOW(fastify, riderId)
+      const result: SegmentEffortsByDOW | unknown = await getSegmentEffortsByDOW(fastify, riderId);
 
       if (Array.isArray(result)) {
         return reply.code(200).send(result);
@@ -125,7 +140,7 @@ async function segmentRoutes(fastify, options) {
     }
   });
 
-   fastify.get('/segment/byMonth', {
+  fastify.get<{ Reply: SegmentEffortsByMonth | ErrorResponse }>('/segment/byMonth', {
     preValidation: [fastify.authenticate],
     config: {
       openapi: arrayContract({
@@ -155,13 +170,13 @@ async function segmentRoutes(fastify, options) {
   }, async (request, reply) => {
     const { riderId } = request.user;
 
-    const id = parseInt(riderId, 10);
-    if (isNaN(id)) {
+    const id = riderIdNumber(riderId);
+    if (id === null) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
     try {
-      const result = await getSegmentEffortsByMonth(fastify, riderId)
+      const result: SegmentEffortsByMonth | unknown = await getSegmentEffortsByMonth(fastify, riderId);
 
       if (Array.isArray(result)) {
         return reply.code(200).send(result);

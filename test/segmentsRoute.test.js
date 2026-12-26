@@ -4,7 +4,7 @@ const test = require('node:test');
 const fastifyFactory = require('fastify');
 
 const dbQueriesPath = require.resolve('../db/dbQueries');
-const routePath = require.resolve('../routes/segments');
+const routePath = require.resolve('../routes/segments.ts');
 
 function installQueries(overrides) {
   const previousQueries = require.cache[dbQueriesPath];
