@@ -5,6 +5,7 @@ const fastifyFactory = require('fastify');
 
 const dbQueriesPaths = [require.resolve('../db/repositories/rides'),require.resolve('../db/repositories/segments'),require.resolve('../db/repositories/calculations')];
 const routePath = require.resolve('../routes/rides.ts');
+const servicePath = require.resolve('../services/ride-service.ts');
 const queryNames = [
   'getRidesLastMonth',
   'getRidesHistory',
@@ -37,6 +38,7 @@ const queryNames = [
 
 function createHarness(overrides = {}) {
   const previousQueries = new Map(dbQueriesPaths.map((path) => [path, require.cache[path]]));
+  const previousService = require.cache[servicePath];
   const previousRoute = require.cache[routePath];
   const calls = [];
   const mockedQueries = new Module(dbQueriesPaths[0], module);
@@ -52,6 +54,7 @@ function createHarness(overrides = {}) {
     },
   ]));
   for (const path of dbQueriesPaths) require.cache[path] = mockedQueries;
+  delete require.cache[servicePath];
   delete require.cache[routePath];
   const route = require(routePath);
   const fastify = fastifyFactory({ logger: false });
@@ -82,6 +85,8 @@ function createHarness(overrides = {}) {
         const previous = previousQueries.get(path);
         if (previous) require.cache[path] = previous;
       }
+      delete require.cache[servicePath];
+      if (previousService) require.cache[servicePath] = previousService;
       if (previousRoute) require.cache[routePath] = previousRoute;
     },
   };
