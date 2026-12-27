@@ -3,7 +3,7 @@ import type { operations } from '../contracts/openapi';
 
 const {
   getDashboard,
-} = require('../db/dbQueries');
+} = require('../db/repository')('dashboard');
 const { dashboardProperties, objectContract } = require('../contracts/api-schemas');
 
 type ErrorResponse = { error: string };

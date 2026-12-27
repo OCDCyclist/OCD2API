@@ -3,12 +3,12 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPath = require.resolve('../db/dbQueries');
+const dbQueriesPaths = [require.resolve('../db/repositories/weights.ts'),require.resolve('../db/repositories/rides'),require.resolve('../db/repositories/calculations')];
 const dbTagsPath = require.resolve('../db/dbTagQueries.ts');
 const routePath = require.resolve('../routes/user.ts');
 
 function createHarness(overrides = {}) {
-  const paths = [dbQueriesPath, dbTagsPath, routePath];
+  const paths = [...dbQueriesPaths, dbTagsPath, routePath];
   const previous = new Map(paths.map((path) => [path, require.cache[path]]));
   const queryNames = [
     'upsertWeight',
@@ -31,7 +31,7 @@ function createHarness(overrides = {}) {
     ]));
     require.cache[path] = mock;
   };
-  mockModule(dbQueriesPath, queryNames, {
+  for (const path of dbQueriesPaths) mockModule(path, queryNames, {
     upsertWeight: { rows: [{ weight: 70 }] },
     getWeightTrackerData: { rows: [] },
     getWeightPeriodData: [],

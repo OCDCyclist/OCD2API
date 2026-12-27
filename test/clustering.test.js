@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const Module = require('node:module');
 const test = require('node:test');
 
-const queriesPath = require.resolve('../db/dbQueries');
+const queriesPath = require.resolve('../db/repositories/clusters');
 const clusteringPath = require.resolve('../utility/clustering');
 
 function loadClustering(overrides = {}) {

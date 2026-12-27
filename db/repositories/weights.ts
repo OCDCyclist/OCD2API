@@ -1,6 +1,34 @@
+import type { FastifyInstance } from 'fastify';
+
 const { isRiderId, isFastify, isValidDate, isValidNumber } = require('../../utility/general');
 
-const upsertWeight = async (fastify, riderId, date, weight, bodyfatfraction, bodyh2ofraction) => {
+type WeightRow = {
+  riderid?: number;
+  date: string;
+  weight: number;
+  weight7?: number;
+  weight30?: number;
+  weight365?: number;
+  bodyfatfraction: number;
+  bodyfatfraction7?: number;
+  bodyfatfraction30?: number;
+  bodyfatfraction365?: number;
+  bodyh2ofraction: number;
+  bodyh2ofraction7?: number;
+  bodyh2ofraction30?: number;
+  bodyh2ofraction365?: number;
+};
+
+type WeightQueryResult = { rows: WeightRow[]; rowCount?: number | null };
+
+const upsertWeight = async (
+  fastify: FastifyInstance,
+  riderId: string | number,
+  date: string,
+  weight: number,
+  bodyfatfraction: number,
+  bodyh2ofraction: number,
+): Promise<WeightQueryResult | undefined> => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -26,7 +54,7 @@ const upsertWeight = async (fastify, riderId, date, weight, bodyfatfraction, bod
     }
 
     try{
-        const result = await fastify.pg.query(`
+        const result = await fastify.pg.query<WeightRow>(`
             INSERT INTO riderweight (riderId, date, weight, bodyfatfraction, bodyh2ofraction) VALUES (
                 $1, $2, $3, $4, $5
             )
@@ -48,13 +76,16 @@ const upsertWeight = async (fastify, riderId, date, weight, bodyfatfraction, bod
         return result;
     }
     catch(error){
-        console.error(`Database error in upsertWeight inserting / updating new weight for riderid ${riderId}:`, error.message);
+        console.error(`Database error in upsertWeight inserting / updating new weight for riderid ${riderId}:`, errorMessage(error));
     }
 }
 
 
 
-const getWeightTrackerData = async (fastify, riderId) =>{
+const getWeightTrackerData = async (
+  fastify: FastifyInstance,
+  riderId: string | number,
+): Promise<WeightQueryResult> =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -88,18 +119,22 @@ const getWeightTrackerData = async (fastify, riderId) =>{
 
     try {
         // This will automatically release the one-time-use connection.
-        const result = await fastify.pg.query(query, params);
+        const result = await fastify.pg.query<WeightRow>(query, params);
 
         return result;
 
     } catch (err) {
-        throw new Error(`Database error fetching getWeightTrackerData with riderId ${riderId}: ${err.message}`);//th
+        throw new Error(`Database error fetching getWeightTrackerData with riderId ${riderId}: ${errorMessage(err)}`);
     }
 }
 
 
 
-const getWeightPeriodData = async (fastify, riderId, period) =>{
+const getWeightPeriodData = async (
+  fastify: FastifyInstance,
+  riderId: string | number,
+  period: string | undefined,
+): Promise<WeightRow[]> =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -131,17 +166,19 @@ const getWeightPeriodData = async (fastify, riderId, period) =>{
 
     try {
         // This will automatically release the one-time-use connection.
-        const { rows } = await fastify.pg.query(query, params);
+        const { rows } = await fastify.pg.query<WeightRow>(query, params);
         if(Array.isArray(rows)){
             return rows;
         }
         throw new Error(`Invalid data for getWeightPeriodData for riderId ${riderId} period: ${periodToUse}`);//th
     } catch (err) {
-        throw new Error(`Database error fetching getWeightPeriodData with riderId ${riderId}: ${err.message}`);//th
+        throw new Error(`Database error fetching getWeightPeriodData with riderId ${riderId}: ${errorMessage(err)}`);
     }
 }
 
-
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 module.exports = {
     upsertWeight,

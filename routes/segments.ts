@@ -5,7 +5,7 @@ const { getStarredSegments,
         getSegmentEfforts,
         getSegmentEffortsByDOW,
         getSegmentEffortsByMonth,
-} = require('../db/dbQueries');
+} = require('../db/repositories/segments');
 const {
   arrayContract,
   idParams,

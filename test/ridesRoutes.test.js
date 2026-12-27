@@ -3,7 +3,7 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPath = require.resolve('../db/dbQueries');
+const dbQueriesPaths = [require.resolve('../db/repositories/rides'),require.resolve('../db/repositories/segments'),require.resolve('../db/repositories/calculations')];
 const routePath = require.resolve('../routes/rides.ts');
 const queryNames = [
   'getRidesLastMonth',
@@ -36,11 +36,11 @@ const queryNames = [
 ];
 
 function createHarness(overrides = {}) {
-  const previousQueries = require.cache[dbQueriesPath];
+  const previousQueries = new Map(dbQueriesPaths.map((path) => [path, require.cache[path]]));
   const previousRoute = require.cache[routePath];
   const calls = [];
-  const mockedQueries = new Module(dbQueriesPath, module);
-  mockedQueries.filename = dbQueriesPath;
+  const mockedQueries = new Module(dbQueriesPaths[0], module);
+  mockedQueries.filename = dbQueriesPaths[0];
   mockedQueries.loaded = true;
   mockedQueries.exports = Object.fromEntries(queryNames.map((name) => [
     name,
@@ -51,7 +51,7 @@ function createHarness(overrides = {}) {
       return typeof result === 'function' ? result(...args) : result;
     },
   ]));
-  require.cache[dbQueriesPath] = mockedQueries;
+  for (const path of dbQueriesPaths) require.cache[path] = mockedQueries;
   delete require.cache[routePath];
   const route = require(routePath);
   const fastify = fastifyFactory({ logger: false });
@@ -77,8 +77,11 @@ function createHarness(overrides = {}) {
     setRiderId(value) { riderId = value; },
     restore() {
       delete require.cache[routePath];
-      delete require.cache[dbQueriesPath];
-      if (previousQueries) require.cache[dbQueriesPath] = previousQueries;
+      for (const path of dbQueriesPaths) {
+        delete require.cache[path];
+        const previous = previousQueries.get(path);
+        if (previous) require.cache[path] = previous;
+      }
       if (previousRoute) require.cache[routePath] = previousRoute;
     },
   };

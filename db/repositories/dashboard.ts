@@ -1,6 +1,13 @@
+import type { FastifyInstance } from 'fastify';
+
 const { isRiderId, isFastify } = require('../../utility/general');
 
-const getDashboard = async (fastify, riderId) =>{
+type DashboardRow = Record<string, unknown>;
+
+const getDashboard = async (
+  fastify: FastifyInstance,
+  riderId: string | number,
+): Promise<DashboardRow> =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -13,18 +20,20 @@ const getDashboard = async (fastify, riderId) =>{
     const params = [riderId];
 
     try {
-        const { rows } = await fastify.pg.query(query, params);
+        const { rows } = await fastify.pg.query<DashboardRow>(query, params);
         if(Array.isArray(rows) && rows.length > 0){
             return rows[0];
         }
         throw new Error(`Invalid data for getDashboard for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getDashboard with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getDashboard with riderId ${riderId}: ${errorMessage(error)}`);
     }
 }
 
-
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 module.exports = {
     getDashboard,

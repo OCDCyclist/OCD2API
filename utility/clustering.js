@@ -6,7 +6,7 @@ const {
     updateClusterCentroids,
     getClusterCentroids,
     getClusterDefinition,
-} = require('../db/dbQueries');
+} = require('../db/repositories/clusters');
 
 
 // Convert centroids back to the original scale

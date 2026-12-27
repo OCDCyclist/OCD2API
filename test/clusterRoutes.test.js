@@ -3,7 +3,7 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPath = require.resolve('../db/dbQueries');
+const dbQueriesPaths = [require.resolve('../db/repositories/clusters')];
 const clusteringPath = require.resolve('../utility/clustering');
 const routePath = require.resolve('../routes/cluster.ts');
 const queryNames = [
@@ -22,10 +22,10 @@ const queryNames = [
 ];
 
 function createHarness(overrides = {}) {
-  const paths = [dbQueriesPath, clusteringPath, routePath];
+  const paths = [...dbQueriesPaths, clusteringPath, routePath];
   const previous = new Map(paths.map((path) => [path, require.cache[path]]));
-  const mockedQueries = new Module(dbQueriesPath, module);
-  mockedQueries.filename = dbQueriesPath;
+  const mockedQueries = new Module(dbQueriesPaths[0], module);
+  mockedQueries.filename = dbQueriesPaths[0];
   mockedQueries.loaded = true;
   mockedQueries.exports = Object.fromEntries(queryNames.map((name) => [
     name,
@@ -40,7 +40,7 @@ function createHarness(overrides = {}) {
   mockedClustering.exports = {
     clusterRides: async (...args) => overrides.clusterRides?.(...args) ?? true,
   };
-  require.cache[dbQueriesPath] = mockedQueries;
+  for (const path of dbQueriesPaths) require.cache[path] = mockedQueries;
   require.cache[clusteringPath] = mockedClustering;
   delete require.cache[routePath];
   const route = require(routePath);

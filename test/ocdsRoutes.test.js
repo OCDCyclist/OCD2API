@@ -3,16 +3,16 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPath = require.resolve('../db/dbQueries');
+const dbQueriesPaths = [require.resolve('../db/repositories/trends')];
 const processFilePath = require.resolve('../processing/processExistingFile');
 const queuePath = require.resolve('../processing/cummulativesQueue');
 const routePath = require.resolve('../routes/ocds.ts');
 
 function mockDependencies(overrides = {}) {
-  const paths = [dbQueriesPath, processFilePath, queuePath, routePath];
+  const paths = [...dbQueriesPaths, processFilePath, queuePath, routePath];
   const previous = new Map(paths.map((path) => [path, require.cache[path]]));
-  const mockedQueries = new Module(dbQueriesPath, module);
-  mockedQueries.filename = dbQueriesPath;
+  const mockedQueries = new Module(dbQueriesPaths[0], module);
+  mockedQueries.filename = dbQueriesPaths[0];
   mockedQueries.loaded = true;
   mockedQueries.exports = {
     getCummulativesByYear: async (...args) => overrides.getCummulativesByYear(...args),
@@ -42,7 +42,7 @@ function mockDependencies(overrides = {}) {
     normalizeCummulativesDate: queue.normalizeCummulativesDate,
     enqueueCummulativesRefresh: async (...args) => overrides.enqueueCummulativesRefresh(...args),
   };
-  require.cache[dbQueriesPath] = mockedQueries;
+  for (const path of dbQueriesPaths) require.cache[path] = mockedQueries;
   require.cache[processFilePath] = mockedProcessFile;
   require.cache[queuePath] = mockedQueue;
   delete require.cache[routePath];

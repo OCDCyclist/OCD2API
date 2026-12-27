@@ -30,7 +30,14 @@ const {
   upsertRides,
   upsertStarredSegment,
   upsertStarredSegmentEffort,
-} = require('../db/dbQueries');
+} = {
+  ...require('../db/repository')('weights'),
+  ...require('../db/repositories/trends'),
+  ...require('../db/repository')('dashboard'),
+  ...require('../db/repositories/rides'),
+  ...require('../db/repositories/segments'),
+  ...require('../db/repositories/calculations'),
+};
 
 const createFastify = (query) => ({ pg: { query } });
 
