@@ -11,5 +11,7 @@ Run `npm run typecheck` to check TypeScript sources, or `npm run build:ts` to em
 
 Database queries are organized by domain under `db/repositories/`; consumers import their domain repository directly. Tag, weight, dashboard, and reference repositories are typed in TypeScript.
 
+Background operations use the PostgreSQL-backed `public.background_jobs` queue defined in `db/migrations/20261227_background_jobs.sql`. Apply this migration before deploying code that enqueues background jobs.
+
 Run `npm run contracts:generate` to regenerate `contracts/openapi.json` and its TypeScript definitions in `contracts/openapi.d.ts`. Routes with an explicit Fastify schema or a documentation-only `config.openapi` contract are included. CI verifies the committed generated files are current. The generated spec is also available from the running API at `/openapi.json`.
 
