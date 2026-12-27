@@ -32,7 +32,7 @@ const {
   upsertStarredSegmentEffort,
 } = {
   ...require('../db/repository')('weights'),
-  ...require('../db/repositories/trends'),
+  ...require('../db/repositories/trends.ts'),
   ...require('../db/repository')('dashboard'),
   ...require('../db/repositories/rides'),
   ...require('../db/repositories/segments'),

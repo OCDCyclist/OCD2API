@@ -7,7 +7,7 @@ const fastifyFactory = require('fastify');
 const modulePaths = [
   require.resolve('../db/repositories/rides'),
   require.resolve('../db/repositories/segments'),
-  require.resolve('../db/repositories/clusters'),
+  require.resolve('../db/repositories/clusters.ts'),
   require.resolve('../db/repositories/calculations'),
   require.resolve('../db/stravaAdmin'),
   require.resolve('../db/stravaRideData'),

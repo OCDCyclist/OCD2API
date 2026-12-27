@@ -2,10 +2,10 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const queries = {
   ...require('../db/repository')('weights'),
-  ...require('../db/repositories/trends'),
+  ...require('../db/repositories/trends.ts'),
   ...require('../db/repository')('dashboard'),
   ...require('../db/repository')('reference'),
-  ...require('../db/repositories/clusters'),
+  ...require('../db/repositories/clusters.ts'),
   ...require('../db/repositories/segments'),
   ...require('../db/repositories/rides'),
   ...require('../db/repositories/calculations'),

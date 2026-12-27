@@ -1,6 +1,8 @@
+import type { FastifyInstance } from 'fastify';
+
 const { isRiderId, isIntegerValue, isFastify } = require('../../utility/general');
 
-const getRidesForClusteringByYear = async (fastify, riderId, clusterId) => {
+const getRidesForClusteringByYear = async (fastify: FastifyInstance, riderId: string | number, clusterId: number) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -43,16 +45,16 @@ const getRidesForClusteringByYear = async (fastify, riderId, clusterId) => {
         if(Array.isArray(rows)){
             return rows;
         }
-        throw new Error(`Invalid data for getRidesForClusteringByYear for riderId ${riderId} startYearBack ${startYear} endYearBack${endYear}`);
+        throw new Error(`Invalid data for getRidesForClusteringByYear for riderId ${riderId} clusterId ${clusterId}`);
 
     } catch (error) {
-        throw new Error(`Database error fetching getRidesForClusteringByYear with riderId ${riderId} startYearBack ${startYear} endYearBack${endYear}: ${error.message}`);
+        throw new Error(`Database error fetching getRidesForClusteringByYear with riderId ${riderId} clusterId ${clusterId}: ${errorMessage(error)}`);
     }
 }
 
 
 
-const updateRidesForClustering = async (fastify, riderId, clusterData) =>{
+const updateRidesForClustering = async (fastify: FastifyInstance, riderId: string | number, clusterData: Array<{ rideid: number; clusterid: number; cluster: number }>) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -75,14 +77,14 @@ const updateRidesForClustering = async (fastify, riderId, clusterData) =>{
             count++;
         }
     } catch (error) {
-        throw new Error(`Database error updating rides for clusters ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error updating rides for clusters ${riderId}: ${errorMessage(error)}`);//th
     }
     return count > 0;
 }
 
 
 
-const updateClusterCentroids = async (fastify, riderId, clusterid, centroids) =>{
+const updateClusterCentroids = async (fastify: FastifyInstance, riderId: string | number, clusterid: number, centroids: number[][]) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -123,7 +125,7 @@ const updateClusterCentroids = async (fastify, riderId, clusterid, centroids) =>
             count++;
         });
     } catch (error) {
-        throw new Error(`Database error updating centroids for clusters ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error updating centroids for clusters ${riderId}: ${errorMessage(error)}`);//th
     }
     try{
         // this updates cluster names assuming Hilly for most elevation, race for most power, easy for lowest hr and temp for what is left.
@@ -131,7 +133,7 @@ const updateClusterCentroids = async (fastify, riderId, clusterid, centroids) =>
         await fastify.pg.query(updateClusterNames, [riderId]);
     }
     catch(error){
-        throw new Error(`Database error updating centroids names and colors for riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error updating centroids names and colors for riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 
     return count > 0;
@@ -139,7 +141,7 @@ const updateClusterCentroids = async (fastify, riderId, clusterid, centroids) =>
 
 
 
-const getAllClusterCentroids = async (fastify, riderId) =>{
+const getAllClusterCentroids = async (fastify: FastifyInstance, riderId: string | number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -177,13 +179,13 @@ const getAllClusterCentroids = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getAllClusterCentroids for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getAllClusterCentroids with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getAllClusterCentroids with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getClusterCentroidDefinitions = async (fastify, riderId) =>{
+const getClusterCentroidDefinitions = async (fastify: FastifyInstance, riderId: string | number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -224,13 +226,13 @@ const getClusterCentroidDefinitions = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getClusterDefinitions for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getClusterDefinitions with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getClusterDefinitions with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesforCluster = async (fastify, riderId, clusterId, cluster) =>{
+const getRidesforCluster = async (fastify: FastifyInstance, riderId: string | number, clusterId: number, cluster: number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -295,13 +297,13 @@ const getRidesforCluster = async (fastify, riderId, clusterId, cluster) =>{
         throw new Error(`Invalid data for getRidesforCluster for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRidesforCluster with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesforCluster with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesforCentroid = async (fastify, riderId, clusterId) =>{
+const getRidesforCentroid = async (fastify: FastifyInstance, riderId: string | number, clusterId: number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -361,13 +363,13 @@ const getRidesforCentroid = async (fastify, riderId, clusterId) =>{
         throw new Error(`Invalid data for getRidesforCluster for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRidesforCluster with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesforCluster with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getDistinctClusterCentroids = async (fastify, riderId) =>{
+const getDistinctClusterCentroids = async (fastify: FastifyInstance, riderId: string | number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -401,13 +403,13 @@ const getDistinctClusterCentroids = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getDistinctClusterCentroids for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getDistinctClusterCentroids with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getDistinctClusterCentroids with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getClusterDefinition = async (fastify, riderId, clusterId) =>{
+const getClusterDefinition = async (fastify: FastifyInstance, riderId: string | number, clusterId: number) =>{
     // Returns the single record that defines the clustering to do for the requested clusterid.
     // It should return only one record if valid and zero records if invalid.
     if (!isFastify(fastify)) {
@@ -447,13 +449,13 @@ const getClusterDefinition = async (fastify, riderId, clusterId) =>{
         throw new Error(`Invalid data for getClusterDefinition for riderId ${riderId} clusterid ${clusterId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getClusterDefinition with riderId ${riderId} clusterid ${clusterId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getClusterDefinition with riderId ${riderId} clusterid ${clusterId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getAllClusterDefinitions = async (fastify, riderId) =>{
+const getAllClusterDefinitions = async (fastify: FastifyInstance, riderId: string | number) =>{
     // Returns the all cluster definitions for the riderid.
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
@@ -490,13 +492,13 @@ const getAllClusterDefinitions = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getAllClusterDefinitions for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getAllClusterDefinitions for riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getAllClusterDefinitions for riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getActiveCentroid = async (fastify, riderId) =>{
+const getActiveCentroid = async (fastify: FastifyInstance, riderId: string | number) =>{
     // Returns the single record that defines the clustering to do for the requested riderId
     // It should return only one record if valid and zero records if invalid.
     if (!isFastify(fastify)) {
@@ -528,13 +530,13 @@ const getActiveCentroid = async (fastify, riderId) =>{
         return null
 
     } catch (error) {
-        throw new Error(`Database error fetching getActiveCentroid with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getActiveCentroid with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const setClusterActive = async (fastify, riderId, clusterId) =>{
+const setClusterActive = async (fastify: FastifyInstance, riderId: string | number, clusterId: number) =>{
     // Set the selected cluster to be active and sets all other clusters to be inactive
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
@@ -567,13 +569,13 @@ const setClusterActive = async (fastify, riderId, clusterId) =>{
         throw new Error(`Invalid data for clusterSetActive for riderId ${riderId} clusterId ${clusterId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getActiveCentroid with riderId ${riderId} clusterId ${clusterId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getActiveCentroid with riderId ${riderId} clusterId ${clusterId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getClusterCentroids = async (fastify, riderId, clusterid) =>{
+const getClusterCentroids = async (fastify: FastifyInstance, riderId: string | number, clusterid: number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -615,13 +617,13 @@ const getClusterCentroids = async (fastify, riderId, clusterid) =>{
         throw new Error(`Invalid data for getClusterCentroids for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getClusterCentroids with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getClusterCentroids with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const setClusterCentroidName = async (fastify, riderId, clusterId, clusterNumber, name) =>{
+const setClusterCentroidName = async (fastify: FastifyInstance, riderId: string | number, clusterId: number, clusterNumber: number, name: string) =>{
     // Set the selected cluster to be active and sets all other clusters to be inactive
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
@@ -659,13 +661,13 @@ const setClusterCentroidName = async (fastify, riderId, clusterId, clusterNumber
         throw new Error(`Invalid data for setClusterCentroidName for riderId ${riderId} clusterId ${clusterId} cluster ${clusterNumber}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getActiveCentroid with riderId ${riderId} clusterId ${clusterId} cluster ${clusterNumber}: ${error.message}`);//th
+        throw new Error(`Database error fetching getActiveCentroid with riderId ${riderId} clusterId ${clusterId} cluster ${clusterNumber}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const setClusterCentroidColor = async (fastify, riderId, clusterId, clusterNumber, color) =>{
+const setClusterCentroidColor = async (fastify: FastifyInstance, riderId: string | number, clusterId: number, clusterNumber: number, color: string) =>{
     // Set the selected cluster to be active and sets all other clusters to be inactive
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
@@ -703,13 +705,13 @@ const setClusterCentroidColor = async (fastify, riderId, clusterId, clusterNumbe
         throw new Error(`Invalid data for setClusterCentroidColor for riderId ${riderId} clusterId ${clusterId} cluster ${clusterNumber}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching setClusterCentroidColor with riderId ${riderId} clusterId ${clusterId} cluster ${clusterNumber}: ${error.message}`);//th
+        throw new Error(`Database error fetching setClusterCentroidColor with riderId ${riderId} clusterId ${clusterId} cluster ${clusterNumber}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const upsertCluster = async (fastify, riderId, clusterId, startyear, endyear, clustercount, fields, active) => {
+const upsertCluster = async (fastify: FastifyInstance, riderId: string | number, clusterId: number, startyear: number, endyear: number, clustercount: number, fields: string, active: boolean) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -743,7 +745,7 @@ const upsertCluster = async (fastify, riderId, clusterId, startyear, endyear, cl
 
 
 
-const deleteCluster = async (fastify, riderId, clusterId) =>{
+const deleteCluster = async (fastify: FastifyInstance, riderId: string | number, clusterId: number) =>{
     // Set the selected cluster to be active and sets all other clusters to be inactive
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
@@ -766,11 +768,15 @@ const deleteCluster = async (fastify, riderId, clusterId) =>{
         await fastify.pg.query(query, params);
 
     } catch (error) {
-        throw new Error(`Database error fetching deleteCluster with riderId ${riderId} clusterId ${clusterId}: ${error.message}`);//th
+        throw new Error(`Database error fetching deleteCluster with riderId ${riderId} clusterId ${clusterId}: ${errorMessage(error)}`);//th
     }
 }
 
 
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 module.exports = {
     getRidesForClusteringByYear,
