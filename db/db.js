@@ -21,7 +21,7 @@ async function dbConnector(fastify, options) {
         return parseFloat(val);
     });
 
-    const pool = new Pool({
+    const databaseConfig = options.databaseConfig ?? {
         user: process.env.OCD_DB_USER,
         host:  process.env.OCD_DB_HOST,
         database: process.env.OCD_DB_NAME,
@@ -30,7 +30,8 @@ async function dbConnector(fastify, options) {
         ssl: {
             rejectUnauthorized: false
         }
-    });
+    };
+    const pool = new Pool(databaseConfig);
 
     fastify.decorate('pg', pool);
 

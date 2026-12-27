@@ -1,250 +1,136 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const winston = require('winston');
-const {updateMissingStreams, updatePowerCurve} = require('./processing/automatedChecks');
-const {logMessage} = require('./utility/general');
-const { Worker } = require("worker_threads");
-const path = require("path");
-const { S3Client } = require("@aws-sdk/client-s3");
-const { startCummulativesQueue } = require("./processing/cummulativesQueue");
-const registerRoutes = require("./routes");
+const fastifyFactory = require('fastify');
+const { S3Client } = require('@aws-sdk/client-s3');
+const { fastifyJwt } = require('@fastify/jwt');
+const dbConnector = require('./db/db');
+const registerRoutes = require('./routes');
 const registerOpenApiRoute = require('./contracts/openapi-route');
 
-let worker;
-let shuttingDown = false;
-let stopCummulativesQueue = () => {};
+const lifecycleModulePath = fs.existsSync(path.join(__dirname, 'app', 'lifecycle.ts'))
+  ? './app/lifecycle.ts'
+  : './app/lifecycle';
+const configModulePath = fs.existsSync(path.join(__dirname, 'config', 'runtime.ts'))
+  ? './config/runtime.ts'
+  : './config/runtime';
+const { loadRuntimeConfig } = require(configModulePath);
+const {
+  startPeriodicTasks,
+  startWorker,
+} = require(lifecycleModulePath);
+const { startCummulativesQueue } = require('./processing/cummulativesQueue');
+const { updateMissingStreams, updatePowerCurve } = require('./processing/automatedChecks');
 
-const logger = winston.createLogger({
-  level: 'info',
-  format: winston.format.json(),
-  transports: [
-    new winston.transports.File({ filename: './logs/ocdapi.log' }),
-  ],
-});
+function createLogger() {
+  return winston.createLogger({
+    level: 'info',
+    format: winston.format.json(),
+    transports: [
+      new winston.transports.File({ filename: './logs/ocdapi.log' }),
+    ],
+  });
+}
 
-// Stream function for Fastify
-const stream = {
-  write: (message) => logger.info(message.trim()),
-};
-
-const fastify = require('fastify')(
-  {
+function buildApp(options = {}) {
+  const config = options.config ?? loadRuntimeConfig();
+  const logger = options.logger ?? createLogger();
+  const fastify = fastifyFactory({
     logger: {
       level: 'warn',
       disableRequestLogging: true,
-      stream,
+      stream: { write: (message) => logger.info(message.trim()) },
     },
-  }
-);
-const dbConnector = require('./db/db');
+  });
 
-// Load environment variables
-if (process.env.NODE_ENV !== 'production') {
-  require('dotenv').config();
-}
+  fastify.decorate('s3Client', options.s3Client ?? new S3Client({
+    region: config.spaces.region,
+    endpoint: config.spaces.endpoint,
+    credentials: {
+      accessKeyId: config.spaces.accessKeyId,
+      secretAccessKey: config.spaces.secretAccessKey,
+    },
+  }));
 
-// --- Register S3 client for DigitalOcean Spaces ---
-const s3Client = new S3Client({
-  region: "us-east-1", // DO Spaces uses us-east-1 for compatibility
-  endpoint: "https://sfo2.digitaloceanspaces.com",
-  credentials: {
-    accessKeyId: process.env.DO_SPACES_KEY,
-    secretAccessKey: process.env.DO_SPACES_SECRET
-  }
-});
-
-// Make S3 client available throughout Fastify.
-fastify.decorate("s3Client", s3Client);
-
-// Register CORS plugin
-fastify.register(require('@fastify/cors'), {
-  origin: (origin, cb) => {
-    const allowedOrigins = [
-      'http://localhost:5173',
-      'https://ocdui-y787t.ondigitalocean.app'
-    ];
-    if (!origin || allowedOrigins.includes(origin)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Not allowed by CORS'), false);
-    }
-  },
-  credentials: false, // Only set to true if you use cookies (not needed for JWT in headers)
-  allowedHeaders: ['Content-Type', 'Authorization'],
-});
-
-fastify.register(require('@fastify/swagger'), require('./contracts/swagger-options'));
-
-// Register JWT plugin
-const { fastifyJwt } = require('@fastify/jwt');
-const { log } = require('console');
-fastify.register(fastifyJwt, {
-  secret: process.env.JWT_SECRET
-});
-
-// Register the database connector plugin
-fastify.register(dbConnector);
-
-// JWT authentication hook
-fastify.decorate("authenticate", async function(request, reply) {
-  try {
+  fastify.register(require('@fastify/cors'), {
+    origin: (origin, callback) => {
+      if (!origin || config.allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error('Not allowed by CORS'), false);
+    },
+    credentials: false,
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+  fastify.register(require('@fastify/swagger'), require('./contracts/swagger-options'));
+  fastify.register(fastifyJwt, { secret: config.jwtSecret });
+  fastify.register(options.databasePlugin ?? dbConnector, {
+    databaseConfig: config.database,
+  });
+  fastify.decorate('authenticate', async function authenticate(request) {
     await request.jwtVerify();
-  } catch (err) {
-    reply.send(err);
-  }
-});
+  });
 
-// Register routes from the routes directory
-registerRoutes(fastify);
+  registerRoutes(fastify);
+  registerOpenApiRoute(fastify);
+  return { fastify, config, logger };
+}
 
-// Expose a route to generate JWT token (for testing purposes)
-fastify.post('/token', (request, reply) => {
-  const { user } = request.body;
-  const token = fastify.jwt.sign({ user });
-  reply.send({ token });
-});
+async function start(options = {}) {
+  const { fastify, config, logger } = buildApp(options);
+  let stopQueue = () => {};
+  let stopTasks = () => {};
+  let stopWorker = async () => {};
+  let closing = false;
 
-registerOpenApiRoute(fastify);
+  fastify.addHook('onClose', async () => {
+    stopQueue();
+    stopTasks();
+    await stopWorker();
+  });
 
-// Start the worker thread
-function startWorker() {
-  worker = new Worker(path.resolve(__dirname, "worker//worker.js"), {
-    workerData: {
-      dbConfig: {
-        user: process.env.OCD_DB_USER,
-        host:  process.env.OCD_DB_HOST,
-        database: process.env.OCD_DB_NAME,
-        password: process.env.OCD_DB_PASSWORD,
-        port: process.env.OCD_DB_PORT,
-        ssl: {
-          rejectUnauthorized: false
-        }
-      },
+  await fastify.listen({ port: config.port, host: config.host });
+  logger.info(`Server is running on http://${config.host}:${config.port}`);
+
+  const worker = startWorker({
+    logger: fastify.log,
+    workerData: { dbConfig: config.database },
+    workerPath: path.resolve(__dirname, 'worker', 'worker.js'),
+    workerFactory: options.workerFactory,
+  });
+  stopWorker = worker.stop;
+  stopQueue = startCummulativesQueue(fastify);
+  stopTasks = startPeriodicTasks(fastify, fastify.log, [
+    {
+      intervalMs: config.taskIntervals.missingStreamsMs,
+      task: () => updateMissingStreams(fastify),
+      name: 'missing stream updates',
     },
-  });
+    {
+      intervalMs: config.taskIntervals.powerCurveMs,
+      task: () => updatePowerCurve(fastify),
+      name: 'power curve updates',
+    },
+  ]);
 
-  worker.on("message", (msg) => {
-    console.log("Message from worker:", msg);
-  });
+  const close = async (signal) => {
+    if (closing) return;
+    closing = true;
+    logger.info(`${signal} received. Shutting down...`);
+    await fastify.close();
+  };
 
-  worker.on("error", (err) => {
-    console.error("Worker error:", err);
-  });
-
-  worker.on("exit", (code) => {
-    console.log(`Worker exited with code: ${code}`);
-    if (!shuttingDown) {
-      console.log("Restarting worker...");
-      //startWorker(); // Restart worker if it exits unexpectedly
-    }
-  });
-
-  console.log("Worker started.");
+  process.once('SIGINT', () => void close('SIGINT'));
+  process.once('SIGTERM', () => void close('SIGTERM'));
+  return fastify;
 }
 
-// Graceful workder shutdown logic
-async function shutdownWorker() {
-  shuttingDown = true;
-  stopCummulativesQueue();
+module.exports = { buildApp, start };
 
-  if (worker) {
-    console.log("Notifying worker to shut down...");
-    worker.postMessage({ type: "shutdown" }); // Notify worker to shut down
-
-    // Wait for the worker to exit, with a grace period
-    const shutdownTimeout = new Promise((resolve) =>
-      setTimeout(() => {
-        console.log("Grace period expired, terminating worker.");
-        worker.terminate().then(resolve);
-      }, 5000) // 5-second grace period
-    );
-
-    await Promise.race([
-      new Promise((resolve) =>
-        worker.once("exit", () => {
-          console.log("Worker exited gracefully.");
-          resolve();
-        })
-      ),
-      shutdownTimeout,
-    ]);
-  }
-
-  console.log("Worker shutdown complete.");
+if (require.main === module) {
+  start().catch((error) => {
+    console.error('Unable to start API', error);
+    process.exitCode = 1;
+  });
 }
-
-// Start server
-const start = async () => {
-  try {
-    await fastify.listen({ port: 8080, host: '0.0.0.0' });
-    console.log('Server is running on http://localhost:8080');
-    logger.info('Server is running on http://localhost:8080');
-    startWorker();
-    stopCummulativesQueue = startCummulativesQueue(fastify);
-
-  } catch (err) {
-    const message = `Server is not running: ${JSON.stringify(err)}`;
-    fastify.log.error(message);
-    logger.error(message);
-    process.exit(1);
-  }
-};
-
-let taskIntervals = [];
-const interval1InMinutes = 21;
-const interval1InMilliseconds = interval1InMinutes * 60 * 1000
-
-const interval2InMinutes = 61;
-const interval2InMilliseconds = interval2InMinutes * 60 * 1000
-
-fastify.ready(() => {
-  taskIntervals.push( setInterval(() => {
-    runPeriodicTask1();
-  }, interval1InMilliseconds));
-
-  taskIntervals.push( setInterval(() => {
-    runPeriodicTask2();
-  }, interval2InMilliseconds));
-});
-
-fastify.addHook('onClose', (instance, done) => {
-  stopCummulativesQueue();
-  if (taskIntervals.length > 0) {
-    taskIntervals.forEach(interval => clearInterval(interval));
-    logger.info('Periodic task(s) stopped.');
-    console.log("Periodic task(s) stopped.");
-  }
-  done();
-});
-
-async function runPeriodicTask1() {
-  try {
-    await updateMissingStreams(fastify);
-  } catch (error) {
-    logger.info(`Error running updateMissingStreams: ${error.message}`);
-    console.error("Error running updateMissingStreams:", error);
-  }
-}
-
-async function runPeriodicTask2() {
-  try {
-    await updatePowerCurve(fastify);
-  } catch (error) {
-    logger.info(`Error running updatePowerCurve: ${error.message}`);
-    console.error("Error running updatePowerCurve:", error);
-  }
-}
-
-// Handle process termination signals
-process.on("SIGINT", async () => {
-  logger.info("SIGINT received. Shutting down...");
-  console.log("SIGINT received. Shutting down...");
-  await shutdownWorker();
-  process.exit(0);
-});
-
-process.on("SIGTERM", async () => {
-  logger.info("SIGTERM received. Shutting down...");
-  await shutdownWorker();
-  process.exit(0);
-});
-
-start();
