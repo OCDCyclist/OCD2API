@@ -11,7 +11,7 @@ const modulePaths = [
   require.resolve('../utility/clustering'),
   require.resolve('../utility/bucketUtilities'),
   require.resolve('../processing/watchForBucketItems'),
-  require.resolve('../routes/strava'),
+  require.resolve('../routes/strava.ts'),
 ];
 const [dbQueriesPath, stravaAdminPath, stravaRideDataPath, clusteringPath,
   bucketPath, watcherPath, routePath] = modulePaths;
