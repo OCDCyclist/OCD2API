@@ -2,7 +2,10 @@ import type { FastifyInstance } from 'fastify';
 import type { operations } from '../contracts/openapi';
 
 const { DateTime } = require('luxon');
-const { getTags, addTag, removeTag, assignTags} = require('../db/dbTagQueries');
+const tagRepositoryPath = require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'db', 'dbTagQueries.ts'))
+  ? '../db/dbTagQueries.ts'
+  : '../db/dbTagQueries';
+const { getTags, addTag, removeTag, assignTags} = require(tagRepositoryPath);
  const { upsertWeight, getWeightTrackerData, getWeightPeriodData, getRiderPowerCurve, calculatePowerCurveMultiple } = require('../db/dbQueries');
 const {isRiderId, isLocationId, isAssignmentId, isValidTagArray} = require('../utility/general')
 const {
