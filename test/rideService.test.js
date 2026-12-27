@@ -4,6 +4,7 @@ const {
   RideValidationError,
   buildRideSearchFilters,
   createRide,
+  queueRideMetricUpdateSafely,
 } = require('../services/ride-service.ts');
 
 test('shapes ride search filters without changing falsy-value semantics', () => {
@@ -53,4 +54,23 @@ test('validates ride creation before database access', async () => {
     (error) => error instanceof RideValidationError && /date format/.test(error.message),
   );
   assert.equal(queried, false);
+});
+
+test('does not fail completed ride writes when enqueueing a follow-up job fails', async () => {
+  let logged = false;
+  const fastify = {
+    log: {
+      error() {
+        logged = true;
+      },
+    },
+    pg: {
+      async query() {
+        throw new Error('queue unavailable');
+      },
+    },
+  };
+
+  assert.equal(await queueRideMetricUpdateSafely(fastify, 7), null);
+  assert.equal(logged, true);
 });

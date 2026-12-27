@@ -1,10 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 
 type Job = {
-  job_id: number;
+  job_id: number | string;
   job_type: string;
   payload: Record<string, unknown>;
   attempt_count: number;
+  lease_token: string;
 };
 
 type Handler = (fastify: FastifyInstance, payload: Record<string, unknown>) => Promise<void>;
@@ -17,8 +18,8 @@ async function enqueueBackgroundJob(
   jobType: string,
   dedupeKey: string,
   payload: Record<string, unknown>,
-): Promise<number> {
-  const { rows } = await fastify.pg.query<{ enqueue_background_job: number }>(
+): Promise<string | number> {
+  const { rows } = await fastify.pg.query<{ enqueue_background_job: number | string }>(
     'SELECT public.enqueue_background_job($1, $2, $3::jsonb) AS enqueue_background_job',
     [jobType, dedupeKey, JSON.stringify(payload)],
   );
@@ -39,8 +40,8 @@ async function processBackgroundJobs(
     const handler = handlers[job.job_type];
     if (!handler) {
       await fastify.pg.query(
-        'SELECT public.complete_background_job($1, $2)',
-        [job.job_id, `No handler registered for job type: ${job.job_type}`],
+        'SELECT public.complete_background_job($1, $2::uuid, $3)',
+        [job.job_id, job.lease_token, `No handler registered for job type: ${job.job_type}`],
       );
       result.failed++;
       continue;
@@ -49,15 +50,15 @@ async function processBackgroundJobs(
     try {
       await handler(fastify, job.payload);
       await fastify.pg.query(
-        'SELECT public.complete_background_job($1, NULL)',
-        [job.job_id],
+        'SELECT public.complete_background_job($1, $2::uuid, NULL)',
+        [job.job_id, job.lease_token],
       );
       result.processed++;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await fastify.pg.query(
-        'SELECT public.complete_background_job($1, $2)',
-        [job.job_id, message],
+        'SELECT public.complete_background_job($1, $2::uuid, $3)',
+        [job.job_id, job.lease_token, message],
       );
       fastify.log.error(
         { err: error, jobId: job.job_id, jobType: job.job_type },
@@ -76,8 +77,9 @@ function startBackgroundJobQueue(
   intervalMs = 15_000,
 ) {
   let running = false;
+  let activeTick = Promise.resolve();
   const tick = async () => {
-    if (running) return;
+    if (running) return activeTick;
     running = true;
     try {
       await processBackgroundJobs(fastify, handlers);
@@ -88,9 +90,14 @@ function startBackgroundJobQueue(
     }
   };
 
-  void tick();
-  const timer = setInterval(() => void tick(), intervalMs);
-  return () => clearInterval(timer);
+  activeTick = tick();
+  const timer = setInterval(() => {
+    activeTick = tick();
+  }, intervalMs);
+  return async () => {
+    clearInterval(timer);
+    await activeTick;
+  };
 }
 
 const backgroundJobHandlers: JobHandlers = {

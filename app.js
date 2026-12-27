@@ -94,7 +94,7 @@ async function start(options = {}) {
 
   fastify.addHook('onClose', async () => {
     stopQueue();
-    stopBackgroundJobs();
+    await stopBackgroundJobs();
     stopTasks();
     await stopWorker();
   });

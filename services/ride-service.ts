@@ -132,13 +132,25 @@ async function createRide(
 async function queueRideMetricUpdate(
   fastify: FastifyInstance,
   riderId: string | number,
-): Promise<number> {
+): Promise<string | number> {
   return enqueueBackgroundJob(
     fastify,
     'ride.metrics.refresh',
     `rider:${Number(riderId)}`,
     { riderId: Number(riderId) },
   );
+}
+
+async function queueRideMetricUpdateSafely(
+  fastify: FastifyInstance,
+  riderId: string | number,
+): Promise<string | number | null> {
+  try {
+    return await queueRideMetricUpdate(fastify, riderId);
+  } catch (error) {
+    fastify.log.error({ err: error, riderId }, 'Unable to enqueue ride metric refresh');
+    return null;
+  }
 }
 
 async function updateRideAndQueue(
@@ -148,7 +160,7 @@ async function updateRideAndQueue(
   updates: UpdateRideInput,
 ) {
   const result = await updateRide(fastify, riderId, rideId, updates);
-  await queueRideMetricUpdate(fastify, riderId);
+  await queueRideMetricUpdateSafely(fastify, riderId);
   return result;
 }
 
@@ -197,6 +209,7 @@ module.exports = {
   createRide,
   exportRideCsv,
   queueRideMetricUpdate,
+  queueRideMetricUpdateSafely,
   searchRides,
   updateRideAndQueue,
 };
