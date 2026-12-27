@@ -1,10 +1,16 @@
 import type { FastifyInstance } from 'fastify';
 import type { operations } from '../contracts/openapi';
 
+const fs = require('node:fs');
+const path = require('node:path');
 const { DateTime } = require('luxon');
 const xss: (value: string | undefined) => string = require('xss');
 const { Parser } = require('json2csv');
 const { updateRide, getRidesSearch, rideDetailData } = require('../db/repositories/rides');
+const backgroundJobsPath = fs.existsSync(path.join(__dirname, '..', 'processing', 'backgroundJobs.ts'))
+  ? '../processing/backgroundJobs.ts'
+  : '../processing/backgroundJobs';
+const { enqueueBackgroundJob } = require(backgroundJobsPath);
 
 type AddRideInput = operations['addRide']['requestBody']['content']['application/json'];
 type AddRideResult = operations['addRide']['responses'][201]['content']['application/json'];
@@ -123,14 +129,28 @@ async function createRide(
   return result.rows[0];
 }
 
-function queueRideMetricUpdate(fastify: FastifyInstance, riderId: string | number) {
-  setImmediate(async () => {
-    try {
-      await fastify.pg.query('CALL public.updateAllRiderMetrics($1)', [riderId]);
-    } catch (error) {
-      fastify.log.error({ err: error, riderId }, 'Error updating ride metrics');
-    }
-  });
+async function queueRideMetricUpdate(
+  fastify: FastifyInstance,
+  riderId: string | number,
+): Promise<string | number> {
+  return enqueueBackgroundJob(
+    fastify,
+    'ride.metrics.refresh',
+    `rider:${Number(riderId)}`,
+    { riderId: Number(riderId) },
+  );
+}
+
+async function queueRideMetricUpdateSafely(
+  fastify: FastifyInstance,
+  riderId: string | number,
+): Promise<string | number | null> {
+  try {
+    return await queueRideMetricUpdate(fastify, riderId);
+  } catch (error) {
+    fastify.log.error({ err: error, riderId }, 'Unable to enqueue ride metric refresh');
+    return null;
+  }
 }
 
 async function updateRideAndQueue(
@@ -140,7 +160,7 @@ async function updateRideAndQueue(
   updates: UpdateRideInput,
 ) {
   const result = await updateRide(fastify, riderId, rideId, updates);
-  queueRideMetricUpdate(fastify, riderId);
+  await queueRideMetricUpdateSafely(fastify, riderId);
   return result;
 }
 
@@ -189,6 +209,7 @@ module.exports = {
   createRide,
   exportRideCsv,
   queueRideMetricUpdate,
+  queueRideMetricUpdateSafely,
   searchRides,
   updateRideAndQueue,
 };

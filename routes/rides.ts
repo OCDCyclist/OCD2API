@@ -37,6 +37,7 @@ const {
   createRide,
   exportRideCsv,
   queueRideMetricUpdate,
+  queueRideMetricUpdateSafely,
   searchRides,
   updateRideAndQueue,
 } = require(rideServicePath);
@@ -762,8 +763,8 @@ async function ridesRoutes(fastify: FastifyInstance) {
         riderId,
         request.body as operations['addRide']['requestBody']['content']['application/json'],
       );
-      reply.status(201).send(insertedRide);
-      queueRideMetricUpdate(fastify, riderId);
+      await queueRideMetricUpdateSafely(fastify, riderId);
+      return reply.status(201).send(insertedRide);
     } catch (error: unknown) {
       if (error instanceof Error && error.name === 'RideValidationError') {
         return reply.status(400).send({ error: error.message });
@@ -778,12 +779,11 @@ async function ridesRoutes(fastify: FastifyInstance) {
 
     try {
 
-      reply.status(200).send({status: true, message: "Metric update request received.  It may take up to 30 seconds to complete"});
-
-      queueRideMetricUpdate(fastify, riderId);
+      await queueRideMetricUpdate(fastify, riderId);
+      return reply.status(200).send({status: true, message: "Metric update request received.  It may take up to 30 seconds to complete"});
     } catch (error) {
       console.error('Error updating rider:', error);
-      reply.status(500).send({ error: 'An error occurred while updating rider metrics' });
+      return reply.status(500).send({ error: 'An error occurred while updating rider metrics' });
     }
   });
 

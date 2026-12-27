@@ -20,6 +20,13 @@ const {
   startWorker,
 } = require(lifecycleModulePath);
 const { startCummulativesQueue } = require('./processing/cummulativesQueue');
+const backgroundJobsModulePath = fs.existsSync(path.join(__dirname, 'processing', 'backgroundJobs.ts'))
+  ? './processing/backgroundJobs.ts'
+  : './processing/backgroundJobs';
+const {
+  backgroundJobHandlers,
+  startBackgroundJobQueue,
+} = require(backgroundJobsModulePath);
 const { updateMissingStreams, updatePowerCurve } = require('./processing/automatedChecks');
 
 function createLogger() {
@@ -80,12 +87,14 @@ function buildApp(options = {}) {
 async function start(options = {}) {
   const { fastify, config, logger } = buildApp(options);
   let stopQueue = () => {};
+  let stopBackgroundJobs = () => {};
   let stopTasks = () => {};
   let stopWorker = async () => {};
   let closing = false;
 
   fastify.addHook('onClose', async () => {
     stopQueue();
+    await stopBackgroundJobs();
     stopTasks();
     await stopWorker();
   });
@@ -101,6 +110,7 @@ async function start(options = {}) {
   });
   stopWorker = worker.stop;
   stopQueue = startCummulativesQueue(fastify);
+  stopBackgroundJobs = startBackgroundJobQueue(fastify, backgroundJobHandlers);
   stopTasks = startPeriodicTasks(fastify, fastify.log, [
     {
       intervalMs: config.taskIntervals.missingStreamsMs,

@@ -1,0 +1,115 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const {
+  enqueueBackgroundJob,
+  processBackgroundJobs,
+  startBackgroundJobQueue,
+} = require('../processing/backgroundJobs.ts');
+
+function createFastify({ jobs = [], enqueueId = 10 } = {}) {
+  const calls = [];
+  return {
+    log: { error() {} },
+    calls,
+    pg: {
+      async query(sql, values) {
+        calls.push([sql, values]);
+        if (sql.includes('enqueue_background_job')) {
+          return { rows: [{ enqueue_background_job: enqueueId }] };
+        }
+        if (sql.includes('claim_background_jobs')) {
+          return { rows: jobs };
+        }
+        return { rows: [] };
+      },
+    },
+  };
+}
+
+test('enqueues durable jobs with typed and deduplicated payloads', async () => {
+  const fastify = createFastify({ enqueueId: '10' });
+  const jobId = await enqueueBackgroundJob(
+    fastify,
+    'ride.metrics.refresh',
+    'rider:7',
+    { riderId: 7 },
+  );
+
+  assert.equal(jobId, '10');
+  assert.deepEqual(fastify.calls[0][1], [
+    'ride.metrics.refresh',
+    'rider:7',
+    JSON.stringify({ riderId: 7 }),
+  ]);
+});
+
+test('queue shutdown waits for an in-flight claim to finish', async () => {
+  let release;
+  const claimed = new Promise((resolve) => {
+    release = resolve;
+  });
+  const fastify = {
+    log: { error() {} },
+    pg: {
+      async query(sql) {
+        if (sql.includes('claim_background_jobs')) {
+          await claimed;
+          return { rows: [] };
+        }
+        return { rows: [] };
+      },
+    },
+  };
+
+  const stop = startBackgroundJobQueue(fastify, {}, 60_000);
+  let stopped = false;
+  const stopping = stop().then(() => {
+    stopped = true;
+  });
+  await Promise.resolve();
+  assert.equal(stopped, false);
+  release();
+  await stopping;
+  assert.equal(stopped, true);
+});
+
+test('hardening migration covers leases, pending dedupe, dead letters, and privileges', async () => {
+  const fs = require('node:fs/promises');
+  const sql = await fs.readFile(
+    require.resolve('../db/migrations/20261227_background_jobs_hardening.sql'),
+    'utf8',
+  );
+
+  assert.match(sql, /status = 'running'[\s\S]*started_at < CURRENT_TIMESTAMP - p_lease_timeout/);
+  assert.match(sql, /WHERE status = 'pending'/);
+  assert.match(sql, /Superseded by a newer job/);
+  assert.match(sql, /newer\.created_at > job\.created_at/);
+  assert.match(sql, /dead_letter/);
+  assert.match(sql, /lease_token/);
+  assert.match(sql, /attempt_count >= max_attempts/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.enqueue_background_job[\s\S]*FROM PUBLIC/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.enqueue_background_job[\s\S]*TO ocdcyclist/);
+});
+
+test('processes jobs and marks success or failure with retryable errors', async () => {
+  const fastify = createFastify({
+    jobs: [
+      { job_id: 1, job_type: 'success', payload: {}, attempt_count: 1, lease_token: 'lease-1' },
+      { job_id: 2, job_type: 'failure', payload: {}, attempt_count: 1, lease_token: 'lease-2' },
+      { job_id: 3, job_type: 'missing', payload: {}, attempt_count: 1, lease_token: 'lease-3' },
+    ],
+  });
+
+  const result = await processBackgroundJobs(fastify, {
+    success: async () => {},
+    failure: async () => { throw new Error('offline'); },
+  });
+
+  assert.deepEqual(result, { processed: 1, failed: 2 });
+  assert.ok(fastify.calls.some(([, values]) =>
+    values?.[0] === 1 && values?.[1] === 'lease-1'));
+  assert.ok(fastify.calls.some(([, values]) =>
+    values?.[0] === 2 && values?.[2] === 'offline'));
+  assert.ok(fastify.calls.some(([, values]) =>
+    values?.[0] === 3 && values?.[2].includes('No handler registered')));
+});
