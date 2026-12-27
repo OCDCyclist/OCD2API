@@ -21,6 +21,12 @@ const testConfig = {
     missingStreamsMs: 60_000,
     powerCurveMs: 120_000,
   },
+  backgroundJobs: {
+    pollIntervalMs: 15_000,
+    cleanupIntervalMs: 86_400_000,
+    completedRetentionDays: 30,
+    deadLetterRetentionDays: 90,
+  },
 };
 
 test('builds the app without exposing token generation', async (t) => {
@@ -45,6 +51,15 @@ test('validates required and numeric runtime configuration', () => {
     () => loadRuntimeConfig({ NODE_ENV: 'production' }),
     /JWT_SECRET/,
   );
+
+  assert.throws(
+    () => loadRuntimeConfig({
+      NODE_ENV: 'development',
+      JWT_SECRET: 'secret',
+      BACKGROUND_JOB_COMPLETED_RETENTION_DAYS: '0',
+    }),
+    /BACKGROUND_JOB_COMPLETED_RETENTION_DAYS must be a positive integer/,
+  );
   assert.throws(
     () => loadRuntimeConfig({
       NODE_ENV: 'production',
@@ -68,6 +83,8 @@ test('validates required and numeric runtime configuration', () => {
   });
   assert.equal(config.port, 9090);
   assert.equal(config.database.port, '5432');
+  assert.equal(config.backgroundJobs.completedRetentionDays, 30);
+  assert.equal(config.backgroundJobs.deadLetterRetentionDays, 90);
 });
 
 test('prevents overlapping periodic task executions and stops timers', async () => {

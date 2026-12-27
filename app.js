@@ -110,7 +110,16 @@ async function start(options = {}) {
   });
   stopWorker = worker.stop;
   stopQueue = startCummulativesQueue(fastify);
-  stopBackgroundJobs = startBackgroundJobQueue(fastify, backgroundJobHandlers);
+  stopBackgroundJobs = startBackgroundJobQueue(
+    fastify,
+    backgroundJobHandlers,
+    config.backgroundJobs.pollIntervalMs,
+    {
+      intervalMs: config.backgroundJobs.cleanupIntervalMs,
+      completedRetentionDays: config.backgroundJobs.completedRetentionDays,
+      deadLetterRetentionDays: config.backgroundJobs.deadLetterRetentionDays,
+    },
+  );
   stopTasks = startPeriodicTasks(fastify, fastify.log, [
     {
       intervalMs: config.taskIntervals.missingStreamsMs,

@@ -71,18 +71,58 @@ async function processBackgroundJobs(
   return result;
 }
 
+async function cleanupBackgroundJobs(
+  fastify: FastifyInstance,
+  completedRetentionDays: number,
+  deadLetterRetentionDays: number,
+): Promise<{ deletedCompleted: number; deletedDeadLetter: number }> {
+  const { rows } = await fastify.pg.query<{
+    deleted_completed: number | string;
+    deleted_dead_letter: number | string;
+  }>(
+    'SELECT * FROM public.cleanup_background_jobs($1::interval, $2::interval)',
+    [`${completedRetentionDays} days`, `${deadLetterRetentionDays} days`],
+  );
+  return {
+    deletedCompleted: Number(rows[0]?.deleted_completed ?? 0),
+    deletedDeadLetter: Number(rows[0]?.deleted_dead_letter ?? 0),
+  };
+}
+
 function startBackgroundJobQueue(
   fastify: FastifyInstance,
   handlers: JobHandlers,
   intervalMs = 15_000,
+  cleanupOptions: {
+    intervalMs: number;
+    completedRetentionDays: number;
+    deadLetterRetentionDays: number;
+  } = {
+    intervalMs: 24 * 60 * 60 * 1000,
+    completedRetentionDays: 30,
+    deadLetterRetentionDays: 90,
+  },
 ) {
   let running = false;
   let activeTick = Promise.resolve();
+  let lastCleanupAt = 0;
   const tick = async () => {
     if (running) return activeTick;
     running = true;
     try {
       await processBackgroundJobs(fastify, handlers);
+      const now = Date.now();
+      if (now - lastCleanupAt >= cleanupOptions.intervalMs) {
+        const deleted = await cleanupBackgroundJobs(
+          fastify,
+          cleanupOptions.completedRetentionDays,
+          cleanupOptions.deadLetterRetentionDays,
+        );
+        lastCleanupAt = now;
+        if (deleted.deletedCompleted > 0 || deleted.deletedDeadLetter > 0) {
+          fastify.log.info({ ...deleted }, 'Cleaned up retained background jobs');
+        }
+      }
     } catch (error) {
       fastify.log.error({ err: error }, 'Background job queue poll failed');
     } finally {
@@ -112,6 +152,7 @@ const backgroundJobHandlers: JobHandlers = {
 
 module.exports = {
   backgroundJobHandlers,
+  cleanupBackgroundJobs,
   enqueueBackgroundJob,
   processBackgroundJobs,
   startBackgroundJobQueue,
