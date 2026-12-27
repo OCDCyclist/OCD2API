@@ -3,7 +3,7 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPaths = [require.resolve('../db/repositories/trends')];
+const dbQueriesPaths = [require.resolve('../db/repositories/trends.ts')];
 const processFilePath = require.resolve('../processing/processExistingFile');
 const queuePath = require.resolve('../processing/cummulativesQueue');
 const routePath = require.resolve('../routes/ocds.ts');

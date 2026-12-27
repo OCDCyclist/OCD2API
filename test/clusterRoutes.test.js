@@ -3,7 +3,7 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPaths = [require.resolve('../db/repositories/clusters')];
+const dbQueriesPaths = [require.resolve('../db/repositories/clusters.ts')];
 const clusteringPath = require.resolve('../utility/clustering');
 const routePath = require.resolve('../routes/cluster.ts');
 const queryNames = [
