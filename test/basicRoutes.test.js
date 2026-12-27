@@ -32,7 +32,7 @@ function mockQueries(overrides = {}) {
 }
 
 test('serves the authenticated access-check route', async () => {
-  const checkRoutes = require('../routes/check');
+  const checkRoutes = require('../routes/check.ts');
   const fastify = fastifyFactory({ logger: false });
   fastify.decorate('authenticate', async () => {});
   await fastify.register(checkRoutes);

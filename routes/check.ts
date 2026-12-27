@@ -1,6 +1,11 @@
+import type { FastifyInstance } from 'fastify';
 
-async function checkRoutes(fastify, options) {
-  fastify.get('/checkAccess', {
+type CheckRoute = {
+  Reply: string;
+};
+
+async function checkRoutes(fastify: FastifyInstance) {
+  fastify.get<CheckRoute>('/checkAccess', {
     preValidation: [fastify.authenticate],
     schema: {
       tags: ['system'],
