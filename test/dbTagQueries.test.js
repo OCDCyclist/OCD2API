@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { addTag, assignTags, getTags, removeTag } = require('../db/dbTagQueries');
+const { addTag, assignTags, getTags, removeTag } = require('../db/dbTagQueries.ts');
 
 const createFastify = (query) => ({ pg: { query } });
 
