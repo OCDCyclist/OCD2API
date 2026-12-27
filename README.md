@@ -13,5 +13,7 @@ Database queries are organized by domain under `db/repositories/`; consumers imp
 
 Background operations use the PostgreSQL-backed `public.background_jobs` queue. Apply `db/migrations/20261227_background_jobs.sql`, then the hardening migration `db/migrations/20261227_background_jobs_hardening.sql`, before deploying queue consumers.
 
+Apply `db/migrations/20261227_background_jobs_cleanup.sql` to enable configurable retention cleanup. Defaults retain completed jobs for 30 days and dead-letter jobs for 90 days. Override with `BACKGROUND_JOB_CLEANUP_INTERVAL_MS`, `BACKGROUND_JOB_COMPLETED_RETENTION_DAYS`, and `BACKGROUND_JOB_DEAD_LETTER_RETENTION_DAYS`.
+
 Run `npm run contracts:generate` to regenerate `contracts/openapi.json` and its TypeScript definitions in `contracts/openapi.d.ts`. Routes with an explicit Fastify schema or a documentation-only `config.openapi` contract are included. CI verifies the committed generated files are current. The generated spec is also available from the running API at `/openapi.json`.
 

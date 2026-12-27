@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
   enqueueBackgroundJob,
+  cleanupBackgroundJobs,
   processBackgroundJobs,
   startBackgroundJobQueue,
 } = require('../processing/backgroundJobs.ts');
@@ -89,6 +90,37 @@ test('hardening migration covers leases, pending dedupe, dead letters, and privi
   assert.match(sql, /attempt_count >= max_attempts/);
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.enqueue_background_job[\s\S]*FROM PUBLIC/);
   assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.enqueue_background_job[\s\S]*TO ocdcyclist/);
+});
+
+test('cleans retained jobs with configurable retention intervals', async () => {
+  const fastify = createFastify();
+  fastify.pg.query = async (sql, values) => {
+    fastify.calls.push([sql, values]);
+    return {
+      rows: [{
+        deleted_completed: '12',
+        deleted_dead_letter: '3',
+      }],
+    };
+  };
+
+  const result = await cleanupBackgroundJobs(fastify, 14, 120);
+  assert.deepEqual(result, { deletedCompleted: 12, deletedDeadLetter: 3 });
+  assert.deepEqual(fastify.calls[0][1], ['14 days', '120 days']);
+});
+
+test('cleanup migration enforces minimum retention and restricted execution', async () => {
+  const fs = require('node:fs/promises');
+  const sql = await fs.readFile(
+    require.resolve('../db/migrations/20261227_background_jobs_cleanup.sql'),
+    'utf8',
+  );
+
+  assert.match(sql, /p_completed_retention < INTERVAL '1 hour'/);
+  assert.match(sql, /status = 'completed'/);
+  assert.match(sql, /status = 'dead_letter'/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.cleanup_background_jobs[\s\S]*FROM PUBLIC/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.cleanup_background_jobs[\s\S]*TO ocdcyclist/);
 });
 
 test('processes jobs and marks success or failure with retryable errors', async () => {

@@ -21,6 +21,12 @@ type RuntimeConfig = {
     missingStreamsMs: number;
     powerCurveMs: number;
   };
+  backgroundJobs: {
+    pollIntervalMs: number;
+    cleanupIntervalMs: number;
+    completedRetentionDays: number;
+    deadLetterRetentionDays: number;
+  };
 };
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -88,6 +94,28 @@ function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig 
     taskIntervals: {
       missingStreamsMs: 21 * 60 * 1000,
       powerCurveMs: 61 * 60 * 1000,
+    },
+    backgroundJobs: {
+      pollIntervalMs: optionalNumber(
+        env.BACKGROUND_JOB_POLL_INTERVAL_MS,
+        15_000,
+        'BACKGROUND_JOB_POLL_INTERVAL_MS',
+      ),
+      cleanupIntervalMs: optionalNumber(
+        env.BACKGROUND_JOB_CLEANUP_INTERVAL_MS,
+        24 * 60 * 60 * 1000,
+        'BACKGROUND_JOB_CLEANUP_INTERVAL_MS',
+      ),
+      completedRetentionDays: optionalNumber(
+        env.BACKGROUND_JOB_COMPLETED_RETENTION_DAYS,
+        30,
+        'BACKGROUND_JOB_COMPLETED_RETENTION_DAYS',
+      ),
+      deadLetterRetentionDays: optionalNumber(
+        env.BACKGROUND_JOB_DEAD_LETTER_RETENTION_DAYS,
+        90,
+        'BACKGROUND_JOB_DEAD_LETTER_RETENTION_DAYS',
+      ),
     },
   };
 }
