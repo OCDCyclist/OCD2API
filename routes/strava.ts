@@ -1,3 +1,5 @@
+import type { FastifyInstance } from 'fastify';
+
 const axios = require('axios');
 
 const { getFirstSegmentEffortDate,
@@ -37,21 +39,58 @@ const STRAVA_REDIRECT_URI = process.env.STRAVA_REDIRECT_URI;
 
 const defaultBikeId = 2581;
 
-async function stravaRoutes(fastify, options) {
+type ErrorResponse = { error: string };
+type StravaTokens = {
+  accesstoken: string;
+  refreshtoken: string;
+  accesstokenexpires: string | number;
+};
+type StravaCredentials = { clientid: string; clientsecret: string };
+type AddedRide = { id: number; rideid: number };
+type RideIdRow = { rideid: number };
+type OAuthTokenResponse = {
+  data: {
+    access_token: string;
+    refresh_token: string;
+    expires_at: number;
+  };
+};
+
+function riderIdNumber(value: string | number): number | null {
+  const result = Number.parseInt(String(value), 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+function routeId(value: string): number | null {
+  const result = Number.parseInt(value, 10);
+  return Number.isNaN(result) ? null : result;
+}
+
+async function refreshedTokens(fastify: FastifyInstance, riderId: string | number) {
+  const credentials: StravaCredentials = await getStravaCredentials(fastify);
+  const tokens: StravaTokens = await getStravaTokens(fastify, riderId);
+  if (isStravaTokenExpired(tokens)) {
+    tokens.accesstoken = await refreshStravaToken(
+      fastify,
+      riderId,
+      tokens.refreshtoken,
+      credentials.clientid,
+      credentials.clientsecret,
+    );
+  }
+  return tokens;
+}
+
+async function stravaRoutes(fastify: FastifyInstance) {
     fastify.get('/rider/updateStrava', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;  // request.user is populated after JWT verification
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         const recentRides = await getStravaRecentRides(tokens.accesstoken);
         logDetailMessage('Retrieve recent rides', 'rider', riderId);
 
-        const ridesAdded = await upsertRides(fastify, riderId, recentRides, defaultBikeId);
+        const ridesAdded: AddedRide[] = await upsertRides(fastify, riderId, recentRides, defaultBikeId);
         logDetailMessage('Rides added', 'rider', riderId);
 
         reply.send({
@@ -141,12 +180,7 @@ async function stravaRoutes(fastify, options) {
     fastify.get('/rider/updateStarredSegments', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         const starredSegmentsResponse = await getStravaStarredSegments(tokens.accesstoken);
 
@@ -157,26 +191,21 @@ async function stravaRoutes(fastify, options) {
         });
     });
 
-    fastify.get('/rider/updateSegmentById/:segmentId', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+    fastify.get<{ Params: { segmentId: string }; Reply: unknown | ErrorResponse }>('/rider/updateSegmentById/:segmentId', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;
         const { segmentId } = request.params;
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
-        const testId = parseInt(segmentId, 10);
-        if (isNaN(testId)) {
+        const testId = routeId(segmentId);
+        if (testId === null) {
           return reply.code(400).send({ error: 'Invalid or missing segmentId' });
         }
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         const segmentResponse = await getStravaSegmentById(tokens.accesstoken, segmentId);
 
@@ -187,26 +216,21 @@ async function stravaRoutes(fastify, options) {
         });
     });
 
-    fastify.get('/rider/updateSegmentEfforts/:segmentId', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+    fastify.get<{ Params: { segmentId: string }; Reply: { message: string } | ErrorResponse }>('/rider/updateSegmentEfforts/:segmentId', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;
         const { segmentId } = request.params;
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
-        const testId = parseInt(segmentId, 10);
-        if (isNaN(testId)) {
+        const testId = routeId(segmentId);
+        if (testId === null) {
           return reply.code(400).send({ error: 'Invalid or missing segmentId' });
         }
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         reply.send({ message: `Segment effort update started for ${segmentId}` });
 
@@ -225,38 +249,28 @@ async function stravaRoutes(fastify, options) {
     fastify.get('/rider/viewRecent', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         const recentRides = await getStravaRecentRides(tokens.accesstoken);
 
         reply.send(recentRides);
     });
 
-    fastify.get('/rider/getActivityDetail/:stravaid', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+    fastify.get<{ Params: { stravaid: string }; Reply: unknown | ErrorResponse }>('/rider/getActivityDetail/:stravaid', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;  // request.user is populated after JWT verification
         const { stravaid } = request.params;
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
-        const stravaidNumber = parseInt(stravaid, 10);
-        if (isNaN(stravaidNumber)) {
+        const stravaidNumber = routeId(stravaid);
+        if (stravaidNumber === null) {
           return reply.code(400).send({ error: 'Invalid or missing stravaid' });
         }
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         // Retrieve recent rides from Strava
         const stravaRideDetail = await getStravaActivityById(tokens.accesstoken, stravaid);
@@ -264,29 +278,24 @@ async function stravaRoutes(fastify, options) {
         reply.send(stravaRideDetail);
     });
 
-     fastify.get('/rider/writeActivityStreams/:stravaid', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+     fastify.get<{ Params: { stravaid: string }; Reply: string | ErrorResponse }>('/rider/writeActivityStreams/:stravaid', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;  // request.user is populated after JWT verification
         const { stravaid } = request.params;
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
-        const stravaidNumber = parseInt(stravaid, 10);
-        if (isNaN(stravaidNumber)) {
+        const stravaidNumber = routeId(stravaid);
+        if (stravaidNumber === null) {
           return reply.code(400).send({ error: 'Invalid or missing stravaid' });
         }
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         let rideid = -1;
-        const result = await fastify.pg.query('SELECT rideid FROM rides WHERE riderid = $1 AND stravaid = $2', [riderId, stravaid]);
+        const result = await fastify.pg.query<RideIdRow>('SELECT rideid FROM rides WHERE riderid = $1 AND stravaid = $2', [riderId, stravaid]);
         if(result && result.rows && result.rows.length > 0){
             rideid = result.rows[0].rideid;
         }
@@ -302,8 +311,8 @@ async function stravaRoutes(fastify, options) {
      fastify.get('/rider/processInputFiles', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;  // request.user is populated after JWT verification
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
@@ -312,28 +321,23 @@ async function stravaRoutes(fastify, options) {
         reply.send(true);
     });
 
-    fastify.get('/rider/getActivityStreams/:rideid', { preValidation: [fastify.authenticate] }, async (request, reply) => {
+    fastify.get<{ Params: { rideid: string }; Reply: { processed: boolean; rideid: number; stravaId?: number } | ErrorResponse }>('/rider/getActivityStreams/:rideid', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;  // request.user is populated after JWT verification
         const { rideid } = request.params;
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
-        const rideIdValue = parseInt(rideid, 10);
-        if (isNaN(rideIdValue)) {
+        const rideIdValue = routeId(rideid);
+        if (rideIdValue === null) {
           return reply.code(400).send({ error: 'Invalid or missing rideid' });
         }
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
+        const tokens = await refreshedTokens(fastify, riderId);
 
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
-
-        let stravaidNumber;
+        let stravaidNumber: number | undefined;
         try{
             stravaidNumber = await getStravaIdForRideId(fastify, riderId, rideIdValue);
             const stravaRideDetail = await getStravaActivityStreamsById(tokens.accesstoken, stravaidNumber);
@@ -349,20 +353,15 @@ async function stravaRoutes(fastify, options) {
     fastify.get('/rider/getActivityStreams/updateMissing', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;  // request.user is populated after JWT verification
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         const proceessed = [];
-        let rides = undefined
+        let rides: RideIdRow[] = [];
         try{
            rides = await getRideIdForMostRecentMissingStreams(fastify, id);
         }
@@ -390,17 +389,12 @@ async function stravaRoutes(fastify, options) {
     fastify.get('/rider/getAthleteDetail', { preValidation: [fastify.authenticate] }, async (request, reply) => {
         const { riderId } = request.user;  // request.user is populated after JWT verification
 
-        const id = parseInt(riderId, 10);
-        if (isNaN(id)) {
+        const id = riderIdNumber(riderId);
+        if (id === null) {
           return reply.code(400).send({ error: 'Invalid or missing riderId' });
         }
 
-        const stravaCredentials = await getStravaCredentials(fastify);
-        let tokens = await getStravaTokens(fastify, riderId);
-
-        if (isStravaTokenExpired(tokens)) {
-          tokens.accesstoken = await refreshStravaToken(fastify, riderId, tokens.refreshtoken, stravaCredentials.clientid, stravaCredentials.clientsecret);
-        }
+        const tokens = await refreshedTokens(fastify, riderId);
 
         // Retrieve recent rides from Strava
         const stravaRideDetail = await getStravaAthleteDetail(tokens.accesstoken);
@@ -417,7 +411,7 @@ async function stravaRoutes(fastify, options) {
 
     // Route to handle callback after user authorizes
     fastify.get('/strava/callback', async (request, reply) => {
-        const { code } = request.query;
+        const { code } = request.query as { code?: string };
 
         if (!code) {
             return reply.code(400).send({ error: 'Authorization code is missing.' });
@@ -425,7 +419,7 @@ async function stravaRoutes(fastify, options) {
 
         try {
             // Exchange authorization code for access token
-            const tokenResponse = await axios.post('https://www.strava.com/oauth/token', {
+            const tokenResponse: OAuthTokenResponse = await axios.post('https://www.strava.com/oauth/token', {
                 client_id: STRAVA_CLIENT_ID,
                 client_secret: STRAVA_CLIENT_SECRET,
                 code: code,
@@ -448,7 +442,7 @@ async function stravaRoutes(fastify, options) {
 
     // Route to refresh access token
     fastify.get('/strava/refresh-token', async (request, reply) => {
-        const { refreshToken } = request.query;
+        const { refreshToken } = request.query as { refreshToken?: string };
 
         if (!refreshToken) {
             return reply.code(400).send({ error: 'Refresh token is missing.' });
@@ -456,7 +450,7 @@ async function stravaRoutes(fastify, options) {
 
         try {
             // Refresh the access token
-            const refreshResponse = await axios.post('https://www.strava.com/oauth/token', {
+            const refreshResponse: OAuthTokenResponse = await axios.post('https://www.strava.com/oauth/token', {
                 client_id: STRAVA_CLIENT_ID,
                 client_secret: STRAVA_CLIENT_SECRET,
                 grant_type: 'refresh_token',
