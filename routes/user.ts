@@ -6,7 +6,9 @@ const tagRepositoryPath = require('node:fs').existsSync(require('node:path').joi
   ? '../db/dbTagQueries.ts'
   : '../db/dbTagQueries';
 const { getTags, addTag, removeTag, assignTags} = require(tagRepositoryPath);
- const { upsertWeight, getWeightTrackerData, getWeightPeriodData, getRiderPowerCurve, calculatePowerCurveMultiple } = require('../db/dbQueries');
+const { upsertWeight, getWeightTrackerData, getWeightPeriodData } = require('../db/repository')('weights');
+const { getRiderPowerCurve } = require('../db/repositories/rides');
+const { calculatePowerCurveMultiple } = require('../db/repositories/calculations');
 const {isRiderId, isLocationId, isAssignmentId, isValidTagArray} = require('../utility/general')
 const {
   arrayContract,

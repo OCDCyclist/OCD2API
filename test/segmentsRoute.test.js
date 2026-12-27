@@ -3,21 +3,24 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPath = require.resolve('../db/dbQueries');
+const dbQueriesPaths = [require.resolve('../db/repositories/segments')];
 const routePath = require.resolve('../routes/segments.ts');
 
 function installQueries(overrides) {
-  const previousQueries = require.cache[dbQueriesPath];
-  const mocked = new Module(dbQueriesPath, module);
-  mocked.filename = dbQueriesPath;
+  const previousQueries = new Map(dbQueriesPaths.map((path) => [path, require.cache[path]]));
+  const mocked = new Module(dbQueriesPaths[0], module);
+  mocked.filename = dbQueriesPaths[0];
   mocked.loaded = true;
   mocked.exports = overrides;
-  require.cache[dbQueriesPath] = mocked;
+  for (const path of dbQueriesPaths) require.cache[path] = mocked;
   delete require.cache[routePath];
   return () => {
     delete require.cache[routePath];
-    if (previousQueries) require.cache[dbQueriesPath] = previousQueries;
-    else delete require.cache[dbQueriesPath];
+    for (const path of dbQueriesPaths) {
+      delete require.cache[path];
+      const previous = previousQueries.get(path);
+      if (previous) require.cache[path] = previous;
+    }
   };
 }
 

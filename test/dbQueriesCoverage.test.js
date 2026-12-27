@@ -1,6 +1,15 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const queries = require('../db/dbQueries');
+const queries = {
+  ...require('../db/repository')('weights'),
+  ...require('../db/repositories/trends'),
+  ...require('../db/repository')('dashboard'),
+  ...require('../db/repository')('reference'),
+  ...require('../db/repositories/clusters'),
+  ...require('../db/repositories/segments'),
+  ...require('../db/repositories/rides'),
+  ...require('../db/repositories/calculations'),
+};
 const { compress } = require('../utility/compression');
 
 const fastify = (() => {

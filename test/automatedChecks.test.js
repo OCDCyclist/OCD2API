@@ -3,12 +3,13 @@ const Module = require('node:module');
 const test = require('node:test');
 
 const stravaAdminPath = require.resolve('../db/stravaAdmin');
-const dbQueriesPath = require.resolve('../db/dbQueries');
+const rideRepositoryPath = require.resolve('../db/repositories/rides');
+const calculationsRepositoryPath = require.resolve('../db/repositories/calculations');
 const stravaRideDataPath = require.resolve('../db/stravaRideData');
 const checksPath = require.resolve('../processing/automatedChecks');
 
 function loadAutomatedChecks(overrides = {}) {
-  const paths = [stravaAdminPath, dbQueriesPath, stravaRideDataPath, checksPath];
+  const paths = [stravaAdminPath, rideRepositoryPath, calculationsRepositoryPath, stravaRideDataPath, checksPath];
   const previousModules = paths.map((filePath) => [filePath, require.cache[filePath]]);
   const calls = [];
   const names = [
@@ -45,11 +46,13 @@ function loadAutomatedChecks(overrides = {}) {
     isStravaTokenExpired: functions.isStravaTokenExpired,
     refreshStravaToken: functions.refreshStravaToken,
   });
-  install(dbQueriesPath, {
+  install(rideRepositoryPath, {
     processRideStreams: functions.processRideStreams,
     getStravaIdForRideId: functions.getStravaIdForRideId,
     getRideIdForMostRecentMissingStreams: functions.getRideIdForMostRecentMissingStreams,
     getRideIdForMostRecentRides: functions.getRideIdForMostRecentRides,
+  });
+  install(calculationsRepositoryPath, {
     calculatePowerCurveMultiple: functions.calculatePowerCurveMultiple,
   });
   install(stravaRideDataPath, {

@@ -14,7 +14,7 @@ const {
   getRideDayFractions,
   getRiderCenturies,
   getRiderCenturiesDetail,
-} = require('../db/dbQueries');
+} = require('../db/repositories/trends');
 const { processExistingRideFile } = require('../processing/processExistingFile');
 const {
   enqueueCummulativesRefresh,

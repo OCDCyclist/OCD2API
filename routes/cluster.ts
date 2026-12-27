@@ -14,7 +14,7 @@ const {
   setClusterActive,
   deleteCluster,
   upsertCluster,
-} = require('../db/dbQueries');
+} = require('../db/repositories/clusters');
 const { clusterRides } = require('../utility/clustering');
 const { rideListContract } = require('../contracts/ride-schemas');
 const {

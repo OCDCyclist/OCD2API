@@ -2,18 +2,20 @@ import type { FastifyInstance } from 'fastify';
 
 const axios = require('axios');
 
-const { getFirstSegmentEffortDate,
-        upsertRides,
+const { upsertRides,
+        processRideStreams,
+        getStravaIdForRideId,
+        getRideIdForMostRecentMissingStreams,
+} = require('../db/repositories/rides');
+const { getActiveCentroid } = require('../db/repositories/clusters');
+const { calculateRideBoundingBoxForRideId } = require('../db/repositories/calculations');
+const {
+        getFirstSegmentEffortDate,
         updateSegmentStats,
         updateStarredSegments,
         processRideSegments,
         processSegmentEfforts,
-        processRideStreams,
-        getActiveCentroid,
-        getStravaIdForRideId,
-        getRideIdForMostRecentMissingStreams,
-        calculateRideBoundingBoxForRideId,
-} = require('../db/dbQueries');
+} = require('../db/repositories/segments');
 const { getStravaCredentials,
         getStravaTokens,
         isStravaTokenExpired,

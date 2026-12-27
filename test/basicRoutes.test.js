@@ -3,21 +3,21 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPath = require.resolve('../db/dbQueries');
+const dbQueriesPaths = [require.resolve('../db/repositories/dashboard.ts'),require.resolve('../db/repositories/reference.ts')];
 const dashboardPath = require.resolve('../routes/dashboard.ts');
 const referencePath = require.resolve('../routes/reference.ts');
 
 function mockQueries(overrides = {}) {
-  const previousQueries = require.cache[dbQueriesPath];
+  const previousQueries = new Map(dbQueriesPaths.map((path) => [path, require.cache[path]]));
   const queries = {
     getDashboard: async (...args) => overrides.getDashboard(...args),
     getReferencePowerLevels: async (...args) => overrides.getReferencePowerLevels(...args),
   };
-  const mockedQueries = new Module(dbQueriesPath, module);
-  mockedQueries.filename = dbQueriesPath;
+  const mockedQueries = new Module(dbQueriesPaths[0], module);
+  mockedQueries.filename = dbQueriesPaths[0];
   mockedQueries.loaded = true;
   mockedQueries.exports = queries;
-  require.cache[dbQueriesPath] = mockedQueries;
+  for (const path of dbQueriesPaths) require.cache[path] = mockedQueries;
   delete require.cache[dashboardPath];
   delete require.cache[referencePath];
 
@@ -25,8 +25,11 @@ function mockQueries(overrides = {}) {
     restore() {
       delete require.cache[dashboardPath];
       delete require.cache[referencePath];
-      if (previousQueries) require.cache[dbQueriesPath] = previousQueries;
-      else delete require.cache[dbQueriesPath];
+      for (const path of dbQueriesPaths) {
+        delete require.cache[path];
+        const previous = previousQueries.get(path);
+        if (previous) require.cache[path] = previous;
+      }
     },
   };
 }

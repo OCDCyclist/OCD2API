@@ -3,7 +3,7 @@ import type { operations } from '../contracts/openapi';
 
 const {
   getReferencePowerLevels,
-} = require('../db/dbQueries');
+} = require('../db/repository')('reference');
 const { arrayContract, referenceLevelProperties } = require('../contracts/api-schemas');
 
 type ErrorResponse = { error: string };

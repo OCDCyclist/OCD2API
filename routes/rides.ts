@@ -10,7 +10,6 @@ const {
   getRidesByYearDOW,
   getRidesByDOMMonth,
   getRideById,
-  getSegmentEffortsByRideID,
   getRidesSearch,
   getLookback,
   updateRide,
@@ -19,17 +18,20 @@ const {
   getRideMatchesById,
   getRidesByDateRange,
   getRideMetricsBinaryDetail,
+  rideDetailData,
+  getRidesWithSimilarRoutes,
+  getRidesWithSimilarEfforts,
+  getRidesByYearTrainer,
+} = require('../db/repositories/rides');
+const { getSegmentEffortsByRideID } = require('../db/repositories/segments');
+const {
   calculatePowerCurve,
   refreshPowerCurveForYear,
-  rideDetailData,
   calculateRideBoundingBoxForRideId,
   calculateRideBoundingBoxForYear,
   calculatFractalDimensionForRideId,
   calculateRideFractalDimensionForYear,
-  getRidesWithSimilarRoutes,
-  getRidesWithSimilarEfforts,
-  getRidesByYearTrainer,
-} = require('../db/dbQueries');
+} = require('../db/repositories/calculations');
 
 
 const { isValidYear, isValidDate } = require('../utility/general');

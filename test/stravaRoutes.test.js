@@ -5,7 +5,10 @@ const axios = require('axios');
 const fastifyFactory = require('fastify');
 
 const modulePaths = [
-  require.resolve('../db/dbQueries'),
+  require.resolve('../db/repositories/rides'),
+  require.resolve('../db/repositories/segments'),
+  require.resolve('../db/repositories/clusters'),
+  require.resolve('../db/repositories/calculations'),
   require.resolve('../db/stravaAdmin'),
   require.resolve('../db/stravaRideData'),
   require.resolve('../utility/clustering'),
@@ -13,7 +16,8 @@ const modulePaths = [
   require.resolve('../processing/watchForBucketItems'),
   require.resolve('../routes/strava.ts'),
 ];
-const [dbQueriesPath, stravaAdminPath, stravaRideDataPath, clusteringPath,
+const [rideRepositoryPath, segmentRepositoryPath, clusterRepositoryPath,
+  calculationRepositoryPath, stravaAdminPath, stravaRideDataPath, clusteringPath,
   bucketPath, watcherPath, routePath] = modulePaths;
 
 function mockModule(path, exports) {
@@ -39,10 +43,14 @@ function createHarness(overrides = {}) {
     'processRideStreams', 'getActiveCentroid', 'getStravaIdForRideId',
     'getRideIdForMostRecentMissingStreams', 'calculateRideBoundingBoxForRideId',
   ];
-  mockModule(dbQueriesPath, Object.fromEntries(dbMethods.map((name) => [
+  const dbExports = Object.fromEntries(dbMethods.map((name) => [
     name,
     invoke(name, name === 'upsertRides' ? [] : name === 'getRideIdForMostRecentMissingStreams' ? [] : null),
-  ])));
+  ]));
+  mockModule(rideRepositoryPath, dbExports);
+  mockModule(segmentRepositoryPath, dbExports);
+  mockModule(clusterRepositoryPath, dbExports);
+  mockModule(calculationRepositoryPath, dbExports);
   mockModule(stravaAdminPath, {
     getStravaCredentials: invoke('getStravaCredentials', { clientid: 'client', clientsecret: 'secret' }),
     getStravaTokens: invoke('getStravaTokens', {
