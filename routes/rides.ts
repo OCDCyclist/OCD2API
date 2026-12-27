@@ -1,6 +1,9 @@
-const xss = require("xss");
 const { DateTime } = require('luxon');
-const { Parser } = require('json2csv');
+const fs = require('node:fs');
+const path = require('node:path');
+const rideServicePath = fs.existsSync(path.join(__dirname, '..', 'services', 'ride-service.ts'))
+  ? '../services/ride-service.ts'
+  : '../services/ride-service';
 const {
   getRidesLastMonth,
   getRidesHistory,
@@ -10,15 +13,12 @@ const {
   getRidesByYearDOW,
   getRidesByDOMMonth,
   getRideById,
-  getRidesSearch,
   getLookback,
-  updateRide,
   getRideMetricsById,
   getRideHRR,
   getRideMatchesById,
   getRidesByDateRange,
   getRideMetricsBinaryDetail,
-  rideDetailData,
   getRidesWithSimilarRoutes,
   getRidesWithSimilarEfforts,
   getRidesByYearTrainer,
@@ -32,6 +32,14 @@ const {
   calculatFractalDimensionForRideId,
   calculateRideFractalDimensionForYear,
 } = require('../db/repositories/calculations');
+const {
+  RideValidationError,
+  createRide,
+  exportRideCsv,
+  queueRideMetricUpdate,
+  searchRides,
+  updateRideAndQueue,
+} = require(rideServicePath);
 
 
 const { isValidYear, isValidDate } = require('../utility/general');
@@ -747,125 +755,21 @@ async function ridesRoutes(fastify: FastifyInstance) {
       },
     },
   }, async (request, reply) => {
-    const { riderId } = request.user;  // request.user is populated after JWT verification
-    const {
-      date,
-      distance,
-      speedAvg,
-      speedMax,
-      cadence,
-      hrAvg,
-      hrMax,
-      title,
-      powerAvg,
-      powerMax,
-      bikeID,
-      stravaID,
-      comment,
-      elevationGain,
-      elapsedTime,
-      powerNormalized,
-      trainer,
-    } = request.body as operations['addRide']['requestBody']['content']['application/json'];
-
-    // Utility to convert elapsed time (hh:mm:ss) to seconds
-    const convertElapsedTime = (timeString: string) => {
-      if (typeof timeString !== 'string' || !/^\d{2}:\d{2}:\d{2}$/.test(timeString)) {
-        throw new TypeError('elapsedTime must use hh:mm:ss format');
-      }
-      const [hours, minutes, seconds] = timeString.split(':').map(Number);
-      if (minutes > 59 || seconds > 59) {
-        throw new TypeError('elapsedTime minutes and seconds must be below 60');
-      }
-      return hours * 3600 + minutes * 60 + seconds;
-    };
-
-    // Input validation
-    if (
-      !date ||
-      distance == null || speedAvg == null || speedMax == null ||
-      cadence == null || hrAvg == null || hrMax == null ||
-      powerAvg == null || powerMax == null ||
-      elevationGain == null || elapsedTime == null ||
-      powerNormalized == null || trainer == null
-    ) {
-      return reply.status(400).send({ error: 'Missing one or more required fields' });
-    }
-
-    // Validate the datetime string (YYYY-MM-DD HH:MM:SS)
-    const parsedDate = DateTime.fromFormat(date, 'yyyy-MM-dd HH:mm:ss');
-    if (!parsedDate.isValid) {
-      return reply.status(400).send({ error: 'Invalid date format (expected YYYY-MM-DD HH:MM:SS)' });
-    }
-
-    // Convert to ISO format for PostgreSQL
-    const isoDate = parsedDate.toISO();
-
-    // Validate numerical fields
-    const numericFields = { distance, speedAvg, speedMax, cadence, hrAvg, hrMax, powerAvg, powerMax, elevationGain, powerNormalized };
-    for (const [field, value] of Object.entries(numericFields)) {
-      if (value < 0 || isNaN(value)) {
-          return reply.status(400).send({ error: `Invalid value for numeric ${field}` });
-      }
-    }
-
-    // Validate trainer (boolean type)
-    if (![0, 1].includes(trainer)) {
-      return reply.status(400).send({ error: 'Invalid value for trainer (should be 0 or 1)' });
-    }
-
-    // Sanitize string fields to protect against XSS
-    const sanitizedTitle = xss(title);
-    const sanitizedComment = xss(comment);
-
-    // Convert elapsedTime from hh:mm:ss to seconds
-    let elapsedTimeInSeconds;
+    const { riderId } = request.user;
     try {
-      elapsedTimeInSeconds = convertElapsedTime(elapsedTime);
-    } catch (error) {
-      return reply.status(400).send({ error: 'Invalid elapsedTime format (expected hh:mm:ss)' });
-    }
-
-    try {
-      // SQL query to insert new ride
-      const query = `
-          INSERT INTO rides (
-              date, distance, speedavg, speedmax, cadence, hravg, hrmax, title,
-              poweravg, powermax, bikeid, stravaid, comment, elevationgain, elapsedtime,
-              powernormalized, trainer, riderid
-          ) VALUES (
-              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
-          ) RETURNING rideid, riderid, date, distance, speedavg, speedmax, cadence, hravg, hrmax, title,
-              poweravg, powermax, bikeid, stravaid, comment, elevationgain, elapsedtime,
-              powernormalized, trainer;
-      `;
-
-      // Execute the query with parameterized values
-      const values = [
-          isoDate, distance, speedAvg, speedMax, cadence, hrAvg, hrMax, sanitizedTitle,
-          powerAvg, powerMax, bikeID, stravaID, sanitizedComment, elevationGain,
-          elapsedTimeInSeconds, powerNormalized, trainer, riderId
-      ];
-
-      const result = await fastify.pg.query(query, values);
-      const insertedRide = result.rows[0];
-
-      // Return the newly inserted ride data
+      const insertedRide = await createRide(
+        fastify,
+        riderId,
+        request.body as operations['addRide']['requestBody']['content']['application/json'],
+      );
       reply.status(201).send(insertedRide);
-
-      // After successfully inserting the new ride, update cummulatives
-      setImmediate(async () => {
-        try {
-          const updaterideMetrics = 'CALL public.updateAllRiderMetrics($1)';
-          await fastify.pg.query(updaterideMetrics, [riderId]);
-        } catch (updateError) {
-          console.error('Error updating ride metrics', updateError);
-          // More error handling later.
-        }
-    });
-    } catch (error) {
+      queueRideMetricUpdate(fastify, riderId);
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'RideValidationError') {
+        return reply.status(400).send({ error: error.message });
+      }
         console.error('Error inserting new ride:', error);
-        reply.status(500).send({ error: 'An error occurred while inserting the ride' });
+      return reply.status(500).send({ error: 'An error occurred while inserting the ride' });
     }
   });
 
@@ -876,15 +780,7 @@ async function ridesRoutes(fastify: FastifyInstance) {
 
       reply.status(200).send({status: true, message: "Metric update request received.  It may take up to 30 seconds to complete"});
 
-      // Update all rider metrics after modification
-      setImmediate(async () => {
-        try {
-          const updateRideMetrics = 'CALL public.updateAllRiderMetrics($1)';
-          await fastify.pg.query(updateRideMetrics, [riderId]);
-        } catch (updateError) {
-          console.error('Error updating ride metrics', updateError);
-        }
-      });
+      queueRideMetricUpdate(fastify, riderId);
     } catch (error) {
       console.error('Error updating rider:', error);
       reply.status(500).send({ error: 'An error occurred while updating rider metrics' });
@@ -939,19 +835,9 @@ async function ridesRoutes(fastify: FastifyInstance) {
     const updates = request.body as operations['updateRide']['requestBody']['content']['application/json'];
 
     try {
-      const result = await updateRide(fastify, riderId, rideid, updates);
+      const result = await updateRideAndQueue(fastify, riderId, rideid, updates);
 
-      reply.status(200).send(result);
-
-      // Update all rider metrics after modification
-      setImmediate(async () => {
-        try {
-          const updateRideMetrics = 'CALL public.updateAllRiderMetrics($1)';
-          await fastify.pg.query(updateRideMetrics, [riderId]);
-        } catch (updateError) {
-          console.error('Error updating ride metrics', updateError);
-        }
-      });
+      return reply.status(200).send(result);
     } catch (error) {
       console.error('Error updating ride:', error);
       reply.status(500).send({ error: 'An error occurred while updating the ride' });
@@ -966,49 +852,12 @@ async function ridesRoutes(fastify: FastifyInstance) {
       return reply.code(400).send({ error: 'Invalid or missing riderId' });
     }
 
-    // Validate and extract input parameters
-    const {
-      startDate,
-      endDate,
-      minDistance,
-      maxDistance,
-      minSpeed,
-      maxSpeed,
-      minHrAvg,
-      maxHrAvg,
-      minElevation,
-      maxElevation,
-      minElapsedTime,
-      maxElapsedTime,
-      minPowerNormalized,
-      maxPowerNormalized,
-      minWeightKg,
-      maxWeightKg,
-      keyword,
-    } = request.body as Record<string, string | number | undefined>;
-
-    const filterParams = [
-      startDate || null,
-      endDate || null,
-      minDistance || null,
-      maxDistance || null,
-      minSpeed || null,
-      maxSpeed || null,
-      minHrAvg || null,
-      maxHrAvg || null,
-      minElevation || null,
-      maxElevation || null,
-      minElapsedTime || null,
-      maxElapsedTime || null,
-      minPowerNormalized || null,
-      maxPowerNormalized || null,
-      minWeightKg || null,
-      maxWeightKg || null,
-      keyword || null,
-    ];
-
     try {
-      const result = await getRidesSearch(fastify, riderId, filterParams);
+      const result = await searchRides(
+        fastify,
+        riderId,
+        request.body as Record<string, string | number | undefined>,
+      );
 
       reply.status(200).send(result);
 
@@ -1126,9 +975,7 @@ async function ridesRoutes(fastify: FastifyInstance) {
     }
 
     try {
-      const csvData = await rideDetailData(fastify, riderId, rideidValid);
-      const parser = new Parser({ delimiter: ',', header: true });
-      const csv = parser.parse(csvData);
+      const csv = await exportRideCsv(fastify, riderId, rideidValid);
 
       // Set headers for download
       reply.header('Content-Type', 'text/csv');
