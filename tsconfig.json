@@ -25,6 +25,8 @@
     "worker/**/*.ts",
     "scripts/**/*.js",
     "scripts/**/*.ts",
+    "app/**/*.ts",
+    "config/**/*.ts",
     "contracts/**/*.ts",
     "types/**/*.d.ts",
     "test/**/*.ts"
