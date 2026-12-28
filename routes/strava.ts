@@ -31,6 +31,12 @@ const { getStravaRecentRides,
         getStravaSegmentEffortsForRider,
 } = require('../db/stravaRideData');
 const { clusterRides } = require('../utility/clustering');
+const {
+  enqueueSegmentEfforts,
+  enqueueSegmentStatsUpdate,
+  enqueueStarredSegmentSync,
+  enqueueStravaRideBatch,
+} = require('../services/service')('background-work-service');
 const { writeActivityFileToBucket } = require('../utility/bucketUtilities');
 const { watchForBucketItems } = require("../processing/watchForBucketItems");
 const { logDetailMessage } = require("../utility/general");
@@ -95,6 +101,7 @@ async function stravaRoutes(fastify: FastifyInstance) {
         const ridesAdded: AddedRide[] = await upsertRides(fastify, riderId, recentRides, defaultBikeId);
         logDetailMessage('Rides added', 'rider', riderId);
 
+        await enqueueStravaRideBatch(fastify, riderId, ridesAdded);
         reply.send({
             success: true,
             ridesChecked: Array.isArray(recentRides) ? recentRides.length : 0,
@@ -102,81 +109,6 @@ async function stravaRoutes(fastify: FastifyInstance) {
             ridesAdded: ridesAdded
         });
 
-        setImmediate(async () => {
-            // After successfully checking for new ride(s), check for
-            //  segments and other details
-            try{
-                for( let i = 0; i < ridesAdded.length; i++){
-                    const ride = ridesAdded[i];
-                    // Retrieve recent ride details from Strava with segment and other information
-                    const stravaRideDetail = await getStravaActivityById(tokens.accesstoken, ride.id);
-                    await processRideSegments(fastify, riderId, stravaRideDetail, tokens);
-                    logDetailMessage('processRideSegments', 'ride', ride.id);
-                }
-            }
-            catch (databaseError) {
-                console.error('Error updating segment efforts', databaseError);
-            }
-
-            // Then retrieve the streams for the ride(s), write to file, and insert file name into database.
-            // Write files to digital ocean S3 compatible bucket.
-            try{
-                for( let i = 0; i < ridesAdded.length; i++){
-                    const ride = ridesAdded[i];
-                    const stravaRideDetail = await getStravaActivityStreamsById(tokens.accesstoken, ride.id);
-                    await processRideStreams(fastify, riderId, ride.rideid, ride.id, stravaRideDetail);
-                    logDetailMessage('processRideStreams', 'ride', ride.id);
-                }
-            }
-            catch (databaseError) {
-                console.error('Error updating segment efforts', databaseError);
-            }
-            try {
-                // this updates ride metrics like intensity factor, TSS.  This call should be fast now
-                if(ridesAdded.length > 0){
-                    const updaterideMetrics = 'CALL public.updateAllRiderMetrics($1)';
-                    await fastify.pg.query(updaterideMetrics, [riderId]);
-                    logDetailMessage('updaterideMetrics', 'rider', riderId);
-
-                }
-            } catch (updateError) {
-                console.error('Error updating ride metrics', updateError);
-            }
-
-            // This updates the default cluster for the riderId
-            try {
-                if(ridesAdded.length > 0){
-                    const activeClusterId = await getActiveCentroid(fastify,riderId);
-                    if( activeClusterId === null) { return;}
-                    await clusterRides(fastify, riderId, activeClusterId);
-                    const updateClusterTags = 'CALL update_ride_clusters_with_tags($1,$2)';
-                    await fastify.pg.query(updateClusterTags, [riderId, activeClusterId]);
-                    logDetailMessage('update_ride_clusters_with_tags', 'activeClusterId', activeClusterId);
-                }
-            } catch (error) {
-                console.error('Error clustering rides:', error);
-            }
-
-            // update the ride bounding box
-            try{
-                for( let i = 0; i < ridesAdded.length; i++){
-                    const ride = ridesAdded[i];
-                    await calculateRideBoundingBoxForRideId(fastify, riderId, ride.rideid);
-                    logDetailMessage('processRideBoundingBox', 'ride', ride.rideid);
-                }
-            }
-            catch (databaseError) {
-                console.error('Error updating ride bounding box', databaseError);
-            }
-
-            // Process the uploaded files for metrics, power curve, etc.
-            try{
-                watchForBucketItems(fastify);
-            }
-            catch (databaseError) {
-                console.error('Error processing detail metrics', databaseError);
-            }
-        });
     });
 
     fastify.get('/rider/updateStarredSegments', { preValidation: [fastify.authenticate] }, async (request, reply) => {
@@ -186,11 +118,8 @@ async function stravaRoutes(fastify: FastifyInstance) {
 
         const starredSegmentsResponse = await getStravaStarredSegments(tokens.accesstoken);
 
+        await enqueueStarredSegmentSync(fastify, riderId);
         reply.send({ starredSegmentsResponse });
-
-        setImmediate(async () => {
-            await updateStarredSegments(fastify, riderId, starredSegmentsResponse, tokens);
-        });
     });
 
     fastify.get<{ Params: { segmentId: string }; Reply: unknown | ErrorResponse }>('/rider/updateSegmentById/:segmentId', { preValidation: [fastify.authenticate] }, async (request, reply) => {
@@ -211,11 +140,8 @@ async function stravaRoutes(fastify: FastifyInstance) {
 
         const segmentResponse = await getStravaSegmentById(tokens.accesstoken, segmentId);
 
+        await enqueueSegmentStatsUpdate(fastify, riderId, testId);
         reply.send({ segmentResponse });
-
-        setImmediate(async () => {
-            updateSegmentStats(fastify, riderId, segmentResponse);
-        });
     });
 
     fastify.get<{ Params: { segmentId: string }; Reply: { message: string } | ErrorResponse }>('/rider/updateSegmentEfforts/:segmentId', { preValidation: [fastify.authenticate] }, async (request, reply) => {
@@ -234,18 +160,8 @@ async function stravaRoutes(fastify: FastifyInstance) {
 
         const tokens = await refreshedTokens(fastify, riderId);
 
+        await enqueueSegmentEfforts(fastify, riderId, testId);
         reply.send({ message: `Segment effort update started for ${segmentId}` });
-
-        setImmediate(async () => {
-            try{
-                const earliestDate = await getFirstSegmentEffortDate(fastify, riderId, Number(segmentId));
-                const segmentEfforts = await getStravaSegmentEffortsForRider(tokens.accesstoken, segmentId, riderId, earliestDate ? earliestDate : null );
-                await processSegmentEfforts(fastify, riderId, segmentEfforts);
-            }
-            catch(err){
-                console.log(`Unhandled error in updateSegmentEfforts: ${err}`);
-            }
-        });
     });
 
     fastify.get('/rider/viewRecent', { preValidation: [fastify.authenticate] }, async (request, reply) => {
