@@ -36,7 +36,7 @@ const {
   ...require('../db/repository')('dashboard'),
   ...require('../db/repositories/rides.ts'),
   ...require('../db/repositories/segments.ts'),
-  ...require('../db/repositories/calculations'),
+  ...require('../db/repositories/calculations.ts'),
 };
 
 const createFastify = (query) => ({ pg: { query } });

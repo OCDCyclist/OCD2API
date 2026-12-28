@@ -10,7 +10,7 @@ const {
     getRideIdForMostRecentMissingStreams,
     getRideIdForMostRecentRides,
 } = require('../db/repository')('rides');
-const { calculatePowerCurveMultiple } = require('../db/repositories/calculations');
+const { calculatePowerCurveMultiple } = require('../db/repository')('calculations');
 const {
     getStravaActivityStreamsById,
 } = require('../db/stravaRideData');

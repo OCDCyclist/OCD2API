@@ -1,3 +1,12 @@
+import type { FastifyInstance } from 'fastify';
+
+type RiderId = string | number;
+type RideIdRow = { rideid: number };
+type WattsRow = { watts: Buffer };
+type WeightRow = { getriderweight: number };
+type BestPower = Record<number, number>;
+type BestPowerAggregate = Record<number, { watts: number; wattsPerKg: number; rideid: number; weightInKg: number }>;
+
 const zlib = require('zlib');
 const { isRiderId, isIntegerValue, isFastify, POWER_CURVE_INTERVALS } = require('../../utility/general');
 const { nSecondAverageMax, RollingAverageType } = require('../../utility/metrics');
@@ -11,7 +20,7 @@ const {
   getRideLocationBinaryDetail,
 } = require('../repository')('rides');
 
-const calculatePowerCurve = async (fastify, riderId, rideid) => {
+const calculatePowerCurve = async (fastify: FastifyInstance, riderId: RiderId, rideid: number) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -60,7 +69,7 @@ const calculatePowerCurve = async (fastify, riderId, rideid) => {
 
         // Define commonly used time intervals (seconds)
         // 2. Calculate best power for each duration
-        const bestPower = {};
+        const bestPower: BestPower = {};
         for (const duration of POWER_CURVE_INTERVALS) {
             if (duration <= wattsArray.length) {
                 const { metric_value } = nSecondAverageMax(wattsArray, duration, 0, RollingAverageType.MAX);
@@ -84,7 +93,7 @@ const calculatePowerCurve = async (fastify, riderId, rideid) => {
         );
 
         // 4. Retrieve the rider's weight
-        const getriderWeightLbs =  await fastify.pg.query(`
+        const getriderWeightLbs =  await fastify.pg.query<WeightRow>(`
             SELECT
                 getriderWeight
             FROM
@@ -99,7 +108,7 @@ const calculatePowerCurve = async (fastify, riderId, rideid) => {
         for (const [duration, power] of Object.entries(bestPower)) {
             const wattsPerKg = power / weightInKg;
 
-            const existing = await fastify.pg.query(`
+            const existing = await fastify.pg.query<{ max_power_watts: number }>(`
                 SELECT
                     max_power_watts
                 FROM
@@ -136,12 +145,10 @@ const calculatePowerCurve = async (fastify, riderId, rideid) => {
         console.error('Error in calculatePowerCurve:', err);
         return updatesMade
     }
-    finally{
-        return updatesMade
-    }
 }
 
-const calculateRideBoundingBoxForRideId = async (fastify, riderId, rideid) => {
+
+const calculateRideBoundingBoxForRideId = async (fastify: FastifyInstance, riderId: RiderId, rideid: number) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -195,12 +202,10 @@ const calculateRideBoundingBoxForRideId = async (fastify, riderId, rideid) => {
         console.error('Error in calculateRideBoundingBoxForRideId:', err);
         return updatesMade;
     }
-    finally{
-        return updatesMade
-    }
 }
 
-const calculatFractalDimensionForRideId = async (fastify, riderId, rideid) => {
+
+const calculatFractalDimensionForRideId = async (fastify: FastifyInstance, riderId: RiderId, rideid: number) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -243,12 +248,10 @@ const calculatFractalDimensionForRideId = async (fastify, riderId, rideid) => {
         console.error('Error in calculatFractalDimensionForRideId:', err);
         return updatesMade;
     }
-    finally{
-        return updatesMade
-    }
 }
 
-const refreshPowerCurveForYear = async (fastify, riderId, year) => {
+
+const refreshPowerCurveForYear = async (fastify: FastifyInstance, riderId: RiderId, year: number) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -274,7 +277,7 @@ const refreshPowerCurveForYear = async (fastify, riderId, year) => {
         `;
 
     const params = [riderId, year];
-    const { rows } = await fastify.pg.query(query, params);
+    const { rows } = await fastify.pg.query<RideIdRow>(query, params);
 
     if(!Array.isArray(rows) || rows.length === 0){
         throw new Error(`No power data found for riderid: ${riderId} year: ${year}`);
@@ -287,7 +290,7 @@ const refreshPowerCurveForYear = async (fastify, riderId, year) => {
     return updatesMade;
 }
 
-const calculateRideBoundingBoxForYear = async (fastify, riderId, year) => {
+const calculateRideBoundingBoxForYear = async (fastify: FastifyInstance, riderId: RiderId, year: number) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -315,7 +318,7 @@ const calculateRideBoundingBoxForYear = async (fastify, riderId, year) => {
         `;
 
     const params = [riderId, year];
-    const { rows } = await fastify.pg.query(query, params);
+    const { rows } = await fastify.pg.query<RideIdRow>(query, params);
 
     if(!Array.isArray(rows) || rows.length === 0){
         throw new Error(`No rides with missing bounding box data were found for riderid: ${riderId} year: ${year}`);
@@ -328,7 +331,7 @@ const calculateRideBoundingBoxForYear = async (fastify, riderId, year) => {
     return updatesMade;
 }
 
-const calculateRideFractalDimensionForYear = async (fastify, riderId, year) => {
+const calculateRideFractalDimensionForYear = async (fastify: FastifyInstance, riderId: RiderId, year: number) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -349,13 +352,13 @@ const calculateRideFractalDimensionForYear = async (fastify, riderId, year) => {
         WHERE
             riderid = $1
             and EXTRACT(YEAR FROM date) = $2
-            and fracDim = 0.0 or fracDim is null
+            and (fracDim = 0.0 or fracDim is null)
         ORDER BY
             rideid;
      `;
 
     const params = [riderId, year];
-    const { rows } = await fastify.pg.query(query, params);
+    const { rows } = await fastify.pg.query<RideIdRow>(query, params);
 
     if(!Array.isArray(rows) || rows.length === 0){
         throw new Error(`No rides with missing fractal dimension were found for riderid: ${riderId} year: ${year}`);
@@ -368,7 +371,7 @@ const calculateRideFractalDimensionForYear = async (fastify, riderId, year) => {
     return updatesMade;
 }
 
-const calculatePowerCurveMultiple = async (fastify, riderId, rideids, periodName) => {
+const calculatePowerCurveMultiple = async (fastify: FastifyInstance, riderId: RiderId, rideids: number[], periodName: string) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -385,7 +388,7 @@ const calculatePowerCurveMultiple = async (fastify, riderId, rideids, periodName
         throw new TypeError("Invalid parameter: periodName must be a non-empty string");
     }
 
-    let overallBestPower = {};
+    let overallBestPower: BestPowerAggregate = {};
 
     // Process each ride and compute its power curve
     for (const rideid of rideids) {
@@ -420,7 +423,7 @@ const calculatePowerCurveMultiple = async (fastify, riderId, rideids, periodName
 
             const wattsArray = new Uint16Array(decompressedUint8Array.buffer);
 
-            const bestPower = {};
+            const bestPower: BestPower = {};
             for (const duration of POWER_CURVE_INTERVALS) {
                 if (duration <= wattsArray.length) {
                     const { metric_value } = nSecondAverageMax(wattsArray, duration, 0, RollingAverageType.MAX);
@@ -434,7 +437,7 @@ const calculatePowerCurveMultiple = async (fastify, riderId, rideids, periodName
             const weightQuery = `
                 SELECT getriderWeight FROM getRiderWeight($1, NULL, $2);
             `;
-            const weightResult = await fastify.pg.query(weightQuery, [riderId, rideid]);
+            const weightResult = await fastify.pg.query<WeightRow>(weightQuery, [riderId, rideid]);
             const weightInKg = weightResult?.rows?.length > 0
                 ? 0.45359237 * weightResult.rows[0].getriderweight
                 : 150 * 0.45359237;
@@ -461,7 +464,7 @@ const calculatePowerCurveMultiple = async (fastify, riderId, rideids, periodName
     for (const [duration, powerData] of Object.entries(overallBestPower)) {
         const { watts, wattsPerKg, rideid } = powerData;
 
-        const existing = await fastify.pg.query(
+        const existing = await fastify.pg.query<{ max_power_watts: number }>(
             `
             SELECT max_power_watts FROM power_curve
             WHERE riderid = $1 AND duration_seconds = $2 AND period = $3
@@ -490,6 +493,10 @@ const calculatePowerCurveMultiple = async (fastify, riderId, rideids, periodName
     }
     return updatesMade;
 };
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? errorMessage(error) : String(error);
+}
 
 module.exports = {
     calculatePowerCurve,

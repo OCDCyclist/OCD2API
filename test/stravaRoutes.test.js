@@ -8,7 +8,7 @@ const modulePaths = [
   require.resolve('../db/repositories/rides.ts'),
   require.resolve('../db/repositories/segments.ts'),
   require.resolve('../db/repositories/clusters.ts'),
-  require.resolve('../db/repositories/calculations'),
+  require.resolve('../db/repositories/calculations.ts'),
   require.resolve('../db/stravaAdmin'),
   require.resolve('../db/stravaRideData'),
   require.resolve('../utility/clustering'),

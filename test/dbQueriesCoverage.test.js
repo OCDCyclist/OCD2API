@@ -8,7 +8,7 @@ const queries = {
   ...require('../db/repositories/clusters.ts'),
   ...require('../db/repositories/segments.ts'),
   ...require('../db/repositories/rides.ts'),
-  ...require('../db/repositories/calculations'),
+  ...require('../db/repositories/calculations.ts'),
 };
 const { compress } = require('../utility/compression');
 
