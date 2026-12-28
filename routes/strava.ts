@@ -6,7 +6,7 @@ const { upsertRides,
         processRideStreams,
         getStravaIdForRideId,
         getRideIdForMostRecentMissingStreams,
-} = require('../db/repositories/rides');
+} = require('../db/repository')('rides');
 const { getActiveCentroid } = require('../db/repository')('clusters');
 const { calculateRideBoundingBoxForRideId } = require('../db/repositories/calculations');
 const {

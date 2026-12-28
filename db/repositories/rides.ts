@@ -1,3 +1,14 @@
+import type { FastifyInstance } from 'fastify';
+import type { operations } from '../../contracts/openapi';
+
+const { DateTime } = require('luxon');
+type RideListRow = operations['getRidesLastMonth']['responses'][200]['content']['application/json'][number];
+type RideMetricRow = operations['getRideMetricsById']['responses'][200]['content']['application/json'][number];
+type StravaRide = Record<string, unknown> & { id: number; gear_id: number };
+type StravaRideStream = Record<string, unknown>;
+type RideUpdates = Record<string, unknown>;
+type RiderId = string | number;
+
 const xss = require('xss');
 const dayjs = require('dayjs');
 const { isInteger } = require('mathjs');
@@ -17,7 +28,7 @@ const {
 } = require('../../utility/conversion');
 const { roundValue } = require('../../utility/numerical');
 
-const upsertRides = async (fastify, riderId, rides, defaultBikeId) => {
+const upsertRides = async (fastify: FastifyInstance, riderId: RiderId, rides: StravaRide[], defaultBikeId: number) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -91,7 +102,7 @@ const upsertRides = async (fastify, riderId, rides, defaultBikeId) => {
 
 
 
-const processRideStreams = async (fastify, riderId, rideid, stravaId, data) => {
+const processRideStreams = async (fastify: FastifyInstance, riderId: RiderId, rideid: number, stravaId: number, data: StravaRideStream) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -157,7 +168,7 @@ const processRideStreams = async (fastify, riderId, rideid, stravaId, data) => {
 
 
 
-const getRidesLastMonth = async (fastify, riderId) =>{
+const getRidesLastMonth = async (fastify: FastifyInstance, riderId: RiderId) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -214,13 +225,13 @@ const getRidesLastMonth = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getRidesLastMonth for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRidesLastMonth with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesLastMonth with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesHistory = async (fastify, riderId, years) =>{
+const getRidesHistory = async (fastify: FastifyInstance, riderId: RiderId, years: number[]) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -281,13 +292,13 @@ const getRidesHistory = async (fastify, riderId, years) =>{
         throw new Error(`Invalid data for get_rides_by_years for riderId ${riderId} years ${JSON.stringify(years)}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching get_rides_by_years with riderId ${riderId} years ${JSON.stringify(years)}: ${error.message}`);//th
+        throw new Error(`Database error fetching get_rides_by_years with riderId ${riderId} years ${JSON.stringify(years)}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesByDate = async (fastify, riderId, date) =>{
+const getRidesByDate = async (fastify: FastifyInstance, riderId: RiderId, date: string) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -352,13 +363,13 @@ const getRidesByDate = async (fastify, riderId, date) =>{
         throw new Error(`Invalid data for getRidesByDate for riderId ${riderId} date ${date}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRidesByDate with riderId ${riderId} date ${date}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesByDate with riderId ${riderId} date ${date}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesByYearMonth = async (fastify, riderId, year, month) =>{
+const getRidesByYearMonth = async (fastify: FastifyInstance, riderId: RiderId, year: number, month: number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -423,13 +434,13 @@ const getRidesByYearMonth = async (fastify, riderId, year, month) =>{
         }
         throw new Error(`Invalid data for getRidesByYearMonth with riderId ${riderId} year ${year} month ${month}`);//th
     } catch (error) {
-        throw new Error(`Database error fetching getRidesByYearMonth with riderId ${riderId} year ${year} month ${month}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesByYearMonth with riderId ${riderId} year ${year} month ${month}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesByYearMonthDayOfMonth = async (fastify, riderId, year, month, dom) =>{
+const getRidesByYearMonthDayOfMonth = async (fastify: FastifyInstance, riderId: RiderId, year: number, month: number, dom: number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -498,13 +509,13 @@ const getRidesByYearMonthDayOfMonth = async (fastify, riderId, year, month, dom)
         }
         throw new Error(`Invalid data for getRidesByYearMonthDayOfMonth with riderId ${riderId} year ${year} month ${month} dom ${dom}`);
     } catch (error) {
-        throw new Error(`Database error fetching get_rides_by_year_month_day with riderId ${riderId} year ${year} month ${month} dom ${dom}: ${error.message}`);
+        throw new Error(`Database error fetching get_rides_by_year_month_day with riderId ${riderId} year ${year} month ${month} dom ${dom}: ${errorMessage(error)}`);
     }
 }
 
 
 
-const getRidesByYearDOW = async (fastify, riderId, year, dow) =>{
+const getRidesByYearDOW = async (fastify: FastifyInstance, riderId: RiderId, year: number, dow: number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -569,13 +580,13 @@ const getRidesByYearDOW = async (fastify, riderId, year, dow) =>{
         }
         throw new Error(`Invalid data for getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}`);//th
     } catch (error) {
-        throw new Error(`Database error fetching getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesByYearDOW with riderId ${riderId} year ${year} dow ${dow}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesByDOMMonth = async (fastify, riderId, dom, month) =>{
+const getRidesByDOMMonth = async (fastify: FastifyInstance, riderId: RiderId, dom: number, month: number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -640,13 +651,13 @@ const getRidesByDOMMonth = async (fastify, riderId, dom, month) =>{
         }
         throw new Error(`Invalid data for getRidesByDOMMonth with riderId ${riderId} dom ${dom} month ${month}`);//th
     } catch (error) {
-        throw new Error(`Database error fetching getRidesByDOMMonth with riderId ${riderId} dom ${dom} month ${month}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesByDOMMonth with riderId ${riderId} dom ${dom} month ${month}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesByDateRange = async (fastify, riderId, startDate, endDate) =>{
+const getRidesByDateRange = async (fastify: FastifyInstance, riderId: RiderId, startDate: string, endDate: string) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -711,13 +722,13 @@ const getRidesByDateRange = async (fastify, riderId, startDate, endDate) =>{
         }
         throw new Error(`Invalid data for getRidesByDateRange with riderId ${riderId} startDate ${startDate} endDate ${endDate}`);//th
     } catch (error) {
-        throw new Error(`Database error fetching getRidesByDateRange with riderId ${riderId} startDate ${startDate} endDate ${endDate}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesByDateRange with riderId ${riderId} startDate ${startDate} endDate ${endDate}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesByYearTrainer = async (fastify, riderId, year, trainer) =>{
+const getRidesByYearTrainer = async (fastify: FastifyInstance, riderId: RiderId, year: number, trainer: boolean) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -782,13 +793,13 @@ const getRidesByYearTrainer = async (fastify, riderId, year, trainer) =>{
         }
         throw new Error(`Invalid data for getRidesByYearTrainer with riderId ${riderId} year ${year} trainer ${trainer}`);//th
     } catch (error) {
-        throw new Error(`Database error fetching getRidesByYearTrainer with riderId ${riderId} year ${year} trainer ${trainer}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesByYearTrainer with riderId ${riderId} year ${year} trainer ${trainer}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRideById = async (fastify, riderId, rideid) =>{
+const getRideById = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -846,7 +857,7 @@ const getRideById = async (fastify, riderId, rideid) =>{
         return {};
 
     } catch (error) {
-        throw new Error(`Database error fetching getRideById with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRideById with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
@@ -896,7 +907,7 @@ const getRideByIdQuery = () =>{
 
 
 
-const getRidesSearch = async (fastify, riderId, filterParams) =>{
+const getRidesSearch = async (fastify: FastifyInstance, riderId: RiderId, filterParams: unknown[]) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -961,13 +972,13 @@ const getRidesSearch = async (fastify, riderId, filterParams) =>{
         throw new Error(`Invalid data for get_rides_search for riderId ${riderId} filterParams ${JSON.stringify(filterParams)}`);
 
     } catch (error) {
-        throw new Error(`Database error fetching get_rides_search with riderId ${riderId} filterParams ${JSON.stringify(filterParams)}: ${error.message}`);
+        throw new Error(`Database error fetching get_rides_search with riderId ${riderId} filterParams ${JSON.stringify(filterParams)}: ${errorMessage(error)}`);
     }
 }
 
 
 
-const getStravaIdForRideId = async (fastify, riderId, rideid) =>{
+const getStravaIdForRideId = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -999,13 +1010,13 @@ const getStravaIdForRideId = async (fastify, riderId, rideid) =>{
         throw new Error(`Invalid data for getStravaIdForRideId for riderId ${riderId} rideid ${rideid}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getStravaIdForRideId with riderId ${riderId} rideid ${rideid}: ${error.message}`);//th
+        throw new Error(`Database error fetching getStravaIdForRideId with riderId ${riderId} rideid ${rideid}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRideIdForMostRecentMissingStreams = async (fastify, riderId) =>{
+const getRideIdForMostRecentMissingStreams = async (fastify: FastifyInstance, riderId: RiderId) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1038,13 +1049,13 @@ const getRideIdForMostRecentMissingStreams = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getRideIdForMostRecentMissingStreams for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRideIdForMostRecentMissingStreams with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRideIdForMostRecentMissingStreams with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRideIdForMostRecentRides = async (fastify, riderId) =>{
+const getRideIdForMostRecentRides = async (fastify: FastifyInstance, riderId: RiderId) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1075,13 +1086,13 @@ const getRideIdForMostRecentRides = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getRideIdForMostRecentRides for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRideIdForMostRecentRides with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRideIdForMostRecentRides with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getLookback = async (fastify, riderId ) =>{
+const getLookback = async (fastify: FastifyInstance, riderId: RiderId) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1142,13 +1153,13 @@ const getLookback = async (fastify, riderId ) =>{
         throw new Error(`Invalid data for getLookback for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getLookback with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getLookback with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const updateRide = async (fastify, riderId, rideid, updates) =>{
+const updateRide = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string, updates: RideUpdates) =>{
 
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
@@ -1171,7 +1182,7 @@ const updateRide = async (fastify, riderId, rideid, updates) =>{
     ];
 
     // Filter out invalid fields
-    const sanitizedUpdates = {};
+    const sanitizedUpdates: Record<string, unknown> = {};
     for (const key of Object.keys(updates)) {
         if (allowedFields.includes(key)) {
             sanitizedUpdates[key] = updates[key];
@@ -1185,7 +1196,7 @@ const updateRide = async (fastify, riderId, rideid, updates) =>{
 
     // Input validation
     if (sanitizedUpdates.date) {
-        const parsedDate = DateTime.fromFormat(sanitizedUpdates.date, 'yyyy-MM-dd HH:mm:ss');
+        const parsedDate = DateTime.fromFormat(String(sanitizedUpdates.date), 'yyyy-MM-dd HH:mm:ss');
         if (!parsedDate.isValid) {
             throw new TypeError("Invalid date format (expected YYYY-MM-DD HH:mm:ss)");
         }
@@ -1194,11 +1205,11 @@ const updateRide = async (fastify, riderId, rideid, updates) =>{
 
     if (sanitizedUpdates.elapsedTime) {
         try {
-            const convertElapsedTime = (timeString) => {
+            const convertElapsedTime = (timeString: string) => {
                 const [hours, minutes, seconds] = timeString.split(':').map(Number);
                 return hours * 3600 + minutes * 60 + seconds;
             };
-            sanitizedUpdates.elapsedTime = convertElapsedTime(sanitizedUpdates.elapsedTime);
+            sanitizedUpdates.elapsedTime = convertElapsedTime(String(sanitizedUpdates.elapsedTime));
         } catch (error) {
             throw new TypeError("Invalid elapsedTime format (expected hh:mm:ss)");
         }
@@ -1226,13 +1237,13 @@ const updateRide = async (fastify, riderId, rideid, updates) =>{
             return result.rows[0];
         }
     } catch (error) {
-        throw new Error(`Database error running updateRide for riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error running updateRide for riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRideMetricsById = async (fastify, riderId, rideid) => {
+const getRideMetricsById = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1266,13 +1277,13 @@ const getRideMetricsById = async (fastify, riderId, rideid) => {
         throw new Error(`Invalid data for getRideMetrricsById for riderId ${riderId} rideid ${rideid}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRideMetrricsById with riderId ${riderId} rideid ${rideid}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRideMetrricsById with riderId ${riderId} rideid ${rideid}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRideHRR = async (fastify, riderId, rideid) => {
+const getRideHRR = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1316,13 +1327,13 @@ const getRideHRR = async (fastify, riderId, rideid) => {
         throw new Error(`Invalid data for rides_recovery_metrics for riderId ${riderId} rideid ${rideid}`);
 
     } catch (error) {
-        throw new Error(`Database error fetching rides_recovery_metrics with riderId ${riderId} rideid ${rideid}: ${error.message}`);
+        throw new Error(`Database error fetching rides_recovery_metrics with riderId ${riderId} rideid ${rideid}: ${errorMessage(error)}`);
     }
 }
 
 
 
-const getRideMatchesById = async (fastify, riderId, rideid) => {
+const getRideMatchesById = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1359,13 +1370,13 @@ const getRideMatchesById = async (fastify, riderId, rideid) => {
         throw new Error(`Invalid data for getRideMatchesById for riderId ${riderId} rideid ${rideid}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRideMatchesById with riderId ${riderId} rideid ${rideid}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRideMatchesById with riderId ${riderId} rideid ${rideid}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRiderPowerCurve = async (fastify, riderId) =>{
+const getRiderPowerCurve = async (fastify: FastifyInstance, riderId: RiderId) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1403,13 +1414,13 @@ const getRiderPowerCurve = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getRiderPowerCurve for riderId ${riderId}`);
 
     } catch (error) {
-        throw new Error(`Database error fetching getRiderPowerCurve with riderId ${riderId}: ${error.message}`);
+        throw new Error(`Database error fetching getRiderPowerCurve with riderId ${riderId}: ${errorMessage(error)}`);
     }
 }
 
 
 
-const getRideMetricsBinaryDetail = async (fastify, riderId, rideid) =>{
+const getRideMetricsBinaryDetail = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1467,13 +1478,13 @@ const getRideMetricsBinaryDetail = async (fastify, riderId, rideid) =>{
         return {};
 
     } catch (error) {
-        throw new Error(`Database error fetching getRideMetricsBinaryDetail with riderId ${riderId} rideid ${rideid}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRideMetricsBinaryDetail with riderId ${riderId} rideid ${rideid}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRideLocationBinaryDetail = async (fastify, riderId, rideid) =>{
+const getRideLocationBinaryDetail = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1516,13 +1527,13 @@ const getRideLocationBinaryDetail = async (fastify, riderId, rideid) =>{
         return {};
 
     } catch (error) {
-        throw new Error(`Database error fetching getRideLocationBinaryDetail with riderId ${riderId} rideid ${rideid}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRideLocationBinaryDetail with riderId ${riderId} rideid ${rideid}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const rideDetailData = async (fastify, riderId, rideid) => {
+const rideDetailData = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) => {
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1562,8 +1573,8 @@ const rideDetailData = async (fastify, riderId, rideid) => {
         return 0;[]
     }
 
-    const ride = rows[0];
-    const startTime = new Date(ride.start_datetime);
+    const ride = rows[0] as Record<string, unknown>;
+    const startTime = new Date(String(ride.start_datetime));
 
     // Decompress all binary fields
     const wattsArray = decompressIntBuffer(ride.watts);
@@ -1608,7 +1619,7 @@ const rideDetailData = async (fastify, riderId, rideid) => {
 
 
 
-const getRidesWithSimilarRoutes = async (fastify, riderId, rideid) =>{
+const getRidesWithSimilarRoutes = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1665,13 +1676,13 @@ const getRidesWithSimilarRoutes = async (fastify, riderId, rideid) =>{
         throw new Error(`Invalid data for getRidesWithSimilarRoutes for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRidesWithSimilarRoutes with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesWithSimilarRoutes with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getRidesWithSimilarEfforts = async (fastify, riderId, rideid) =>{
+const getRidesWithSimilarEfforts = async (fastify: FastifyInstance, riderId: RiderId, rideid: number | string) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -1728,11 +1739,15 @@ const getRidesWithSimilarEfforts = async (fastify, riderId, rideid) =>{
         throw new Error(`Invalid data for getRidesWithSimilarRoutes for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getRidesWithSimilarRoutes with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getRidesWithSimilarRoutes with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 module.exports = {
     upsertRides,

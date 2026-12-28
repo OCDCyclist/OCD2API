@@ -6,7 +6,7 @@ const path = require('node:path');
 const { DateTime } = require('luxon');
 const xss: (value: string | undefined) => string = require('xss');
 const { Parser } = require('json2csv');
-const { updateRide, getRidesSearch, rideDetailData } = require('../db/repositories/rides');
+const { updateRide, getRidesSearch, rideDetailData } = require('../db/repository')('rides');
 const backgroundJobsPath = fs.existsSync(path.join(__dirname, '..', 'processing', 'backgroundJobs.ts'))
   ? '../processing/backgroundJobs.ts'
   : '../processing/backgroundJobs';

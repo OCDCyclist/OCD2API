@@ -34,7 +34,7 @@ const {
   ...require('../db/repository')('weights'),
   ...require('../db/repositories/trends.ts'),
   ...require('../db/repository')('dashboard'),
-  ...require('../db/repositories/rides'),
+  ...require('../db/repositories/rides.ts'),
   ...require('../db/repositories/segments.ts'),
   ...require('../db/repositories/calculations'),
 };

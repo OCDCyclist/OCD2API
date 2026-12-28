@@ -22,7 +22,7 @@ const {
   getRidesWithSimilarRoutes,
   getRidesWithSimilarEfforts,
   getRidesByYearTrainer,
-} = require('../db/repositories/rides');
+} = require('../db/repository')('rides');
 const { getSegmentEffortsByRideID } = require('../db/repository')('segments');
 const {
   calculatePowerCurve,
