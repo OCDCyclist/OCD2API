@@ -169,10 +169,10 @@ test('serves Strava rider reads and starts background ride and segment updates',
 
   await new Promise(setImmediate);
   assert.equal((await harness.fastify.inject('/rider/processInputFiles')).body, 'true');
-  assert.ok(harness.calls.some(([name]) => name === 'processRideSegments'));
-  assert.ok(harness.calls.some(([name]) => name === 'processRideStreams'));
-  assert.ok(harness.calls.some(([name]) => name === 'updateStarredSegments'));
-  assert.ok(harness.calls.some(([name]) => name === 'watchForBucketItems'));
+  assert.ok(harness.calls.some(([name, args]) =>
+    name === 'pg.query' &&
+    args[0].includes('enqueue_background_job') &&
+    args[1][0] === 'strava.ride.batch'));
 });
 
 test('validates rider and Strava IDs and returns missing-ride errors', async (t) => {

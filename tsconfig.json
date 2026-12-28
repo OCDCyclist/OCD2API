@@ -27,6 +27,7 @@
     "scripts/**/*.ts",
     "app/**/*.ts",
     "config/**/*.ts",
+    "services/**/*.js",
     "services/**/*.ts",
     "contracts/**/*.ts",
     "types/**/*.d.ts",

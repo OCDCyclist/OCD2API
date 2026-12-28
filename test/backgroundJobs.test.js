@@ -1,11 +1,15 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
+  backgroundJobHandlers,
   enqueueBackgroundJob,
   cleanupBackgroundJobs,
   processBackgroundJobs,
   startBackgroundJobQueue,
 } = require('../processing/backgroundJobs.ts');
+const {
+  enqueueWeightCumulativeRefresh,
+} = require('../services/background-work-service.ts');
 
 function createFastify({ jobs = [], enqueueId = 10 } = {}) {
   const calls = [];
@@ -42,6 +46,37 @@ test('enqueues durable jobs with typed and deduplicated payloads', async () => {
     'rider:7',
     JSON.stringify({ riderId: 7 }),
   ]);
+});
+
+test('registers durable handlers for migrated route workflows', () => {
+  assert.deepEqual(Object.keys(backgroundJobHandlers).sort(), [
+    'cluster.tags.refresh',
+    'ride.metrics.refresh',
+    'rider.weight.refresh',
+    'strava.ride.batch',
+    'strava.segment.efforts',
+    'strava.segment.stats',
+    'strava.starred-segments.sync',
+  ]);
+});
+
+test('follow-up workflow enqueue failures do not fail completed writes', async () => {
+  let logged = false;
+  const fastify = {
+    log: {
+      error() {
+        logged = true;
+      },
+    },
+    pg: {
+      async query() {
+        throw new Error('queue unavailable');
+      },
+    },
+  };
+
+  assert.equal(await enqueueWeightCumulativeRefresh(fastify, 7), null);
+  assert.equal(logged, true);
 });
 
 test('queue shutdown waits for an in-flight claim to finish', async () => {

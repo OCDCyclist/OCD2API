@@ -9,6 +9,7 @@ const { getTags, addTag, removeTag, assignTags} = require(tagRepositoryPath);
 const { upsertWeight, getWeightTrackerData, getWeightPeriodData } = require('../db/repository')('weights');
 const { getRiderPowerCurve } = require('../db/repository')('rides');
 const { calculatePowerCurveMultiple } = require('../db/repository')('calculations');
+const { enqueueWeightCumulativeRefresh } = require('../services/service')('background-work-service');
 const {isRiderId, isLocationId, isAssignmentId, isValidTagArray} = require('../utility/general')
 const {
   arrayContract,
@@ -122,19 +123,8 @@ async function userRoutes(fastify: FastifyInstance) {
     try {
       const weightUpdated = await upsertWeight(fastify, riderId, date, weight, bodyfatfraction, bodyh2ofraction);
 
-      // Return the newly inserted weight data
-      reply.status(200).send(weightUpdated.rows.length > 0 ? weightUpdated.rows[0] : null);
-
-      // After successfully inserting or updating the weight, update cummulative weights.
-      setImmediate(async () => {
-        try {
-          const updateCummulativesQuery = 'CALL public.update_riderweight_avg($1)';
-          await fastify.pg.query(updateCummulativesQuery, [riderId]);
-        } catch (updateError) {
-          console.error('Error updating cummulatives:', updateError);
-          // More error handling later.
-        }
-      });
+      await enqueueWeightCumulativeRefresh(fastify, riderId);
+      return reply.status(200).send(weightUpdated.rows.length > 0 ? weightUpdated.rows[0] : null);
     } catch (error) {
         console.error('Error inserting or updating new weight:', error);
         reply.status(500).send({ error: 'An error occurred while inserting or updating the weight measurement' });

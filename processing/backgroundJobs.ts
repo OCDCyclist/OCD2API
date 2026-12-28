@@ -1,5 +1,35 @@
 import type { FastifyInstance } from 'fastify';
 
+const {
+  getStravaCredentials,
+  getStravaTokens,
+  isStravaTokenExpired,
+  refreshStravaToken,
+} = require('../db/stravaAdmin');
+const {
+  getStravaActivityById,
+  getStravaActivityStreamsById,
+  getStravaSegmentById,
+  getStravaSegmentEffortsForRider,
+  getStravaStarredSegments,
+} = require('../db/stravaRideData');
+const {
+  getActiveCentroid,
+} = require('../db/repository')('clusters');
+const {
+  calculateRideBoundingBoxForRideId,
+} = require('../db/repository')('calculations');
+const {
+  getFirstSegmentEffortDate,
+  processRideSegments,
+  processSegmentEfforts,
+  updateSegmentStats,
+  updateStarredSegments,
+} = require('../db/repository')('segments');
+const { processRideStreams } = require('../db/repository')('rides');
+const { clusterRides } = require('../utility/clustering');
+const { watchForBucketItems } = require('./watchForBucketItems');
+
 type Job = {
   job_id: number | string;
   job_type: string;
@@ -89,6 +119,21 @@ async function cleanupBackgroundJobs(
   };
 }
 
+async function refreshedTokens(fastify: FastifyInstance, riderId: number) {
+  const credentials = await getStravaCredentials(fastify);
+  const tokens = await getStravaTokens(fastify, riderId);
+  if (isStravaTokenExpired(tokens)) {
+    tokens.accesstoken = await refreshStravaToken(
+      fastify,
+      riderId,
+      tokens.refreshtoken,
+      credentials.clientid,
+      credentials.clientsecret,
+    );
+  }
+  return tokens;
+}
+
 function startBackgroundJobQueue(
   fastify: FastifyInstance,
   handlers: JobHandlers,
@@ -141,6 +186,72 @@ function startBackgroundJobQueue(
 }
 
 const backgroundJobHandlers: JobHandlers = {
+  'rider.weight.refresh': async (fastify, payload) => {
+    const riderId = Number(payload.riderId);
+    if (!Number.isInteger(riderId) || riderId <= 0) {
+      throw new TypeError('riderId must be a positive integer');
+    }
+    await fastify.pg.query('CALL public.update_riderweight_avg($1)', [riderId]);
+  },
+  'cluster.tags.refresh': async (fastify, payload) => {
+    const riderId = Number(payload.riderId);
+    const clusterId = Number(payload.clusterId);
+    if (!Number.isInteger(riderId) || riderId <= 0 || !Number.isInteger(clusterId)) {
+      throw new TypeError('riderId and clusterId must be valid integers');
+    }
+    await fastify.pg.query('CALL update_ride_clusters_with_tags($1,$2)', [riderId, clusterId]);
+  },
+  'strava.ride.batch': async (fastify, payload) => {
+    const riderId = Number(payload.riderId);
+    const rides = JSON.parse(String(payload.rides ?? '[]')) as Array<{ id: number; rideid: number }>;
+    if (!Number.isInteger(riderId) || riderId <= 0 || !Array.isArray(rides)) {
+      throw new TypeError('Invalid Strava ride batch payload');
+    }
+    const tokens = await refreshedTokens(fastify, riderId);
+    for (const ride of rides) {
+      const detail = await getStravaActivityById(tokens.accesstoken, ride.id);
+      await processRideSegments(fastify, riderId, detail, tokens);
+      const streams = await getStravaActivityStreamsById(tokens.accesstoken, ride.id);
+      await processRideStreams(fastify, riderId, ride.rideid, ride.id, streams);
+      await calculateRideBoundingBoxForRideId(fastify, riderId, ride.rideid);
+    }
+    await fastify.pg.query('CALL public.updateAllRiderMetrics($1)', [riderId]);
+    const clusterId = await getActiveCentroid(fastify, riderId);
+    if (clusterId !== null) {
+      await clusterRides(fastify, riderId, clusterId);
+      await fastify.pg.query(
+        'CALL update_ride_clusters_with_tags($1,$2)',
+        [riderId, clusterId],
+      );
+    }
+    await watchForBucketItems(fastify);
+  },
+  'strava.starred-segments.sync': async (fastify, payload) => {
+    const riderId = Number(payload.riderId);
+    const tokens = await refreshedTokens(fastify, riderId);
+    const segments = await getStravaStarredSegments(tokens.accesstoken);
+    await updateStarredSegments(fastify, riderId, segments, tokens);
+  },
+  'strava.segment.stats': async (fastify, payload) => {
+    const riderId = Number(payload.riderId);
+    const segmentId = Number(payload.segmentId);
+    const tokens = await refreshedTokens(fastify, riderId);
+    const segment = await getStravaSegmentById(tokens.accesstoken, segmentId);
+    await updateSegmentStats(fastify, riderId, segment);
+  },
+  'strava.segment.efforts': async (fastify, payload) => {
+    const riderId = Number(payload.riderId);
+    const segmentId = Number(payload.segmentId);
+    const tokens = await refreshedTokens(fastify, riderId);
+    const earliestDate = await getFirstSegmentEffortDate(fastify, riderId, segmentId);
+    const efforts = await getStravaSegmentEffortsForRider(
+      tokens.accesstoken,
+      segmentId,
+      riderId,
+      earliestDate,
+    );
+    await processSegmentEfforts(fastify, riderId, efforts);
+  },
   'ride.metrics.refresh': async (fastify, payload) => {
     const riderId = Number(payload.riderId);
     if (!Number.isInteger(riderId) || riderId <= 0) {

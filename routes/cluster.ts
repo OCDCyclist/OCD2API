@@ -82,15 +82,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function queueClusterTagUpdate(fastify: FastifyInstance, riderId: string | number, clusterId: number) {
-  setImmediate(async () => {
-    try {
-      await fastify.pg.query('CALL update_ride_clusters_with_tags($1,$2)', [riderId, clusterId]);
-    } catch (updateError) {
-      console.error('Error updating cluster tags', updateError);
-    }
-  });
-}
+const { enqueueClusterTagRefresh } = require('../services/service')('background-work-service');
 
 async function clusterRoutes(fastify: FastifyInstance) {
 
@@ -197,7 +189,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       reply.status(500).send({ error: 'An error occurred while clustering rides' });
     }
 
-    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
+    await enqueueClusterTagRefresh(fastify, riderId, clusterIdValue);
   });
 
   fastify.get<ClusterActionRoute>('/cluster/setActive', { preValidation: [fastify.authenticate] }, async (request, reply) => {
@@ -229,7 +221,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       reply.status(500).send({ error: 'An error occurred while setting a cluster active' });
     }
 
-    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
+    await enqueueClusterTagRefresh(fastify, riderId, clusterIdValue);
   });
 
   fastify.get<ClusterActionRoute>('/cluster/delete', { preValidation: [fastify.authenticate] }, async (request, reply) => {
@@ -314,7 +306,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       reply.status(500).send({ error: 'An error occurred while updating centroid name' });
     }
 
-    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
+    await enqueueClusterTagRefresh(fastify, riderId, clusterIdValue);
   });
 
   fastify.post<CentroidColorRoute>('/cluster/centroid/color', {
@@ -375,7 +367,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       reply.status(500).send({ error: 'An error occurred while updating centroid color' });
     }
 
-    queueClusterTagUpdate(fastify, riderId, clusterIdValue);
+    await enqueueClusterTagRefresh(fastify, riderId, clusterIdValue);
   });
 
   fastify.get<CentroidListRoute>('/cluster/allClusterCentroids', {
