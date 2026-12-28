@@ -9,7 +9,7 @@ const { calculateRideFractalDimension } = require('../../processing/calculateRid
 const {
   getRideMetricsBinaryDetail,
   getRideLocationBinaryDetail,
-} = require('./rides');
+} = require('../repository')('rides');
 
 const calculatePowerCurve = async (fastify, riderId, rideid) => {
     if (!isFastify(fastify)) {

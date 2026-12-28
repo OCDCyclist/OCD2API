@@ -5,7 +5,7 @@ const axios = require('axios');
 const fastifyFactory = require('fastify');
 
 const modulePaths = [
-  require.resolve('../db/repositories/rides'),
+  require.resolve('../db/repositories/rides.ts'),
   require.resolve('../db/repositories/segments.ts'),
   require.resolve('../db/repositories/clusters.ts'),
   require.resolve('../db/repositories/calculations'),
