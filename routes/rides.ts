@@ -31,7 +31,7 @@ const {
   calculateRideBoundingBoxForYear,
   calculatFractalDimensionForRideId,
   calculateRideFractalDimensionForYear,
-} = require('../db/repositories/calculations');
+} = require('../db/repository')('calculations');
 const {
   RideValidationError,
   createRide,

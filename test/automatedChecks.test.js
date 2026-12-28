@@ -4,7 +4,7 @@ const test = require('node:test');
 
 const stravaAdminPath = require.resolve('../db/stravaAdmin');
 const rideRepositoryPath = require.resolve('../db/repositories/rides.ts');
-const calculationsRepositoryPath = require.resolve('../db/repositories/calculations');
+const calculationsRepositoryPath = require.resolve('../db/repositories/calculations.ts');
 const stravaRideDataPath = require.resolve('../db/stravaRideData');
 const checksPath = require.resolve('../processing/automatedChecks');
 

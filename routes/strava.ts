@@ -8,7 +8,7 @@ const { upsertRides,
         getRideIdForMostRecentMissingStreams,
 } = require('../db/repository')('rides');
 const { getActiveCentroid } = require('../db/repository')('clusters');
-const { calculateRideBoundingBoxForRideId } = require('../db/repositories/calculations');
+const { calculateRideBoundingBoxForRideId } = require('../db/repository')('calculations');
 const {
         getFirstSegmentEffortDate,
         updateSegmentStats,
