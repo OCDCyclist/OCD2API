@@ -35,7 +35,7 @@ const {
   ...require('../db/repositories/trends.ts'),
   ...require('../db/repository')('dashboard'),
   ...require('../db/repositories/rides'),
-  ...require('../db/repositories/segments'),
+  ...require('../db/repositories/segments.ts'),
   ...require('../db/repositories/calculations'),
 };
 

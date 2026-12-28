@@ -3,7 +3,7 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPaths = [require.resolve('../db/repositories/segments')];
+const dbQueriesPaths = [require.resolve('../db/repositories/segments.ts')];
 const routePath = require.resolve('../routes/segments.ts');
 
 function installQueries(overrides) {

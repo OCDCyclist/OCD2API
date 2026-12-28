@@ -3,7 +3,7 @@ const Module = require('node:module');
 const test = require('node:test');
 const fastifyFactory = require('fastify');
 
-const dbQueriesPaths = [require.resolve('../db/repositories/rides'),require.resolve('../db/repositories/segments'),require.resolve('../db/repositories/calculations')];
+const dbQueriesPaths = [require.resolve('../db/repositories/rides'),require.resolve('../db/repositories/segments.ts'),require.resolve('../db/repositories/calculations')];
 const routePath = require.resolve('../routes/rides.ts');
 const servicePath = require.resolve('../services/ride-service.ts');
 const queryNames = [

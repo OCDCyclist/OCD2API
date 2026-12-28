@@ -23,7 +23,7 @@ const {
   getRidesWithSimilarEfforts,
   getRidesByYearTrainer,
 } = require('../db/repositories/rides');
-const { getSegmentEffortsByRideID } = require('../db/repositories/segments');
+const { getSegmentEffortsByRideID } = require('../db/repository')('segments');
 const {
   calculatePowerCurve,
   refreshPowerCurveForYear,

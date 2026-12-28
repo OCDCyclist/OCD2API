@@ -15,7 +15,7 @@ const {
         updateStarredSegments,
         processRideSegments,
         processSegmentEfforts,
-} = require('../db/repositories/segments');
+} = require('../db/repository')('segments');
 const { getStravaCredentials,
         getStravaTokens,
         isStravaTokenExpired,
