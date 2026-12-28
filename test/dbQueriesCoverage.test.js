@@ -6,7 +6,7 @@ const queries = {
   ...require('../db/repository')('dashboard'),
   ...require('../db/repository')('reference'),
   ...require('../db/repositories/clusters.ts'),
-  ...require('../db/repositories/segments'),
+  ...require('../db/repositories/segments.ts'),
   ...require('../db/repositories/rides'),
   ...require('../db/repositories/calculations'),
 };

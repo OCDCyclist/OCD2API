@@ -1,3 +1,19 @@
+import type { FastifyInstance } from 'fastify';
+
+type StravaTokens = { accesstoken: string };
+type StravaSegment = Record<string, unknown> & {
+  id: number;
+  starred?: boolean;
+  name?: string;
+};
+type StravaSegmentEffort = Record<string, unknown> & {
+  id: number;
+  segment: StravaSegment & { id: number };
+};
+type StravaRideDetail = Record<string, unknown> & {
+  segment_efforts?: StravaSegmentEffort[];
+};
+
 const { isRiderId, isIntegerValue, isSegmentId, isFastify, isEmpty } = require('../../utility/general');
 const { getStravaSegmentById } = require('../stravaRideData');
 const {
@@ -7,7 +23,7 @@ const {
     allValuesDefined,
 } = require('../../utility/strava');
 
-const getFirstSegmentEffortDate = async (fastify, riderId, segmentId) =>{
+const getFirstSegmentEffortDate = async (fastify: FastifyInstance, riderId: string | number, segmentId: number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -33,13 +49,13 @@ const getFirstSegmentEffortDate = async (fastify, riderId, segmentId) =>{
 
         return rows[0].earliestdate || null;
     } catch (error) {
-        throw new Error(`Database error fetching getFirstSegmentEffortDate with riderId ${riderId} segmentId ${segmentId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getFirstSegmentEffortDate with riderId ${riderId} segmentId ${segmentId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getStarredSegments = async (fastify, riderId) =>{
+const getStarredSegments = async (fastify: FastifyInstance, riderId: string | number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -80,13 +96,13 @@ const getStarredSegments = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getStarredSegments for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error fetching getStarredSegments with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error fetching getStarredSegments with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const upsertStarredSegment = async (fastify, riderId, segment) => {
+const upsertStarredSegment = async (fastify: FastifyInstance, riderId: string | number, segment: StravaSegment) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -147,7 +163,7 @@ const upsertStarredSegment = async (fastify, riderId, segment) => {
 
 
 
-const upsertStarredSegmentEffort = async(fastify, riderId, segmentEffort) => {
+const upsertStarredSegmentEffort = async(fastify: FastifyInstance, riderId: string | number, segmentEffort: StravaSegmentEffort) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -207,7 +223,11 @@ const upsertStarredSegmentEffort = async(fastify, riderId, segmentEffort) => {
 
 
 
-const updateSegmentStats = async (fastify, riderId, segment ) => {
+const updateSegmentStats = async (
+  fastify: FastifyInstance,
+  riderId: string | number,
+  segment: StravaSegment,
+) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -252,13 +272,11 @@ const updateSegmentStats = async (fastify, riderId, segment ) => {
 
 
 
-const processRideSegments = async (fastify, riderId, stravaRideDetail, tokens) => {
+const processRideSegments = async (fastify: FastifyInstance, riderId: string | number, stravaRideDetail: StravaRideDetail, tokens: StravaTokens) => {
     if( isEmpty(stravaRideDetail)) return false;
 
     if('segment_efforts' in stravaRideDetail){
-        for (const key in stravaRideDetail.segment_efforts) {
-            if (stravaRideDetail.segment_efforts.hasOwnProperty(key)) {
-                const segmentEffort = stravaRideDetail.segment_efforts[key];
+        for (const segmentEffort of stravaRideDetail.segment_efforts ?? []) {
                 if( segmentEffort?.segment?.starred){
                     // Make sure that the starred segment exists in OCD Cyclist db.
                     await upsertStarredSegment(fastify, riderId, segmentEffort.segment);
@@ -270,14 +288,13 @@ const processRideSegments = async (fastify, riderId, stravaRideDetail, tokens) =
                     const segmentResponse = await getStravaSegmentById(tokens.accesstoken, segmentEffort.segment.id);
                     await updateSegmentStats(fastify, riderId, segmentResponse);
                 }
-            }
         }
     }
 }
 
 
 
-const updateStarredSegments = async (fastify, riderId, starredSegments, tokens) => {
+const updateStarredSegments = async (fastify: FastifyInstance, riderId: string | number, starredSegments: StravaSegment[], tokens: StravaTokens) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -362,7 +379,7 @@ const updateStarredSegments = async (fastify, riderId, starredSegments, tokens) 
 
 
 
-const processSegmentEfforts = async (fastify, riderId, segmentEfforts) => {
+const processSegmentEfforts = async (fastify: FastifyInstance, riderId: string | number, segmentEfforts: StravaSegmentEffort[]) => {
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -380,7 +397,7 @@ const processSegmentEfforts = async (fastify, riderId, segmentEfforts) => {
 
 
 
-const getSegmentEffortsByRideID = async (fastify, riderId, rideid) =>{
+const getSegmentEffortsByRideID = async (fastify: FastifyInstance, riderId: string | number, rideid: number) =>{
     if (!isFastify(fastify)) {
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -427,13 +444,13 @@ const getSegmentEffortsByRideID = async (fastify, riderId, rideid) =>{
         return {};
 
     } catch (error) {
-        throw new Error(`Database error fetching getSegmentEffortsByRideID with riderId ${riderId} rideid ${rideid}: ${error.message}`);//th
+        throw new Error(`Database error fetching getSegmentEffortsByRideID with riderId ${riderId} rideid ${rideid}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getSegmentEfforts = async (fastify, riderId, segmentId) =>{
+const getSegmentEfforts = async (fastify: FastifyInstance, riderId: string | number, segmentId: number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -467,7 +484,7 @@ const getSegmentEfforts = async (fastify, riderId, segmentId) =>{
     FROM
         get_segment_effort_rank($1, $2);
     `;
-    const params = [riderId, segmentId];
+    const params = [riderId];
 
     try {
         const { rows } = await fastify.pg.query(query, params);
@@ -477,13 +494,13 @@ const getSegmentEfforts = async (fastify, riderId, segmentId) =>{
         throw new Error(`Invalid data for getSegmentEfforts for riderId ${riderId} segmentId ${segmentId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error for getSegmentEfforts with riderId ${riderId} segmentId ${segmentId}: ${error.message}`);//th
+        throw new Error(`Database error for getSegmentEfforts with riderId ${riderId} segmentId ${segmentId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getSegmentEffortsByDOW = async (fastify, riderId ) =>{
+const getSegmentEffortsByDOW = async (fastify: FastifyInstance, riderId: string | number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -517,13 +534,13 @@ const getSegmentEffortsByDOW = async (fastify, riderId ) =>{
         throw new Error(`Invalid data for get_segment_attempts_by_day for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error for get_segment_attempts_by_day with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error for get_segment_attempts_by_day with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getSegmentEffortsByMonth = async (fastify, riderId) =>{
+const getSegmentEffortsByMonth = async (fastify: FastifyInstance, riderId: string | number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -563,13 +580,13 @@ const getSegmentEffortsByMonth = async (fastify, riderId) =>{
         throw new Error(`Invalid data for get_segment_attempts_by_month for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error for get_segment_attempts_by_month with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error for get_segment_attempts_by_month with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const getSegmentEffortUpdateRequests = async (fastify, riderId) =>{
+const getSegmentEffortUpdateRequests = async (fastify: FastifyInstance, riderId: string | number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -591,13 +608,13 @@ const getSegmentEffortUpdateRequests = async (fastify, riderId) =>{
         throw new Error(`Invalid data for getSegmentEffortUpdateRequests for riderId ${riderId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error for getSegmentEffortUpdateRequests with riderId ${riderId}: ${error.message}`);//th
+        throw new Error(`Database error for getSegmentEffortUpdateRequests with riderId ${riderId}: ${errorMessage(error)}`);//th
     }
 }
 
 
 
-const updateSegmentEffortUpdateRequest = async (fastify, riderId, segmentId) =>{
+const updateSegmentEffortUpdateRequest = async (fastify: FastifyInstance, riderId: string | number, segmentId: number) =>{
     if(!isFastify(fastify)){
         throw new TypeError("Invalid parameter: fastify must be provided");
     }
@@ -618,18 +635,22 @@ const updateSegmentEffortUpdateRequest = async (fastify, riderId, segmentId) =>{
     const params = [riderId];
 
     try {
-        const { rows } = await fastify.pg.query(query, params, segmentId);
+        const { rows } = await fastify.pg.query(query, params);
         if(Array.isArray(rows)){
             return rows;
         }
         throw new Error(`Invalid data for updateSegmentEffortUpdateRequest for riderId ${riderId} segmentId ${segmentId}`);//th
 
     } catch (error) {
-        throw new Error(`Database error for updateSegmentEffortUpdateRequest with riderId ${riderId} segmentId ${segmentId}: ${error.message}`);//th
+        throw new Error(`Database error for updateSegmentEffortUpdateRequest with riderId ${riderId} segmentId ${segmentId}: ${errorMessage(error)}`);//th
     }
 }
 
 
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 module.exports = {
     getFirstSegmentEffortDate,
