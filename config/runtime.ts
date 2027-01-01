@@ -26,6 +26,7 @@ type RuntimeConfig = {
     cummulativesIntervalMs: number;
     missingStreamsIntervalMs: number;
     powerCurveIntervalMs: number;
+    automatedRiderIds: number[];
   };
 };
 
@@ -52,6 +53,19 @@ function logLevel(value: string | undefined): RuntimeConfig['logLevel'] {
     throw new Error('LOG_LEVEL must be fatal, error, warn, info, debug, or trace');
   }
   return normalized as RuntimeConfig['logLevel'];
+}
+
+function positiveIntegerList(
+  value: string | undefined,
+  fallback: number[],
+  name: string,
+): number[] {
+  if (value === undefined || value.trim() === '') return fallback;
+  const values = value.split(',').map((entry) => Number(entry.trim()));
+  if (values.some((entry) => !Number.isInteger(entry) || entry <= 0)) {
+    throw new Error(`${name} must be a comma-separated list of positive integers`);
+  }
+  return [...new Set(values)];
 }
 
 function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
@@ -135,6 +149,11 @@ function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig 
         env.BACKGROUND_JOB_POWER_CURVE_INTERVAL_MS,
         61 * 60 * 1000,
         'BACKGROUND_JOB_POWER_CURVE_INTERVAL_MS',
+      ),
+      automatedRiderIds: positiveIntegerList(
+        env.BACKGROUND_JOB_AUTOMATED_RIDER_IDS,
+        [1],
+        'BACKGROUND_JOB_AUTOMATED_RIDER_IDS',
       ),
     },
   };

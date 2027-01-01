@@ -2,11 +2,13 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
   backgroundJobHandlers,
+  buildScheduledBackgroundJobs,
   enqueueBackgroundJob,
   enqueueDueScheduledBackgroundJobs,
   ensureScheduledBackgroundJob,
   cleanupBackgroundJobs,
   processBackgroundJobs,
+  removeObsoleteScheduledBackgroundJobs,
   startBackgroundJobQueue,
 } = require('../processing/backgroundJobs.ts');
 const {
@@ -83,6 +85,7 @@ test('persists scheduled jobs and enqueues only due schedules', async () => {
     intervalMs: 30_000,
     initialDelayMs: 0,
   });
+
   assert.deepEqual(fastify.calls[0][1], [
     'daily-refresh',
     'cummulatives.refresh',
@@ -92,6 +95,52 @@ test('persists scheduled jobs and enqueues only due schedules', async () => {
     0,
   ]);
   assert.equal(await enqueueDueScheduledBackgroundJobs(fastify), 2);
+});
+
+test('builds independent recurring jobs for each configured rider', () => {
+  const schedules = buildScheduledBackgroundJobs({
+    cummulativesIntervalMs: 30_000,
+    missingStreamsIntervalMs: 60_000,
+    powerCurveIntervalMs: 120_000,
+    automatedRiderIds: [3, 7],
+  });
+
+  assert.equal(schedules.length, 5);
+  assert.deepEqual(
+    schedules.filter((schedule) => schedule.payload).map((schedule) => ({
+      name: schedule.name,
+      riderId: schedule.payload.riderId,
+    })),
+    [
+      { name: 'missing-streams-sync:3', riderId: 3 },
+      { name: 'power-curves-refresh:3', riderId: 3 },
+      { name: 'missing-streams-sync:7', riderId: 7 },
+      { name: 'power-curves-refresh:7', riderId: 7 },
+    ],
+  );
+});
+
+test('removes configured rider schedules that are no longer active', async () => {
+  const fastify = createFastify();
+  fastify.pg.query = async (sql, values) => {
+    fastify.calls.push([sql, values]);
+    return { rows: [{ remove_obsolete_scheduled_background_jobs: '2' }] };
+  };
+
+  const removed = await removeObsoleteScheduledBackgroundJobs(fastify, [
+    {
+      name: 'missing-streams-sync:7',
+      jobType: 'strava.missing-streams.sync',
+      dedupeKey: 'rider:7',
+      intervalMs: 60_000,
+    },
+  ]);
+
+  assert.equal(removed, 2);
+  assert.deepEqual(fastify.calls[0][1], [
+    ['strava.missing-streams.sync'],
+    ['missing-streams-sync:7'],
+  ]);
 });
 
 test('casts scheduled job parameters to the PostgreSQL function signature', async () => {
@@ -124,6 +173,20 @@ test('scheduled job migration retains durable schedule state and privileges', as
   assert.match(sql, /active\.status IN \('pending', 'running', 'failed'\)/);
   assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.ensure_scheduled_background_job/);
   assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.enqueue_due_scheduled_background_jobs/);
+});
+
+test('configured rider migration removes legacy riderless schedules', async () => {
+  const fs = require('node:fs/promises');
+  const sql = await fs.readFile(
+    require.resolve('../db/migrations/20270102_configured_background_riders.sql'),
+    'utf8',
+  );
+
+  assert.match(sql, /missing-streams-sync/);
+  assert.match(sql, /power-curves-refresh/);
+  assert.match(sql, /NOT \(payload \? 'riderId'\)/);
+  assert.match(sql, /CREATE OR REPLACE FUNCTION public\.remove_obsolete_scheduled_background_jobs/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.remove_obsolete_scheduled_background_jobs/);
 });
 
 test('follow-up workflow enqueue failures do not fail completed writes', async () => {

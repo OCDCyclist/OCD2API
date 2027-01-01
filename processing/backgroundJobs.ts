@@ -158,6 +158,55 @@ async function enqueueDueScheduledBackgroundJobs(
   return Number(rows[0]?.enqueue_due_scheduled_background_jobs ?? 0);
 }
 
+async function removeObsoleteScheduledBackgroundJobs(
+  fastify: FastifyInstance,
+  schedules: ScheduledJob[],
+): Promise<number> {
+  const { rows } = await fastify.pg.query<{
+    remove_obsolete_scheduled_background_jobs: number | string;
+  }>(
+    'SELECT public.remove_obsolete_scheduled_background_jobs($1::text[], $2::text[]) AS remove_obsolete_scheduled_background_jobs',
+    [
+      [...new Set(schedules.map((schedule) => schedule.jobType))],
+      schedules.map((schedule) => schedule.name),
+    ],
+  );
+  return Number(rows[0]?.remove_obsolete_scheduled_background_jobs ?? 0);
+}
+
+function buildScheduledBackgroundJobs(options: {
+  cummulativesIntervalMs: number;
+  missingStreamsIntervalMs: number;
+  powerCurveIntervalMs: number;
+  automatedRiderIds: number[];
+}): ScheduledJob[] {
+  return [
+    {
+      name: 'cummulatives-refresh',
+      jobType: 'cummulatives.refresh',
+      dedupeKey: 'scheduled:cummulatives-refresh',
+      intervalMs: options.cummulativesIntervalMs,
+      initialDelayMs: 0,
+    },
+    ...options.automatedRiderIds.flatMap((riderId) => [
+      {
+        name: `missing-streams-sync:${riderId}`,
+        jobType: 'strava.missing-streams.sync',
+        dedupeKey: `scheduled:missing-streams-sync:rider:${riderId}`,
+        payload: { riderId },
+        intervalMs: options.missingStreamsIntervalMs,
+      },
+      {
+        name: `power-curves-refresh:${riderId}`,
+        jobType: 'strava.power-curves.refresh',
+        dedupeKey: `scheduled:power-curves-refresh:rider:${riderId}`,
+        payload: { riderId },
+        intervalMs: options.powerCurveIntervalMs,
+      },
+    ]),
+  ];
+}
+
 async function refreshedTokens(fastify: FastifyInstance, riderId: number) {
   const credentials = await getStravaCredentials(fastify);
   const tokens = await getStravaTokens(fastify, riderId);
@@ -199,6 +248,9 @@ function startBackgroundJobQueue(
       if (!schedulesReady) {
         for (const schedule of schedules) {
           await ensureScheduledBackgroundJob(fastify, schedule);
+        }
+        if (schedules.length > 0) {
+          await removeObsoleteScheduledBackgroundJobs(fastify, schedules);
         }
         schedulesReady = true;
       }
@@ -252,11 +304,11 @@ const backgroundJobHandlers: JobHandlers = {
     }
     await processCummulativesQueue(fastify);
   },
-  'strava.missing-streams.sync': async (fastify) => {
-    await updateMissingStreams(fastify);
+  'strava.missing-streams.sync': async (fastify, payload) => {
+    await updateMissingStreams(fastify, Number(payload.riderId));
   },
-  'strava.power-curves.refresh': async (fastify) => {
-    await updatePowerCurve(fastify);
+  'strava.power-curves.refresh': async (fastify, payload) => {
+    await updatePowerCurve(fastify, Number(payload.riderId));
   },
   'rider.weight.refresh': async (fastify, payload) => {
     const riderId = Number(payload.riderId);
@@ -335,10 +387,12 @@ const backgroundJobHandlers: JobHandlers = {
 
 module.exports = {
   backgroundJobHandlers,
+  buildScheduledBackgroundJobs,
   cleanupBackgroundJobs,
   enqueueBackgroundJob,
   enqueueDueScheduledBackgroundJobs,
   ensureScheduledBackgroundJob,
   processBackgroundJobs,
+  removeObsoleteScheduledBackgroundJobs,
   startBackgroundJobQueue,
 };

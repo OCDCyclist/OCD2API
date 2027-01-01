@@ -90,11 +90,14 @@ test('refreshes expired Strava tokens and processes rides with missing streams',
     harness.restore();
   });
 
-  await harness.updateMissingStreams({});
+  await harness.updateMissingStreams({}, 7);
   assert.equal(harness.calls.filter(([name]) => name === 'refreshStravaToken').length, 1);
   assert.equal(harness.calls.filter(([name]) => name === 'processRideStreams').length, 2);
   const streamRead = harness.calls.find(([name]) => name === 'getStravaActivityStreamsById');
   assert.deepEqual(streamRead.slice(1), ['new', 'strava-10']);
+  assert.equal(streamRead[1], 'new');
+  const tokenRead = harness.calls.find(([name]) => name === 'getStravaTokens');
+  assert.equal(tokenRead[2], 7);
 });
 
 test('continues after an individual stream failure and groups power curves by year', async (t) => {
@@ -128,13 +131,13 @@ test('continues after an individual stream failure and groups power curves by ye
   });
   const fastify = { log: { error: (fields, message) => errors.push({ fields, message }) } };
 
-  await assert.rejects(harness.updateMissingStreams(fastify), /missing Strava ID/);
+  await assert.rejects(harness.updateMissingStreams(fastify, 7), /missing Strava ID/);
   assert.equal(rideLookupCount, 2);
   assert.equal(errors[0].message, 'Error updating ride streams');
   assert.match(errors[0].fields.err.message, /missing Strava ID/);
   assert.equal(errors[0].fields.rideId, 1);
 
-  await assert.rejects(harness.updatePowerCurve(fastify), /curve failed/);
+  await assert.rejects(harness.updatePowerCurve(fastify, 7), /curve failed/);
   assert.equal(curveCount, 2);
   assert.equal(errors[1].message, 'Error updating power curve');
   assert.match(errors[1].fields.err.message, /curve failed/);
@@ -154,9 +157,18 @@ test('logs database errors while leaving worker cycles recoverable', async (t) =
   });
   const fastify = { log: { error: (fields, message) => errors.push({ fields, message }) } };
 
-  await assert.rejects(harness.updateMissingStreams(fastify), /query failed/);
-  await assert.rejects(harness.updatePowerCurve(fastify), /query failed/);
+  await assert.rejects(harness.updateMissingStreams(fastify, 7), /query failed/);
+  await assert.rejects(harness.updatePowerCurve(fastify, 7), /query failed/);
   assert.equal(errors.length, 2);
   assert.match(errors[0].fields.err.message, /query failed/);
   assert.match(errors[1].fields.err.message, /query failed/);
+});
+
+test('rejects invalid configured rider IDs before accessing Strava', async (t) => {
+  const harness = loadAutomatedChecks();
+  t.after(() => harness.restore());
+
+  await assert.rejects(harness.updateMissingStreams({}, 0), /riderId must be a positive integer/);
+  await assert.rejects(harness.updatePowerCurve({}, '1'), /riderId must be a positive integer/);
+  assert.equal(harness.calls.length, 0);
 });

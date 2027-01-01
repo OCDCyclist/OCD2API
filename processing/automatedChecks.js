@@ -16,9 +16,11 @@ const {
 } = require('../db/stravaRideData');
 const { getFastifyLogger } = require('../logging/logger');
 
-const updateMissingStreams = async (fastify) => {
+const updateMissingStreams = async (fastify, riderId) => {
     const log = getFastifyLogger(fastify);
-    const riderId = 1; // hardwired for now
+    if (!Number.isInteger(riderId) || riderId <= 0) {
+        throw new TypeError('riderId must be a positive integer');
+    }
 
     const stravaCredentials = await getStravaCredentials(fastify);
     let tokens = await getStravaTokens(fastify, riderId);
@@ -52,9 +54,11 @@ const updateMissingStreams = async (fastify) => {
     if (firstError) throw firstError;
 };
 
-const updatePowerCurve = async (fastify) => {
+const updatePowerCurve = async (fastify, riderId) => {
     const log = getFastifyLogger(fastify);
-    const riderId = 1; // hardwired for now
+    if (!Number.isInteger(riderId) || riderId <= 0) {
+        throw new TypeError('riderId must be a positive integer');
+    }
 
     const stravaCredentials = await getStravaCredentials(fastify);
     let tokens = await getStravaTokens(fastify, riderId);
