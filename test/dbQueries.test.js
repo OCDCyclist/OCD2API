@@ -22,6 +22,7 @@ const {
   getRidesSearch,
   getStarredSegments,
   processSegmentEfforts,
+  processRideStreams,
   processRideSegments,
   refreshPowerCurveForYear,
   updateSegmentStats,
@@ -40,6 +41,32 @@ const {
 };
 
 const createFastify = (query) => ({ pg: { query } });
+
+test('upserts ride stream metadata so durable retries remain idempotent', async () => {
+  const calls = [];
+  const fastify = {
+    pg: {
+      query: async (...args) => {
+        calls.push(args);
+        return { rows: [] };
+      },
+    },
+    s3Client: { send: async () => ({}) },
+  };
+
+  await processRideStreams(fastify, 7, 42, 99, null);
+  await processRideStreams(fastify, 7, 42, 99, { watts: { data: [100] } });
+
+  assert.equal(calls.length, 2);
+  for (const [sql] of calls) {
+    assert.match(sql, /ON CONFLICT \(rideid\)/);
+    assert.match(sql, /DO UPDATE SET/);
+  }
+  assert.match(calls[0][0], /unable to obtain streams/);
+  assert.match(calls[1][0], /filename = EXCLUDED\.filename/);
+  assert.equal(calls[1][1][0], 42);
+  assert.equal(calls[1][1][1], 99);
+});
 
 test('reads dashboard and ride history data and validates filter inputs', async () => {
   const calls = [];
