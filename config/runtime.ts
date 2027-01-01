@@ -18,15 +18,14 @@ type RuntimeConfig = {
     accessKeyId: string;
     secretAccessKey: string;
   };
-  taskIntervals: {
-    missingStreamsMs: number;
-    powerCurveMs: number;
-  };
   backgroundJobs: {
     pollIntervalMs: number;
     cleanupIntervalMs: number;
     completedRetentionDays: number;
     deadLetterRetentionDays: number;
+    cummulativesIntervalMs: number;
+    missingStreamsIntervalMs: number;
+    powerCurveIntervalMs: number;
   };
 };
 
@@ -101,10 +100,6 @@ function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig 
       accessKeyId: env.DO_SPACES_KEY ?? '',
       secretAccessKey: env.DO_SPACES_SECRET ?? '',
     },
-    taskIntervals: {
-      missingStreamsMs: 21 * 60 * 1000,
-      powerCurveMs: 61 * 60 * 1000,
-    },
     backgroundJobs: {
       pollIntervalMs: optionalNumber(
         env.BACKGROUND_JOB_POLL_INTERVAL_MS,
@@ -125,6 +120,21 @@ function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig 
         env.BACKGROUND_JOB_DEAD_LETTER_RETENTION_DAYS,
         90,
         'BACKGROUND_JOB_DEAD_LETTER_RETENTION_DAYS',
+      ),
+      cummulativesIntervalMs: optionalNumber(
+        env.BACKGROUND_JOB_CUMMULATIVES_INTERVAL_MS,
+        30_000,
+        'BACKGROUND_JOB_CUMMULATIVES_INTERVAL_MS',
+      ),
+      missingStreamsIntervalMs: optionalNumber(
+        env.BACKGROUND_JOB_MISSING_STREAMS_INTERVAL_MS,
+        21 * 60 * 1000,
+        'BACKGROUND_JOB_MISSING_STREAMS_INTERVAL_MS',
+      ),
+      powerCurveIntervalMs: optionalNumber(
+        env.BACKGROUND_JOB_POWER_CURVE_INTERVAL_MS,
+        61 * 60 * 1000,
+        'BACKGROUND_JOB_POWER_CURVE_INTERVAL_MS',
       ),
     },
   };

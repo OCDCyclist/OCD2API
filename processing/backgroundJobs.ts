@@ -1,4 +1,9 @@
 import type { FastifyInstance } from 'fastify';
+const { updateMissingStreams, updatePowerCurve } = require('./automatedChecks');
+const {
+  enqueueDailyCummulatives,
+  processCummulativesQueue,
+} = require('./cummulativesQueue');
 
 const {
   getStravaCredentials,
@@ -40,6 +45,14 @@ type Job = {
 
 type Handler = (fastify: FastifyInstance, payload: Record<string, unknown>) => Promise<void>;
 type JobHandlers = Record<string, Handler>;
+type ScheduledJob = {
+  name: string;
+  jobType: string;
+  dedupeKey: string;
+  payload?: Record<string, unknown>;
+  intervalMs: number;
+  initialDelayMs?: number;
+};
 
 const JOB_BATCH_SIZE = 5;
 
@@ -119,6 +132,32 @@ async function cleanupBackgroundJobs(
   };
 }
 
+async function ensureScheduledBackgroundJob(
+  fastify: FastifyInstance,
+  schedule: ScheduledJob,
+): Promise<void> {
+  await fastify.pg.query(
+    'SELECT public.ensure_scheduled_background_job($1, $2, $3, $4::jsonb, $5, $6)',
+    [
+      schedule.name,
+      schedule.jobType,
+      schedule.dedupeKey,
+      JSON.stringify(schedule.payload ?? {}),
+      schedule.intervalMs,
+      schedule.initialDelayMs ?? schedule.intervalMs,
+    ],
+  );
+}
+
+async function enqueueDueScheduledBackgroundJobs(
+  fastify: FastifyInstance,
+): Promise<number> {
+  const { rows } = await fastify.pg.query<{ enqueue_due_scheduled_background_jobs: number | string }>(
+    'SELECT public.enqueue_due_scheduled_background_jobs() AS enqueue_due_scheduled_background_jobs',
+  );
+  return Number(rows[0]?.enqueue_due_scheduled_background_jobs ?? 0);
+}
+
 async function refreshedTokens(fastify: FastifyInstance, riderId: number) {
   const credentials = await getStravaCredentials(fastify);
   const tokens = await getStravaTokens(fastify, riderId);
@@ -147,14 +186,23 @@ function startBackgroundJobQueue(
     completedRetentionDays: 30,
     deadLetterRetentionDays: 90,
   },
+  schedules: ScheduledJob[] = [],
 ) {
   let running = false;
   let activeTick = Promise.resolve();
   let lastCleanupAt = 0;
+  let schedulesReady = false;
   const tick = async () => {
     if (running) return activeTick;
     running = true;
     try {
+      if (!schedulesReady) {
+        for (const schedule of schedules) {
+          await ensureScheduledBackgroundJob(fastify, schedule);
+        }
+        schedulesReady = true;
+      }
+      await enqueueDueScheduledBackgroundJobs(fastify);
       await processBackgroundJobs(fastify, handlers);
       const now = Date.now();
       if (now - lastCleanupAt >= cleanupOptions.intervalMs) {
@@ -186,6 +234,19 @@ function startBackgroundJobQueue(
 }
 
 const backgroundJobHandlers: JobHandlers = {
+  'cummulatives.refresh': async (fastify) => {
+    const queued = await enqueueDailyCummulatives(fastify);
+    if (queued > 0) {
+      fastify.log.info({ queued }, 'Queued daily cummulatives refresh');
+    }
+    await processCummulativesQueue(fastify);
+  },
+  'strava.missing-streams.sync': async (fastify) => {
+    await updateMissingStreams(fastify);
+  },
+  'strava.power-curves.refresh': async (fastify) => {
+    await updatePowerCurve(fastify);
+  },
   'rider.weight.refresh': async (fastify, payload) => {
     const riderId = Number(payload.riderId);
     if (!Number.isInteger(riderId) || riderId <= 0) {
@@ -265,6 +326,8 @@ module.exports = {
   backgroundJobHandlers,
   cleanupBackgroundJobs,
   enqueueBackgroundJob,
+  enqueueDueScheduledBackgroundJobs,
+  ensureScheduledBackgroundJob,
   processBackgroundJobs,
   startBackgroundJobQueue,
 };

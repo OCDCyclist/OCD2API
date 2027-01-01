@@ -19,5 +19,7 @@ Background operations use the PostgreSQL-backed `public.background_jobs` queue. 
 
 Apply `db/migrations/20261227_background_jobs_cleanup.sql` to enable configurable retention cleanup. Defaults retain completed jobs for 30 days and dead-letter jobs for 90 days. Override with `BACKGROUND_JOB_CLEANUP_INTERVAL_MS`, `BACKGROUND_JOB_COMPLETED_RETENTION_DAYS`, and `BACKGROUND_JOB_DEAD_LETTER_RETENTION_DAYS`.
 
+Apply `db/migrations/20270101_scheduled_background_jobs.sql` to persist recurring work in PostgreSQL. Cummulative refresh, missing-stream synchronization, and power-curve refresh schedules are registered by the background queue at startup and deduplicated while pending, running, or retrying. Their intervals can be overridden with `BACKGROUND_JOB_CUMMULATIVES_INTERVAL_MS`, `BACKGROUND_JOB_MISSING_STREAMS_INTERVAL_MS`, and `BACKGROUND_JOB_POWER_CURVE_INTERVAL_MS`.
+
 Run `npm run contracts:generate` to regenerate `contracts/openapi.json` and its TypeScript definitions in `contracts/openapi.d.ts`. Routes with an explicit Fastify schema or a documentation-only `config.openapi` contract are included. CI verifies the committed generated files are current. The generated spec is also available from the running API at `/openapi.json`.
 

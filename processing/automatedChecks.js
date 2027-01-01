@@ -33,9 +33,10 @@ const updateMissingStreams = async (fastify) => {
     }
     catch(error){
         log.error({ err: error }, 'Unable to update streams');
-        return;
+        throw error;
     }
 
+    let firstError;
     for(let i = 0; i < rides.length; i++){
         const ride = rides[i];
         try{
@@ -45,8 +46,10 @@ const updateMissingStreams = async (fastify) => {
         }
         catch(error){
             log.error({ err: error, rideId: ride.rideid }, 'Error updating ride streams');
+            firstError ??= error;
         }
     }
+    if (firstError) throw firstError;
 };
 
 const updatePowerCurve = async (fastify) => {
@@ -65,8 +68,8 @@ const updatePowerCurve = async (fastify) => {
         rides = await getRideIdForMostRecentRides(fastify, riderId);
     }
     catch(error){
-        log.error({ err: error }, 'Unable to update streams');
-        return;
+        log.error({ err: error }, 'Unable to update power curves');
+        throw error;
     }
 
     // Grouping rideids by year
@@ -81,6 +84,7 @@ const updatePowerCurve = async (fastify) => {
 
     const resultArray = Object.values(groupedRides);
 
+    let firstError;
     for(let i = 0; i < resultArray.length; i++){
         const yearToUpdate = resultArray[i];
         try{
@@ -92,8 +96,10 @@ const updatePowerCurve = async (fastify) => {
                 year: yearToUpdate.year,
                 rideIds: yearToUpdate.rideids,
             }, 'Error updating power curve');
+            firstError ??= error;
         }
     }
+    if (firstError) throw firstError;
 };
 
 module.exports = {

@@ -3,6 +3,8 @@ const test = require('node:test');
 const {
   backgroundJobHandlers,
   enqueueBackgroundJob,
+  enqueueDueScheduledBackgroundJobs,
+  ensureScheduledBackgroundJob,
   cleanupBackgroundJobs,
   processBackgroundJobs,
   startBackgroundJobQueue,
@@ -51,13 +53,59 @@ test('enqueues durable jobs with typed and deduplicated payloads', async () => {
 test('registers durable handlers for migrated route workflows', () => {
   assert.deepEqual(Object.keys(backgroundJobHandlers).sort(), [
     'cluster.tags.refresh',
+    'cummulatives.refresh',
     'ride.metrics.refresh',
     'rider.weight.refresh',
+    'strava.missing-streams.sync',
+    'strava.power-curves.refresh',
     'strava.ride.batch',
     'strava.segment.efforts',
     'strava.segment.stats',
     'strava.starred-segments.sync',
   ]);
+});
+
+test('persists scheduled jobs and enqueues only due schedules', async () => {
+  const fastify = createFastify();
+  fastify.pg.query = async (sql, values) => {
+    fastify.calls.push([sql, values]);
+    if (sql.includes('enqueue_due_scheduled_background_jobs')) {
+      return { rows: [{ enqueue_due_scheduled_background_jobs: '2' }] };
+    }
+    return { rows: [] };
+  };
+
+  await ensureScheduledBackgroundJob(fastify, {
+    name: 'daily-refresh',
+    jobType: 'cummulatives.refresh',
+    dedupeKey: 'scheduled:daily-refresh',
+    payload: { source: 'scheduler' },
+    intervalMs: 30_000,
+    initialDelayMs: 0,
+  });
+  assert.deepEqual(fastify.calls[0][1], [
+    'daily-refresh',
+    'cummulatives.refresh',
+    'scheduled:daily-refresh',
+    JSON.stringify({ source: 'scheduler' }),
+    30_000,
+    0,
+  ]);
+  assert.equal(await enqueueDueScheduledBackgroundJobs(fastify), 2);
+});
+
+test('scheduled job migration retains durable schedule state and privileges', async () => {
+  const fs = require('node:fs/promises');
+  const sql = await fs.readFile(
+    require.resolve('../db/migrations/20270101_scheduled_background_jobs.sql'),
+    'utf8',
+  );
+
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS public\.scheduled_background_jobs/);
+  assert.match(sql, /FOR UPDATE SKIP LOCKED/);
+  assert.match(sql, /active\.status IN \('pending', 'running', 'failed'\)/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.ensure_scheduled_background_job/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.enqueue_due_scheduled_background_jobs/);
 });
 
 test('follow-up workflow enqueue failures do not fail completed writes', async () => {
