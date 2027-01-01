@@ -7,9 +7,14 @@ const dbQueriesPaths = [require.resolve('../db/repositories/trends.ts')];
 const processFilePath = require.resolve('../processing/processExistingFile');
 const queuePath = require.resolve('../processing/cummulativesQueue');
 const routePath = require.resolve('../routes/ocds.ts');
+const childRoutePaths = [
+  '../routes/ocd-aggregates.ts',
+  '../routes/ocd-achievements.ts',
+  '../routes/ocd-maintenance.ts',
+].map((path) => require.resolve(path));
 
 function mockDependencies(overrides = {}) {
-  const paths = [...dbQueriesPaths, processFilePath, queuePath, routePath];
+  const paths = [...dbQueriesPaths, processFilePath, queuePath, ...childRoutePaths, routePath];
   const previous = new Map(paths.map((path) => [path, require.cache[path]]));
   const mockedQueries = new Module(dbQueriesPaths[0], module);
   mockedQueries.filename = dbQueriesPaths[0];
@@ -46,6 +51,7 @@ function mockDependencies(overrides = {}) {
   require.cache[processFilePath] = mockedProcessFile;
   require.cache[queuePath] = mockedQueue;
   delete require.cache[routePath];
+  for (const path of childRoutePaths) delete require.cache[path];
 
   return {
     route: require(routePath),
