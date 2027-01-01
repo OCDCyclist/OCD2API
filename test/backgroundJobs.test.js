@@ -94,6 +94,24 @@ test('persists scheduled jobs and enqueues only due schedules', async () => {
   assert.equal(await enqueueDueScheduledBackgroundJobs(fastify), 2);
 });
 
+test('casts scheduled job parameters to the PostgreSQL function signature', async () => {
+  const fastify = createFastify();
+
+  await ensureScheduledBackgroundJob(fastify, {
+    name: 'typed-schedule',
+    jobType: 'cummulatives.refresh',
+    dedupeKey: 'scheduled:typed-schedule',
+    intervalMs: 30_000,
+  });
+
+  assert.match(fastify.calls[0][0], /\$1::text/);
+  assert.match(fastify.calls[0][0], /\$2::text/);
+  assert.match(fastify.calls[0][0], /\$3::text/);
+  assert.match(fastify.calls[0][0], /\$4::jsonb/);
+  assert.match(fastify.calls[0][0], /\$5::bigint/);
+  assert.match(fastify.calls[0][0], /\$6::bigint/);
+});
+
 test('scheduled job migration retains durable schedule state and privileges', async () => {
   const fs = require('node:fs/promises');
   const sql = await fs.readFile(
