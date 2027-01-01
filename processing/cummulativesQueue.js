@@ -85,46 +85,9 @@ async function processCummulativesQueue(fastify) {
   return result;
 }
 
-function startCummulativesQueue(fastify) {
-  let currentDate;
-  let running = false;
-
-  const tick = async () => {
-    if (running) {
-      return;
-    }
-
-    running = true;
-    try {
-      const result = await fastify.pg.query(
-        'SELECT CURRENT_DATE::text AS current_date'
-      );
-      const today = result.rows[0]?.current_date;
-
-      if (today && today !== currentDate) {
-        const queued = await enqueueDailyCummulatives(fastify);
-        currentDate = today;
-        if (queued > 0) {
-          fastify.log.info({ queued, date: today }, 'Queued daily cummulatives refresh');
-        }
-      }
-
-      await processCummulativesQueue(fastify);
-    } catch (error) {
-      fastify.log.error({ err: error }, 'Cummulatives queue poll failed');
-    } finally {
-      running = false;
-    }
-  };
-
-  void tick();
-  const timer = setInterval(() => void tick(), 30_000);
-  return () => clearInterval(timer);
-}
-
 module.exports = {
+  enqueueDailyCummulatives,
   enqueueCummulativesRefresh,
   normalizeCummulativesDate,
   processCummulativesQueue,
-  startCummulativesQueue,
 };

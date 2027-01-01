@@ -15,11 +15,7 @@ const configModulePath = fs.existsSync(path.join(__dirname, 'config', 'runtime.t
   ? './config/runtime.ts'
   : './config/runtime';
 const { loadRuntimeConfig } = require(configModulePath);
-const {
-  startPeriodicTasks,
-  startWorker,
-} = require(lifecycleModulePath);
-const { startCummulativesQueue } = require('./processing/cummulativesQueue');
+const { startWorker } = require(lifecycleModulePath);
 const backgroundJobsModulePath = fs.existsSync(path.join(__dirname, 'processing', 'backgroundJobs.ts'))
   ? './processing/backgroundJobs.ts'
   : './processing/backgroundJobs';
@@ -27,7 +23,6 @@ const {
   backgroundJobHandlers,
   startBackgroundJobQueue,
 } = require(backgroundJobsModulePath);
-const { updateMissingStreams, updatePowerCurve } = require('./processing/automatedChecks');
 
 function buildApp(options = {}) {
   const config = options.config ?? loadRuntimeConfig();
@@ -73,16 +68,12 @@ function buildApp(options = {}) {
 
 async function start(options = {}) {
   const { fastify, config, logger } = buildApp(options);
-  let stopQueue = () => {};
   let stopBackgroundJobs = () => {};
-  let stopTasks = () => {};
   let stopWorker = async () => {};
   let closing = false;
 
   fastify.addHook('onClose', async () => {
-    stopQueue();
     await stopBackgroundJobs();
-    stopTasks();
     await stopWorker();
   });
 
@@ -96,7 +87,6 @@ async function start(options = {}) {
     workerFactory: options.workerFactory,
   });
   stopWorker = worker.stop;
-  stopQueue = startCummulativesQueue(fastify);
   stopBackgroundJobs = startBackgroundJobQueue(
     fastify,
     backgroundJobHandlers,
@@ -106,19 +96,28 @@ async function start(options = {}) {
       completedRetentionDays: config.backgroundJobs.completedRetentionDays,
       deadLetterRetentionDays: config.backgroundJobs.deadLetterRetentionDays,
     },
+    [
+      {
+        name: 'cummulatives-refresh',
+        jobType: 'cummulatives.refresh',
+        dedupeKey: 'scheduled:cummulatives-refresh',
+        intervalMs: config.backgroundJobs.cummulativesIntervalMs,
+        initialDelayMs: 0,
+      },
+      {
+        name: 'missing-streams-sync',
+        jobType: 'strava.missing-streams.sync',
+        dedupeKey: 'scheduled:missing-streams-sync',
+        intervalMs: config.backgroundJobs.missingStreamsIntervalMs,
+      },
+      {
+        name: 'power-curves-refresh',
+        jobType: 'strava.power-curves.refresh',
+        dedupeKey: 'scheduled:power-curves-refresh',
+        intervalMs: config.backgroundJobs.powerCurveIntervalMs,
+      },
+    ],
   );
-  stopTasks = startPeriodicTasks(fastify, fastify.log, [
-    {
-      intervalMs: config.taskIntervals.missingStreamsMs,
-      task: () => updateMissingStreams(fastify),
-      name: 'missing stream updates',
-    },
-    {
-      intervalMs: config.taskIntervals.powerCurveMs,
-      task: () => updatePowerCurve(fastify),
-      name: 'power curve updates',
-    },
-  ]);
 
   const close = async (signal) => {
     if (closing) return;

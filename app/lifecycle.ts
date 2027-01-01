@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { Worker as WorkerType } from 'node:worker_threads';
 const { Worker } = require('node:worker_threads');
 
 type Logger = {
@@ -6,45 +6,13 @@ type Logger = {
   error(message: unknown, ...args: unknown[]): void;
 };
 
-type PeriodicTask = {
-  intervalMs: number;
-  name: string;
-  task(): Promise<void>;
-};
-
-type WorkerOptions = {
+type ApiWorkerOptions = {
   workerPath: string;
   workerData: Record<string, unknown>;
   logger: Logger;
-  workerFactory?: typeof Worker;
+  workerFactory?: typeof WorkerType;
   shutdownTimeoutMs?: number;
 };
-
-function startPeriodicTasks(
-  fastify: FastifyInstance,
-  logger: Logger,
-  tasks: PeriodicTask[],
-) {
-  const timers = tasks.map(({ intervalMs, name, task }) => {
-    let running = false;
-    return setInterval(() => {
-      if (running) {
-        logger.error({ task: name }, 'Skipping overlapping periodic task');
-        return;
-      }
-      running = true;
-      void task().catch((error: unknown) => {
-        logger.error({ err: error, task: name }, 'Periodic task failed');
-      }).finally(() => {
-        running = false;
-      });
-    }, intervalMs);
-  });
-
-  return () => {
-    for (const timer of timers) clearInterval(timer);
-  };
-}
 
 function startWorker({
   workerPath,
@@ -52,7 +20,7 @@ function startWorker({
   logger,
   workerFactory = Worker,
   shutdownTimeoutMs = 5000,
-}: WorkerOptions) {
+}: ApiWorkerOptions) {
   const worker = new workerFactory(workerPath, { workerData });
   let stopped = false;
   let exited = false;
@@ -91,4 +59,4 @@ function startWorker({
   };
 }
 
-module.exports = { startPeriodicTasks, startWorker };
+module.exports = { startWorker };

@@ -128,13 +128,13 @@ test('continues after an individual stream failure and groups power curves by ye
   });
   const fastify = { log: { error: (fields, message) => errors.push({ fields, message }) } };
 
-  await harness.updateMissingStreams(fastify);
+  await assert.rejects(harness.updateMissingStreams(fastify), /missing Strava ID/);
   assert.equal(rideLookupCount, 2);
   assert.equal(errors[0].message, 'Error updating ride streams');
   assert.match(errors[0].fields.err.message, /missing Strava ID/);
   assert.equal(errors[0].fields.rideId, 1);
 
-  await harness.updatePowerCurve(fastify);
+  await assert.rejects(harness.updatePowerCurve(fastify), /curve failed/);
   assert.equal(curveCount, 2);
   assert.equal(errors[1].message, 'Error updating power curve');
   assert.match(errors[1].fields.err.message, /curve failed/);
@@ -154,8 +154,8 @@ test('logs database errors while leaving worker cycles recoverable', async (t) =
   });
   const fastify = { log: { error: (fields, message) => errors.push({ fields, message }) } };
 
-  await assert.doesNotReject(harness.updateMissingStreams(fastify));
-  await assert.doesNotReject(harness.updatePowerCurve(fastify));
+  await assert.rejects(harness.updateMissingStreams(fastify), /query failed/);
+  await assert.rejects(harness.updatePowerCurve(fastify), /query failed/);
   assert.equal(errors.length, 2);
   assert.match(errors[0].fields.err.message, /query failed/);
   assert.match(errors[1].fields.err.message, /query failed/);

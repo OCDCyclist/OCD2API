@@ -4,7 +4,7 @@ const test = require('node:test');
 const pino = require('pino');
 const { buildApp } = require('../app');
 const { loadRuntimeConfig } = require('../config/runtime.ts');
-const { startPeriodicTasks, startWorker } = require('../app/lifecycle.ts');
+const { startWorker } = require('../app/lifecycle.ts');
 
 const testConfig = {
   host: '127.0.0.1',
@@ -18,16 +18,15 @@ const testConfig = {
     accessKeyId: 'test',
     secretAccessKey: 'test',
   },
-  taskIntervals: {
-    missingStreamsMs: 60_000,
-    powerCurveMs: 120_000,
-  },
   logLevel: 'info',
   backgroundJobs: {
     pollIntervalMs: 15_000,
     cleanupIntervalMs: 86_400_000,
     completedRetentionDays: 30,
     deadLetterRetentionDays: 90,
+    cummulativesIntervalMs: 30_000,
+    missingStreamsIntervalMs: 60_000,
+    powerCurveIntervalMs: 120_000,
   },
 };
 
@@ -95,6 +94,9 @@ test('validates required and numeric runtime configuration', () => {
   assert.equal(config.database.port, '5432');
   assert.equal(config.backgroundJobs.completedRetentionDays, 30);
   assert.equal(config.backgroundJobs.deadLetterRetentionDays, 90);
+  assert.equal(config.backgroundJobs.cummulativesIntervalMs, 30_000);
+  assert.equal(config.backgroundJobs.missingStreamsIntervalMs, 21 * 60 * 1000);
+  assert.equal(config.backgroundJobs.powerCurveIntervalMs, 61 * 60 * 1000);
   assert.equal(config.logLevel, 'info');
 
   assert.equal(loadRuntimeConfig({
@@ -102,27 +104,6 @@ test('validates required and numeric runtime configuration', () => {
     JWT_SECRET: 'secret',
     LOG_LEVEL: 'debug',
   }).logLevel, 'debug');
-});
-
-test('prevents overlapping periodic task executions and stops timers', async () => {
-  let release;
-  let started = 0;
-  const logger = { info() {}, error() {} };
-  const stop = startPeriodicTasks({}, logger, [{
-    intervalMs: 5,
-    name: 'test task',
-    task: () => {
-      started++;
-      return new Promise((resolve) => {
-        release = resolve;
-      });
-    },
-  }]);
-
-  await new Promise((resolve) => setTimeout(resolve, 25));
-  assert.equal(started, 1);
-  release();
-  stop();
 });
 
 test('worker lifecycle sends shutdown once and waits for exit', async () => {
