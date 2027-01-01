@@ -5,6 +5,12 @@ const fastifyFactory = require('fastify');
 
 const dbQueriesPaths = [require.resolve('../db/repositories/rides.ts'),require.resolve('../db/repositories/segments.ts'),require.resolve('../db/repositories/calculations.ts')];
 const routePath = require.resolve('../routes/rides.ts');
+const childRoutePaths = [
+  '../routes/ride-lists.ts',
+  '../routes/ride-detail.ts',
+  '../routes/ride-mutations.ts',
+  '../routes/ride-calculations.ts',
+].map((path) => require.resolve(path));
 const servicePath = require.resolve('../services/ride-service.ts');
 const queryNames = [
   'getRidesLastMonth',
@@ -40,6 +46,7 @@ function createHarness(overrides = {}) {
   const previousQueries = new Map(dbQueriesPaths.map((path) => [path, require.cache[path]]));
   const previousService = require.cache[servicePath];
   const previousRoute = require.cache[routePath];
+  const previousChildRoutes = new Map(childRoutePaths.map((path) => [path, require.cache[path]]));
   const calls = [];
   const mockedQueries = new Module(dbQueriesPaths[0], module);
   mockedQueries.filename = dbQueriesPaths[0];
@@ -56,6 +63,7 @@ function createHarness(overrides = {}) {
   for (const path of dbQueriesPaths) require.cache[path] = mockedQueries;
   delete require.cache[servicePath];
   delete require.cache[routePath];
+  for (const path of childRoutePaths) delete require.cache[path];
   const route = require(routePath);
   const fastify = fastifyFactory({ logger: false });
   let riderId = overrides.riderId ?? 7;
@@ -80,6 +88,11 @@ function createHarness(overrides = {}) {
     setRiderId(value) { riderId = value; },
     restore() {
       delete require.cache[routePath];
+      for (const path of childRoutePaths) {
+        delete require.cache[path];
+        const previous = previousChildRoutes.get(path);
+        if (previous) require.cache[path] = previous;
+      }
       for (const path of dbQueriesPaths) {
         delete require.cache[path];
         const previous = previousQueries.get(path);

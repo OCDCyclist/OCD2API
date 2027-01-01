@@ -6,9 +6,15 @@ const fastifyFactory = require('fastify');
 const dbQueriesPaths = [require.resolve('../db/repositories/weights.ts'),require.resolve('../db/repositories/rides.ts'),require.resolve('../db/repositories/calculations.ts')];
 const dbTagsPath = require.resolve('../db/dbTagQueries.ts');
 const routePath = require.resolve('../routes/user.ts');
+const childRoutePaths = [
+  '../routes/user-weight.ts',
+  '../routes/user-tags.ts',
+  '../routes/user-training.ts',
+  '../routes/user-settings.ts',
+].map((path) => require.resolve(path));
 
 function createHarness(overrides = {}) {
-  const paths = [...dbQueriesPaths, dbTagsPath, routePath];
+  const paths = [...dbQueriesPaths, dbTagsPath, ...childRoutePaths, routePath];
   const previous = new Map(paths.map((path) => [path, require.cache[path]]));
   const queryNames = [
     'upsertWeight',
@@ -45,6 +51,7 @@ function createHarness(overrides = {}) {
     assignTags: { rows: [] },
   });
   delete require.cache[routePath];
+  for (const path of childRoutePaths) delete require.cache[path];
   const route = require(routePath);
   const fastify = fastifyFactory({ logger: false });
   let riderId = overrides.riderId ?? 7;
