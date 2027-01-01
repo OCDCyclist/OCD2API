@@ -162,7 +162,7 @@ async function rideMutationRoutes(fastify: FastifyInstance) {
       if (error instanceof Error && error.name === 'RideValidationError') {
         return reply.status(400).send({ error: error.message });
       }
-        console.error('Error inserting new ride:', error);
+        request.log.error({ err: error }, 'Error inserting new ride:');
       return reply.status(500).send({ error: 'An error occurred while inserting the ride' });
     }
   });
@@ -175,7 +175,7 @@ async function rideMutationRoutes(fastify: FastifyInstance) {
       await queueRideMetricUpdate(fastify, riderId);
       return reply.status(200).send({status: true, message: "Metric update request received.  It may take up to 30 seconds to complete"});
     } catch (error) {
-      console.error('Error updating rider:', error);
+      request.log.error({ err: error }, 'Error updating rider:');
       return reply.status(500).send({ error: 'An error occurred while updating rider metrics' });
     }
   });
@@ -232,7 +232,7 @@ async function rideMutationRoutes(fastify: FastifyInstance) {
 
       return reply.status(200).send(result);
     } catch (error) {
-      console.error('Error updating ride:', error);
+      request.log.error({ err: error }, 'Error updating ride:');
       reply.status(500).send({ error: 'An error occurred while updating the ride' });
     }
   });
@@ -255,7 +255,7 @@ async function rideMutationRoutes(fastify: FastifyInstance) {
       reply.status(200).send(result);
 
     } catch (error) {
-      console.error('Error searching for rides:', error);
+      request.log.error({ err: error }, 'Error searching for rides:');
       reply.status(500).send({ error: 'An error occurred while searching for rides' });
     }
   });

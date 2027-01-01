@@ -1,3 +1,5 @@
+const { getLogger } = require('../logging/logger');
+
 const isEmpty = (argument) => {
     if(typeof(argument) !== 'object' || argument == undefined || argument == null){
         return true;
@@ -61,14 +63,11 @@ const isValidRideArray = (data) => {
 const isValidYear = (year) => Number.isInteger(year) && year >= 1000 && year <= 9999;
 
 function logMessage(message) {
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const seconds = String(now.getSeconds()).padStart(2, '0');
-    console.log(`${message} at: ${hours}:${minutes}:${seconds}`);
+    getLogger().info({ message });
 }
 
-const logDetailMessage = (actionMsg, valueTitle,  value) => console.log(`[${new Date().toISOString()}] ${actionMsg} completed for ${valueTitle} ${value}`);
+const logDetailMessage = (actionMsg, valueTitle, value) =>
+    getLogger().info({ action: actionMsg, [valueTitle]: value });
 
 const POWER_CURVE_INTERVALS = [
     1, 2, 5, 10, 15, 20, 30, 45, 60, 120, 180, 240, 300,

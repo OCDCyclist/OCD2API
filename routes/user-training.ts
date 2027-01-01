@@ -89,7 +89,7 @@ async function userTrainingRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(rows);
 
     } catch (err) {
-      console.error('Database error retrieving zones:', err);
+      request.log.error({ err: err }, 'Database error retrieving zones:');
       return reply.code(500).send({ error: 'Database error retrieving zones' });
     }
   });
@@ -118,7 +118,7 @@ async function userTrainingRoutes(fastify: FastifyInstance) {
       const result = await getRiderPowerCurve(fastify, id);
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error retrieving powercurve:', err);
+      request.log.error({ err: err }, 'Database error retrieving powercurve:');
       return reply.code(500).send({ error: 'Database error retrieving powercurve' });
     }
   });
@@ -164,7 +164,7 @@ async function userTrainingRoutes(fastify: FastifyInstance) {
       const update = await calculatePowerCurveMultiple(fastify, id, rideids, String(yearToRefresh));
       return reply.code(200).send({ message: `Powercurve for year: ${yearToRefresh} has been updated with ${update}` });
     } catch (err) {
-      console.error(`Database error calculating powercurve for year: ${yearToRefresh}`, err);
+      request.log.error({ err: err }, `Database error calculating powercurve for year: ${yearToRefresh}`);
       return reply.code(500).send({ error: `Database error calculating powercurve for year: ${yearToRefresh}` });
     }
   });

@@ -82,10 +82,11 @@ test('moves files to the output location and logs failed moves', async () => {
 
   const errors = [];
   const failed = validFastify(async () => { throw new Error('copy failed'); }, {
-    error: (message) => errors.push(message),
+    error: (fields, message) => errors.push({ fields, message }),
   });
   assert.equal(await moveActivityFileToOutputBucket(failed, 7, 42, 99), false);
-  assert.match(errors[0], /copy failed/);
+  assert.match(errors[0].fields.err.message, /copy failed/);
+  assert.equal(errors[0].message, 'Failed to move file to output bucket');
 });
 
 test('converts readable streams to strings and rejects stream errors', async () => {

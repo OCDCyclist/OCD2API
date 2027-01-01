@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+const { getFastifyLogger } = require('../../logging/logger');
 
 type RiderId = string | number;
 type RideIdRow = { rideid: number };
@@ -142,7 +143,7 @@ const calculatePowerCurve = async (fastify: FastifyInstance, riderId: RiderId, r
         return updatesMade
     }
     catch(err){
-        console.error('Error in calculatePowerCurve:', err);
+        getFastifyLogger(fastify).error({ err }, 'Error calculating power curve');
         return updatesMade
     }
 }
@@ -199,7 +200,7 @@ const calculateRideBoundingBoxForRideId = async (fastify: FastifyInstance, rider
         updatesMade++;
     }
     catch(err){
-        console.error('Error in calculateRideBoundingBoxForRideId:', err);
+        getFastifyLogger(fastify).error({ err }, 'Error calculating ride bounding box');
         return updatesMade;
     }
 }
@@ -245,7 +246,7 @@ const calculatFractalDimensionForRideId = async (fastify: FastifyInstance, rider
         updatesMade++;
     }
     catch(err){
-        console.error('Error in calculatFractalDimensionForRideId:', err);
+        getFastifyLogger(fastify).error({ err }, 'Error calculating fractal dimension');
         return updatesMade;
     }
 }
@@ -455,7 +456,7 @@ const calculatePowerCurveMultiple = async (fastify: FastifyInstance, riderId: Ri
                 }
             }
         } catch (err) {
-            console.error("Error processing ride:", rideid, err);
+            getFastifyLogger(fastify).error({ err, rideid }, 'Error processing ride');
         }
     }
 

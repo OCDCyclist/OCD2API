@@ -9,6 +9,10 @@ Run `npm run typecheck` to check TypeScript sources, or `npm run build:ts` to em
 
 `app.js` exposes a `buildApp` factory for tests and starts the server only when run as the entry point. Runtime startup validates production database, JWT, and Spaces configuration. Worker, scheduler, queue, database, and server cleanup are coordinated through Fastify's close lifecycle.
 
+## Logging
+
+The API emits structured JSON logs through one shared Pino logger. Set `LOG_LEVEL` to `fatal`, `error`, `warn`, `info`, `debug`, or `trace`; the default is `info`. Request handlers use child request loggers so request IDs and related context remain attached. Authorization headers, cookies, passwords, tokens, and client secrets are redacted centrally.
+
 Database queries are organized by domain under `db/repositories/`; consumers import their domain repository directly. Tag, weight, dashboard, and reference repositories are typed in TypeScript.
 
 Background operations use the PostgreSQL-backed `public.background_jobs` queue. Apply `db/migrations/20261227_background_jobs.sql`, then the hardening migration `db/migrations/20261227_background_jobs_hardening.sql`, before deploying queue consumers.

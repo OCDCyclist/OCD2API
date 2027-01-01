@@ -2,6 +2,7 @@ const axios = require('axios');
 const { isFastify, isRiderId } = require('../utility/general');
 const { getRoundedCurrentDateISO, getSixMonthsEarlier, getFiveYearsEarlier} = require('../utility/dates');
 const dayjs = require('dayjs');
+const { getFastifyLogger, getLogger } = require('../logging/logger');
 
 async function convertGearIdToOCD(fastify, riderid, stravaGear_Id, defaultBikeId){
     if(!isFastify(fastify)) return null;
@@ -19,7 +20,7 @@ async function convertGearIdToOCD(fastify, riderid, stravaGear_Id, defaultBikeId
         return rows[0].bikeid;
     }
     catch(error){
-        console.log(`Database error in convertGearIdToOCD: ${error.message}`);
+        getFastifyLogger(fastify).error({ err: error, riderid, stravaGear_Id }, 'Database error converting Strava gear ID');
         return defaultBikeId;
     }
 }
@@ -69,7 +70,7 @@ async function getStravaActivityById(accessToken, stravaid) {
     return response.data;
 }
 
-async function getStravaActivityStreamsById(accessToken, stravaid) {
+async function getStravaActivityStreamsById(accessToken, stravaid, logger = getLogger()) {
     const url = `https://www.strava.com/api/v3/activities/${stravaid}/streams`;
     // Define the streams you want to fetch (or use 'all' for all streams)
     const params = {
@@ -85,7 +86,7 @@ async function getStravaActivityStreamsById(accessToken, stravaid) {
         return response.data;
     }
     catch(error){
-        console.log(`Error fetching activity streams: ${error.message}`);
+        logger.error({ err: error, stravaid }, 'Error fetching activity streams');
         return undefined;
     }
 }
@@ -98,7 +99,7 @@ async function getStravaAthleteDetail(accessToken) {
     return response.data;  // This is a single object
 }
 
-async function getStravaSegmentEffortsForRider(accessToken, segmentId, riderId, endDate = null) {
+async function getStravaSegmentEffortsForRider(accessToken, segmentId, riderId, endDate = null, logger = getLogger()) {
     // If no endDate is provided, use the current date rounded up to the nearest day
     endDate = endDate ? dayjs(endDate).startOf('day').toISOString() : getRoundedCurrentDateISO();
 
@@ -115,17 +116,17 @@ async function getStravaSegmentEffortsForRider(accessToken, segmentId, riderId, 
 
             // Check for non-200 status code
             if (response.status !== 200) {
-                console.log(`Iteration stopped due to non-200 response at endDate: ${endDate}`);
+                logger.warn({ segmentId, endDate, status: response.status }, 'Stopped segment-effort iteration');
                 break;
             }
 
-            console.log(`SegmentId: ${segmentId}: ${startDate} - ${endDate} has ${response.data.length} segment efforts`)
+            logger.info({ segmentId, startDate, endDate, count: response.data.length }, 'Fetched segment efforts');
 
             if( response.data.length > 0){
                 allSegmetEfforts.push(...response.data);
             }
         } catch (error) {
-            console.error(`Error fetching segment efforts: ${error.message}`);
+            logger.error({ err: error, segmentId, riderId }, 'Error fetching segment efforts');
             break;
         }
 

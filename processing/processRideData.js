@@ -11,6 +11,7 @@ const {
 
 const { calculateZones } = require("./calculateZones");
 const { calculateMatches } = require("./calculateMatches");
+const { getFastifyLogger } = require('../logging/logger');
 
 const {
   insertMetrics,
@@ -27,9 +28,8 @@ const {
   upsertRideRecovery,
 } = require("../db/dbHelpers");
 
-const { logDetailMessage } = require("../utility/general");
-
 async function processRideData(fastify, riderId, rideId, data) {
+  const log = getFastifyLogger(fastify);
   // --- Fetch rider config ---
   const riderZones = await getRiderZones(fastify, riderId);
   const riderFTP = await getRiderFTP(fastify, riderId);
@@ -37,7 +37,7 @@ async function processRideData(fastify, riderId, rideId, data) {
   const riderZoneObject = convertZonesToObject(fastify, riderZones);
   const riderHRRConfig = await getRiderHRRConfiguration(fastify, riderId);
 
-  logDetailMessage("Rider data collected", "ride", rideId);
+  log.info({ riderId, rideId }, 'Rider data collected');
 
   // --- Compute metrics ---
   const combinedMetrics = [
@@ -101,7 +101,7 @@ async function processRideData(fastify, riderId, rideId, data) {
   await storeRideMetrics(fastify, rideId, data);
   await calculatePowerCurve(fastify, riderId, rideId);
 
-  logDetailMessage("Finished processing ride data", "ride", rideId);
+  log.info({ riderId, rideId }, 'Finished processing ride data');
 }
 
 module.exports = { processRideData };

@@ -1,9 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const winston = require('winston');
 const fastifyFactory = require('fastify');
 const { S3Client } = require('@aws-sdk/client-s3');
 const { fastifyJwt } = require('@fastify/jwt');
+const { getLogger } = require('./logging/logger');
 const dbConnector = require('./db/db');
 const registerRoutes = require('./routes');
 const registerOpenApiRoute = require('./contracts/openapi-route');
@@ -29,25 +29,12 @@ const {
 } = require(backgroundJobsModulePath);
 const { updateMissingStreams, updatePowerCurve } = require('./processing/automatedChecks');
 
-function createLogger() {
-  return winston.createLogger({
-    level: 'info',
-    format: winston.format.json(),
-    transports: [
-      new winston.transports.File({ filename: './logs/ocdapi.log' }),
-    ],
-  });
-}
-
 function buildApp(options = {}) {
   const config = options.config ?? loadRuntimeConfig();
-  const logger = options.logger ?? createLogger();
+  const logger = options.logger ?? getLogger(config.logLevel);
   const fastify = fastifyFactory({
-    logger: {
-      level: 'warn',
-      disableRequestLogging: true,
-      stream: { write: (message) => logger.info(message.trim()) },
-    },
+    loggerInstance: logger,
+    disableRequestLogging: true,
   });
 
   fastify.decorate('s3Client', options.s3Client ?? new S3Client({
@@ -81,7 +68,7 @@ function buildApp(options = {}) {
 
   registerRoutes(fastify);
   registerOpenApiRoute(fastify);
-  return { fastify, config, logger };
+  return { fastify, config, logger: fastify.log };
 }
 
 async function start(options = {}) {
@@ -100,7 +87,7 @@ async function start(options = {}) {
   });
 
   await fastify.listen({ port: config.port, host: config.host });
-  logger.info(`Server is running on http://${config.host}:${config.port}`);
+  logger.info({ host: config.host, port: config.port }, 'Server is running');
 
   const worker = startWorker({
     logger: fastify.log,
@@ -136,7 +123,7 @@ async function start(options = {}) {
   const close = async (signal) => {
     if (closing) return;
     closing = true;
-    logger.info(`${signal} received. Shutting down...`);
+    logger.info({ signal }, 'Shutdown requested');
     await fastify.close();
   };
 
@@ -149,7 +136,7 @@ module.exports = { buildApp, start };
 
 if (require.main === module) {
   start().catch((error) => {
-    console.error('Unable to start API', error);
+    process.stderr.write(`Unable to start API: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
     process.exitCode = 1;
   });
 }

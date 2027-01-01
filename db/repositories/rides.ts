@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { operations } from '../../contracts/openapi';
 
 const { DateTime } = require('luxon');
+const { getFastifyLogger } = require('../../logging/logger');
 type RideListRow = operations['getRidesLastMonth']['responses'][200]['content']['application/json'][number];
 type RideMetricRow = operations['getRideMetricsById']['responses'][200]['content']['application/json'][number];
 type StravaRide = Record<string, unknown> & { id: number; gear_id: number };
@@ -92,7 +93,7 @@ const upsertRides = async (fastify: FastifyInstance, riderId: RiderId, rides: St
               }
         }
         catch(err){
-            console.error('Database error in refreshStravaToken:', err);
+            getFastifyLogger(fastify).error({ err }, 'Database error refreshing Strava token');
             return null;
         }
       }
@@ -136,7 +137,7 @@ const processRideStreams = async (fastify: FastifyInstance, riderId: RiderId, ri
             );
         }
         catch(error){
-            console.error('Database error in processRideStreams inserting new ride stream information:', error);
+            getFastifyLogger(fastify).error({ err: error }, 'Database error inserting ride stream information');
             throw new TypeError(`Database error in processRideStreams inserting new ride stream information: ${error}`);
         }
     }
@@ -159,7 +160,7 @@ const processRideStreams = async (fastify: FastifyInstance, riderId: RiderId, ri
             );
         }
         catch(error){
-            console.error('Database error in processRideStreams inserting new ride stream information:', error);
+            getFastifyLogger(fastify).error({ err: error }, 'Database error inserting ride stream information');
             throw new TypeError(`Database error in processRideStreams inserting new ride stream information: ${error}`);
         }
 

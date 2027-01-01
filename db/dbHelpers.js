@@ -14,6 +14,7 @@ const {
 
 const { compress, inflateSync } = require("../utility/compression");
 const { nSecondAverageMax, RollingAverageType } = require("../utility/metrics");
+const { getFastifyLogger } = require('../logging/logger');
 
 const calculatePowerCurve = async (fastify, riderId, rideid) => {
   if(!isFastify(fastify)){
@@ -132,10 +133,7 @@ const calculatePowerCurve = async (fastify, riderId, rideid) => {
     }
     return updatesMade
   } catch (err) {
-    console.error(
-      `Database error in calculatePowerCurve for riderid: ${riderId} rideid: ${rideid}`,
-      err
-    );
+    getFastifyLogger(fastify).error({ err, riderId, rideid }, 'Database error in calculatePowerCurve');
   }
 }
 
@@ -285,7 +283,7 @@ const insertMetrics = async (fastify, rideid, metrics) => {
       ]);
     }
   } catch (err) {
-    console.error('Database error in insertMetrics:', err);
+    getFastifyLogger(fastify).error({ err }, 'Database error in insertMetrics');
   }
 };
 
@@ -323,7 +321,7 @@ const storeRideMetrics = async (fastify, rideId, metrics) => {
             [rideId, ...Object.values(compressedData)]
       );
   } catch (err) {
-    console.error('Database error in storeRideMetrics:', err);
+    getFastifyLogger(fastify).error({ err }, 'Database error in storeRideMetrics');
   }
 }
 
@@ -348,7 +346,7 @@ const updateNormalizedPowerMetric = async (fastify, riderId, rideid) => {
     );
   }
   catch(err){
-    console.error('Database error in updateNormalizedPowerMetric:', err);
+    getFastifyLogger(fastify).error({ err }, 'Database error in updateNormalizedPowerMetric');
   }
 };
 
@@ -378,10 +376,7 @@ const upsertRideMatch = async (fastify, rideid, type, period, targetFtp, startIn
   try {
     await fastify.pg.query(query, values);
   } catch (err) {
-    console.error(
-      `Database error in upsertRideMatch for rideid: ${rideid} values: ${JSON.stringify(values)}`,
-      err
-    );
+    getFastifyLogger(fastify).error({ err, rideid, values }, 'Database error in upsertRideMatch');
   }
 }
 
@@ -391,7 +386,7 @@ const upsertRiderHRRecoveryConfig = async (fastify, riderid, config) => {
   }
 
   if (!config || typeof config !== "object") {
-    console.warn(`No configuration provided for riderid: ${riderid}`);
+    getFastifyLogger(fastify).warn({ riderId: riderid }, 'No rider configuration provided');
     return;
   }
 
@@ -430,7 +425,7 @@ const upsertRiderHRRecoveryConfig = async (fastify, riderid, config) => {
   try {
     await fastify.pg.query(query, values);
   } catch (err) {
-    console.error(`Database error in upsertRiderHRRecoveryConfig for riderid: ${riderid}`, err);
+    getFastifyLogger(fastify).error({ err, riderId: riderid }, 'Database error upserting rider HR recovery config');
   }
 };
 
@@ -440,7 +435,7 @@ const upsertRideRecovery = async (fastify, rideid, recoveryArray) => {
   }
 
   if (!Array.isArray(recoveryArray) || recoveryArray.length === 0) {
-    console.warn(`No recovery data provided for rideid: ${rideid}`);
+    getFastifyLogger(fastify).warn({ rideId: rideid }, 'No recovery data provided');
     return;
   }
 
@@ -490,10 +485,7 @@ const upsertRideRecovery = async (fastify, rideid, recoveryArray) => {
     try {
       await fastify.pg.query(query, values);
     } catch (err) {
-      console.error(
-        `Database error in upsertRideRecovery for rideid: ${rideid}, startIndex: ${recovery.startIndex}`,
-        err
-      );
+      getFastifyLogger(fastify).error({ err, rideid, startIndex: recovery.startIndex }, 'Database error in upsertRideRecovery');
     }
   }
 };
@@ -504,7 +496,7 @@ const updateRideZones = async (fastify, rideid, combinedZones) => {
   }
 
   if( !Array.isArray(combinedZones) || combinedZones.length === 0){
-    console.log("CombinedZones must be a non-empty array")
+    getFastifyLogger(fastify).warn({ rideid }, 'CombinedZones must be a non-empty array');
     return;
   }
 
@@ -526,12 +518,7 @@ const updateRideZones = async (fastify, rideid, combinedZones) => {
       ]
     );
   } catch (err) {
-    console.error(
-      `Database error in updateRideZones for rideid: ${rideid} combinedZones: ${JSON.stringify(
-        combinedZones
-      )}`,
-      err
-    );
+    getFastifyLogger(fastify).error({ err, rideid, combinedZones }, 'Database error in updateRideZones');
   }
 };
 

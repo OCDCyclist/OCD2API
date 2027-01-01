@@ -68,7 +68,7 @@ async function gearRoutes(fastify: FastifyInstance) {
       const { rows } = await fastify.pg.query<BikeSummary>(query, [id]);
       return reply.code(200).send(rows);
     } catch (err) {
-      console.error('Database error get_rider_bikes:', err);
+      request.log.error({ err: err }, 'Database error get_rider_bikes:');
       return reply.code(500).send({ error: 'Database error get_rider_bikes' });
     }
   });

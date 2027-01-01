@@ -126,7 +126,7 @@ async function userWeightRoutes(fastify: FastifyInstance) {
       await enqueueWeightCumulativeRefresh(fastify, riderId);
       return reply.status(200).send(weightUpdated.rows.length > 0 ? weightUpdated.rows[0] : null);
     } catch (error) {
-        console.error('Error inserting or updating new weight:', error);
+        request.log.error({ err: error }, 'Error inserting or updating new weight:');
         reply.status(500).send({ error: 'An error occurred while inserting or updating the weight measurement' });
     }
   });
@@ -169,7 +169,7 @@ async function userWeightRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result.rows[0]);
 
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -218,7 +218,7 @@ async function userWeightRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(rows);
 
     } catch (err) {
-      console.error('Database error getWeightPeriodData:', err);
+      request.log.error({ err: err }, 'Database error getWeightPeriodData:');
       return reply.code(500).send({ error: 'Database error getWeightPeriodData' });
     }
   });
@@ -263,7 +263,7 @@ async function userWeightRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(rows);
 
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });

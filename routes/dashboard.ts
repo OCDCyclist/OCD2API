@@ -35,7 +35,7 @@ async function dashboardRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(dashboard);
 
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });

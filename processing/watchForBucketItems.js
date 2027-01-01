@@ -8,11 +8,13 @@ const {
 
 const { streamToString, moveActivityFileToOutputBucket } = require("../utility/bucketUtilities");
 const { processRideData } = require("../processing/processRideData");
+const { getFastifyLogger, getLogger } = require('../logging/logger');
 
 const BUCKET_NAME = "ocdcyclistbucket";
 let isShuttingDown = false;
 
 async function claimFile(fastify, key) {
+  const log = getFastifyLogger(fastify);
   const newKey = key.replace("input/", "processing/");
 
   try {
@@ -29,12 +31,13 @@ async function claimFile(fastify, key) {
 
     return newKey;
   } catch (err) {
-    fastify.log.warn(`Failed to claim file ${key}: ${err.message}`);
+    log.warn({ err, key }, 'Failed to claim file');
     return null;
   }
 }
 
 async function watchForBucketItems(fastify) {
+  const log = getFastifyLogger(fastify);
   while (!isShuttingDown) {
     try {
       const listResponse = await fastify.s3Client.send(new ListObjectsV2Command({
@@ -76,19 +79,19 @@ async function watchForBucketItems(fastify) {
           );
 
         } catch (err) {
-          console.error(`Error processing file ${key}:`, err);
+          log.error({ err, key }, 'Error processing file');
         }
       }
     } catch (err) {
-      console.error("Error listing bucket items:", err);
+      log.error({ err }, 'Error listing bucket items');
     }
 
     await new Promise(r => setTimeout(r, 10000));
   }
 }
 
-function shutdown() {
-  console.log("Shutdown signal received. Completing current tasks...");
+function shutdown(logger = getLogger()) {
+  logger.info('Shutdown signal received. Completing current tasks...');
   isShuttingDown = true;
 }
 

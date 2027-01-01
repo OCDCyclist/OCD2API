@@ -14,8 +14,10 @@ const { calculatePowerCurveMultiple } = require('../db/repository')('calculation
 const {
     getStravaActivityStreamsById,
 } = require('../db/stravaRideData');
+const { getFastifyLogger } = require('../logging/logger');
 
 const updateMissingStreams = async (fastify) => {
+    const log = getFastifyLogger(fastify);
     const riderId = 1; // hardwired for now
 
     const stravaCredentials = await getStravaCredentials(fastify);
@@ -30,7 +32,7 @@ const updateMissingStreams = async (fastify) => {
         rides = await getRideIdForMostRecentMissingStreams(fastify, riderId);
     }
     catch(error){
-        console.error('Unable to update streams', error);
+        log.error({ err: error }, 'Unable to update streams');
         return;
     }
 
@@ -42,12 +44,13 @@ const updateMissingStreams = async (fastify) => {
             await processRideStreams(fastify, riderId, ride.rideid, stravaidNumber, stravaRideDetail);
         }
         catch(error){
-            console.error(`Error updating streams for ride ${ride.rideid}`, error);
+            log.error({ err: error, rideId: ride.rideid }, 'Error updating ride streams');
         }
     }
 };
 
 const updatePowerCurve = async (fastify) => {
+    const log = getFastifyLogger(fastify);
     const riderId = 1; // hardwired for now
 
     const stravaCredentials = await getStravaCredentials(fastify);
@@ -62,7 +65,7 @@ const updatePowerCurve = async (fastify) => {
         rides = await getRideIdForMostRecentRides(fastify, riderId);
     }
     catch(error){
-        console.error('Unable to update streams', error);
+        log.error({ err: error }, 'Unable to update streams');
         return;
     }
 
@@ -84,7 +87,11 @@ const updatePowerCurve = async (fastify) => {
             await calculatePowerCurveMultiple(fastify, riderId, yearToUpdate.rideids, yearToUpdate.year.toString());
         }
         catch(error){
-            console.error(`Error updating power curve for year: ${yearToUpdate.year} rideids: ${yearToUpdate.rideids.join(",")}`, error);
+            log.error({
+                err: error,
+                year: yearToUpdate.year,
+                rideIds: yearToUpdate.rideids,
+            }, 'Error updating power curve');
         }
     }
 };
