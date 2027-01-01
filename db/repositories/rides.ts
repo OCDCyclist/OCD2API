@@ -128,6 +128,11 @@ const processRideStreams = async (fastify: FastifyInstance, riderId: RiderId, ri
                     streams
                 )
                 VALUES ($1, $2, $3, $4)
+                ON CONFLICT (rideid)
+                DO UPDATE SET
+                    stravaid = EXCLUDED.stravaid,
+                    filename = EXCLUDED.filename,
+                    streams = EXCLUDED.streams
                 `,  [
                     rideid,
                     stravaId,
@@ -151,6 +156,23 @@ const processRideStreams = async (fastify: FastifyInstance, riderId: RiderId, ri
                     streams
                 )
                 VALUES ($1, $2, $3, $4)
+                ON CONFLICT (rideid)
+                DO UPDATE SET
+                    stravaid = CASE
+                        WHEN rides_streams.filename = 'unable to obtain streams'
+                            THEN EXCLUDED.stravaid
+                        ELSE rides_streams.stravaid
+                    END,
+                    streams = CASE
+                        WHEN rides_streams.filename = 'unable to obtain streams'
+                            THEN EXCLUDED.streams
+                        ELSE rides_streams.streams
+                    END,
+                    filename = CASE
+                        WHEN rides_streams.filename = 'unable to obtain streams'
+                            THEN EXCLUDED.filename
+                        ELSE rides_streams.filename
+                    END
                 `,  [
                     rideid,
                     stravaId,
