@@ -19,6 +19,7 @@ const routePlugins = [
   require(routePath('strava')),
   require(routePath('user')),
   require(routePath('gear')),
+  require(routePath('rider-job-events')),
 ];
 
 function registerRoutes(fastify) {

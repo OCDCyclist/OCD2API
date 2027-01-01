@@ -30,6 +30,17 @@ const testConfig = {
   },
 };
 
+test('builds rider job events with the pool-backed notification listener', () => {
+  const events = require('../services/rider-job-events.ts').createRiderJobEventHub({
+    pg: {},
+    log: { error() {}, info() {} },
+  });
+
+  assert.equal(typeof events.start, 'function');
+  assert.equal(typeof events.subscribe, 'function');
+  assert.equal(typeof events.stop, 'function');
+});
+
 test('builds the app without exposing token generation', async (t) => {
   async function databasePlugin(fastify) {
     fastify.decorate('pg', { query: async () => ({ rows: [] }) });
