@@ -27,6 +27,7 @@ const testConfig = {
     cummulativesIntervalMs: 30_000,
     missingStreamsIntervalMs: 60_000,
     powerCurveIntervalMs: 120_000,
+    automatedRiderIds: [1],
   },
 };
 
@@ -108,6 +109,7 @@ test('validates required and numeric runtime configuration', () => {
   assert.equal(config.backgroundJobs.cummulativesIntervalMs, 30_000);
   assert.equal(config.backgroundJobs.missingStreamsIntervalMs, 21 * 60 * 1000);
   assert.equal(config.backgroundJobs.powerCurveIntervalMs, 61 * 60 * 1000);
+  assert.deepEqual(config.backgroundJobs.automatedRiderIds, [1]);
   assert.equal(config.logLevel, 'info');
 
   assert.equal(loadRuntimeConfig({
@@ -115,6 +117,20 @@ test('validates required and numeric runtime configuration', () => {
     JWT_SECRET: 'secret',
     LOG_LEVEL: 'debug',
   }).logLevel, 'debug');
+
+  assert.deepEqual(loadRuntimeConfig({
+    NODE_ENV: 'development',
+    JWT_SECRET: 'secret',
+    BACKGROUND_JOB_AUTOMATED_RIDER_IDS: '3, 7,3',
+  }).backgroundJobs.automatedRiderIds, [3, 7]);
+  assert.throws(
+    () => loadRuntimeConfig({
+      NODE_ENV: 'development',
+      JWT_SECRET: 'secret',
+      BACKGROUND_JOB_AUTOMATED_RIDER_IDS: '1,invalid',
+    }),
+    /BACKGROUND_JOB_AUTOMATED_RIDER_IDS must be a comma-separated list/,
+  );
 });
 
 test('worker lifecycle sends shutdown once and waits for exit', async () => {

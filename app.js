@@ -25,6 +25,7 @@ const backgroundJobsModulePath = fs.existsSync(path.join(__dirname, 'processing'
   : './processing/backgroundJobs';
 const {
   backgroundJobHandlers,
+  buildScheduledBackgroundJobs,
   startBackgroundJobQueue,
 } = require(backgroundJobsModulePath);
 
@@ -103,27 +104,7 @@ async function start(options = {}) {
       completedRetentionDays: config.backgroundJobs.completedRetentionDays,
       deadLetterRetentionDays: config.backgroundJobs.deadLetterRetentionDays,
     },
-    [
-      {
-        name: 'cummulatives-refresh',
-        jobType: 'cummulatives.refresh',
-        dedupeKey: 'scheduled:cummulatives-refresh',
-        intervalMs: config.backgroundJobs.cummulativesIntervalMs,
-        initialDelayMs: 0,
-      },
-      {
-        name: 'missing-streams-sync',
-        jobType: 'strava.missing-streams.sync',
-        dedupeKey: 'scheduled:missing-streams-sync',
-        intervalMs: config.backgroundJobs.missingStreamsIntervalMs,
-      },
-      {
-        name: 'power-curves-refresh',
-        jobType: 'strava.power-curves.refresh',
-        dedupeKey: 'scheduled:power-curves-refresh',
-        intervalMs: config.backgroundJobs.powerCurveIntervalMs,
-      },
-    ],
+    buildScheduledBackgroundJobs(config.backgroundJobs),
   );
 
   const close = async (signal) => {
