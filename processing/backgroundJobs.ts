@@ -137,7 +137,7 @@ async function ensureScheduledBackgroundJob(
   schedule: ScheduledJob,
 ): Promise<void> {
   await fastify.pg.query(
-    'SELECT public.ensure_scheduled_background_job($1, $2, $3, $4::jsonb, $5, $6)',
+    'SELECT public.ensure_scheduled_background_job($1::text, $2::text, $3::text, $4::jsonb, $5::bigint, $6::bigint)',
     [
       schedule.name,
       schedule.jobType,
@@ -217,7 +217,18 @@ function startBackgroundJobQueue(
         }
       }
     } catch (error) {
-      fastify.log.error({ err: error }, 'Background job queue poll failed');
+      const databaseError = error as { code?: string; message?: string };
+      if (
+        databaseError.code === '42883'
+        && databaseError.message?.includes('ensure_scheduled_background_job')
+      ) {
+        fastify.log.error(
+          { err: error },
+          'Scheduled job migration is unavailable; apply 20270101_scheduled_background_jobs.sql',
+        );
+      } else {
+        fastify.log.error({ err: error }, 'Background job queue poll failed');
+      }
     } finally {
       running = false;
     }
