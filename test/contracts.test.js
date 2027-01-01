@@ -67,6 +67,7 @@ test('serves the OpenAPI contract without changing the access-check response', a
     '/ride/segments/{rideid}',
     '/ride/{rideid}',
     '/ride/{rideid}/update',
+    '/rider/jobs/events',
     '/riders/login',
     '/riders/register',
     '/riders/{riderId}/password',

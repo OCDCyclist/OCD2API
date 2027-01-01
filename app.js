@@ -15,6 +15,10 @@ const configModulePath = fs.existsSync(path.join(__dirname, 'config', 'runtime.t
   ? './config/runtime.ts'
   : './config/runtime';
 const { loadRuntimeConfig } = require(configModulePath);
+const riderJobEventsModulePath = fs.existsSync(path.join(__dirname, 'services', 'rider-job-events.ts'))
+  ? './services/rider-job-events.ts'
+  : './services/rider-job-events';
+const { createRiderJobEventHub } = require(riderJobEventsModulePath);
 const { startWorker } = require(lifecycleModulePath);
 const backgroundJobsModulePath = fs.existsSync(path.join(__dirname, 'processing', 'backgroundJobs.ts'))
   ? './processing/backgroundJobs.ts'
@@ -60,6 +64,7 @@ function buildApp(options = {}) {
   fastify.decorate('authenticate', async function authenticate(request) {
     await request.jwtVerify();
   });
+  fastify.decorate('riderJobEvents', createRiderJobEventHub(fastify));
 
   registerRoutes(fastify);
   registerOpenApiRoute(fastify);
@@ -73,11 +78,13 @@ async function start(options = {}) {
   let closing = false;
 
   fastify.addHook('onClose', async () => {
+    await fastify.riderJobEvents.stop();
     await stopBackgroundJobs();
     await stopWorker();
   });
 
   await fastify.listen({ port: config.port, host: config.host });
+  fastify.riderJobEvents.start();
   logger.info({ host: config.host, port: config.port }, 'Server is running');
 
   const worker = startWorker({

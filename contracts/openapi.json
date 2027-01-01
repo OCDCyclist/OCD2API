@@ -10103,6 +10103,37 @@
           }
         }
       }
+    },
+    "/rider/jobs/events": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Server-sent rider job status events",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "tags": [

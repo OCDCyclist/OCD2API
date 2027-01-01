@@ -14,7 +14,22 @@ type Queryable = {
 };
 
 type PoolClient = Queryable & {
-  release(): void;
+  on(event: 'notification' | 'error', listener: (message: any) => void): void;
+  removeAllListeners(): void;
+  release(error?: Error): void;
+};
+
+type RiderJobStatus = {
+  active: boolean;
+  categories: Array<{
+    category: string;
+    pending: number;
+    running: number;
+    retrying: number;
+    total: number;
+  }>;
+  generatedAt: string;
+  staleAfterMs: number;
 };
 
 declare module 'fastify' {
@@ -27,6 +42,12 @@ declare module 'fastify' {
       connect(): Promise<PoolClient>;
     };
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
+    riderJobEvents: {
+      start(): void;
+      subscribe(riderId: number, subscriber: (status: RiderJobStatus) => void): () => void;
+      stop(): Promise<void>;
+      refresh(riderId: number): Promise<void>;
+    };
   }
 }
 
