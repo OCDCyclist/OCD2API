@@ -93,7 +93,7 @@ async function userSettingsRoutes(fastify: FastifyInstance) {
       const { rows } = await fastify.pg.query<UserSetting>(query, params);
       return reply.code(200).send(rows);
     } catch (err) {
-      console.error('Database error retrieving settings:', err);
+      request.log.error({ err: err }, 'Database error retrieving settings:');
       return reply.code(500).send({ error: 'Database error retrieving settings' });
     }
   });
@@ -146,7 +146,7 @@ async function userSettingsRoutes(fastify: FastifyInstance) {
       const { rows } = await fastify.pg.query<UserSetting>(query, params);
       return rows.length > 0 ? reply.code(200).send(rows[0]) :  null;
     } catch (err) {
-      console.error('Database error addUserSettingValue:', err);
+      request.log.error({ err: err }, 'Database error addUserSettingValue:');
       return reply.code(500).send({ error: 'Database error addUserSettingValue' });
     }
   });
@@ -193,7 +193,7 @@ async function userSettingsRoutes(fastify: FastifyInstance) {
       const { rows } = await fastify.pg.query<UserGoal>(query, params);
       return reply.code(200).send(rows);
     } catch (err) {
-      console.error('Database error retrieving goals:', err);
+      request.log.error({ err: err }, 'Database error retrieving goals:');
       return reply.code(500).send({ error: 'Database error retrieving goals' });
     }
   });

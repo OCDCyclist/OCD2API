@@ -2,11 +2,14 @@ const { isMainThread, parentPort, workerData } = require('worker_threads');
 const fs = require('fs/promises');
 const path = require('path');
 const { Pool } = require('pg');
-const { isRiderId, isIntegerValue, logDetailMessage } = require('../utility/general');
+const { isRiderId, isIntegerValue } = require('../utility/general');
+const { getLogger } = require('../logging/logger');
 const { processRideData } = require('../processing/processRideData');
 
 const inputDir = path.resolve(__dirname, '../data/activities/input');
 const processedDir = path.resolve(__dirname, '../data/activities/output');
+const workerLogger = getLogger().child({ component: 'worker' });
+const logWorkerEvent = (action, field, value) => workerLogger.info({ action, [field]: value });
 
 async function processRideFile(file, options) {
   const {
@@ -15,7 +18,7 @@ async function processRideFile(file, options) {
     processedDirectory = processedDir,
     pool,
     rideProcessor = processRideData,
-    logger = logDetailMessage,
+    logger = logWorkerEvent,
   } = options;
 
   if (path.extname(file).toLowerCase() !== '.json') {
@@ -58,7 +61,7 @@ async function watchForFiles(options) {
     processedDirectory = processedDir,
     pool,
     rideProcessor = processRideData,
-    logger = logDetailMessage,
+    logger = logWorkerEvent,
     shouldStop = () => false,
     wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
   } = options;
@@ -132,7 +135,7 @@ async function startWorker(options = {}) {
 
 if (!isMainThread) {
   startWorker().catch((error) => {
-    logDetailMessage('Worker failed', 'error', error.message);
+    workerLogger.error({ err: error }, 'Worker failed');
   });
 }
 

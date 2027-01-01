@@ -112,7 +112,7 @@ async function ridersRoutes(fastify: FastifyInstance) {
 
       return reply.code(201).send(result.rows[0]);
     } catch (err) {
-      console.error('Database error registering user:', err);
+      request.log.error({ err: err }, 'Database error registering user:');
       return reply.code(500).send({ error: 'Database error registring user:' });
     }
   });
@@ -176,7 +176,7 @@ async function ridersRoutes(fastify: FastifyInstance) {
       );
       return reply.send({ message: 'Login successful', token });
     } catch (err) {
-      console.error('Database error logging in user:', err);
+      request.log.error({ err: err }, 'Database error logging in user:');
       return reply.code(500).send({ error: 'Database error logging in user' });
     }
   });
@@ -263,7 +263,7 @@ async function ridersRoutes(fastify: FastifyInstance) {
       }
       return reply.send({ message: 'Unable to update password' });
     } catch (err) {
-      console.error('Database error updating user password:', err);
+      request.log.error({ err: err }, 'Database error updating user password:');
       return reply.code(500).send({ error: 'Database error updating user password' });
     }
   });

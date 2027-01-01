@@ -6,7 +6,6 @@ const RollingAverageType = Object.freeze({
 
 const nSecondAverageMax = (data, period, decimalPlaces, type, conversionFactor = 1) => {
   if (!Object.values(RollingAverageType).includes(type)) {
-    console.log(`Invalid rolling average type: ${type}`);
     type = RollingAverageType.MAX;
   }
 

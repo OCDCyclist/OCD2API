@@ -2,6 +2,7 @@
 const { GetObjectCommand } = require("@aws-sdk/client-s3");
 const { streamToString } = require("../utility/bucketUtilities");
 const { processRideData } = require("./processRideData");
+const { getFastifyLogger } = require('../logging/logger');
 
 async function processExistingRideFile(fastify, key) {
   const fileName = key.split("/").pop();
@@ -21,12 +22,13 @@ async function processExistingRideFile(fastify, key) {
   const jsonData = await streamToString(getResp.Body);
   const data = JSON.parse(jsonData);
 
-  console.log(`Reprocessing existing file: ${key}`);
+  const log = getFastifyLogger(fastify);
+  log.info({ key, riderId, rideId }, 'Reprocessing existing file');
 
   // Process the ride using the shared logic
   await processRideData(fastify, riderId, rideId, data);
 
-  console.log(`Reprocessing complete for: ${key}`);
+  log.info({ key, riderId, rideId }, 'Reprocessing complete');
   return `Reprocessing complete for: ${key}`;
 }
 

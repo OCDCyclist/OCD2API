@@ -98,7 +98,7 @@ async function rideDetailRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -133,7 +133,7 @@ async function rideDetailRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
     } catch (err) {
-      console.error('Database error getSegmentEffortsByRideID:', err);
+      request.log.error({ err: err }, 'Database error getSegmentEffortsByRideID:');
       return reply.code(500).send({ error: 'Database error getSegmentEffortsByRideID' });
     }
   });
@@ -155,7 +155,7 @@ async function rideDetailRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -188,7 +188,7 @@ async function rideDetailRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
     } catch (err) {
-      console.error('Database error retrieving ride metrics:', err);
+      request.log.error({ err: err }, 'Database error retrieving ride metrics:');
       return reply.code(500).send({ error: 'Database error retrieving ride metrics' });
     }
   });
@@ -223,7 +223,7 @@ async function rideDetailRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
     } catch (err) {
-      console.error('Database error retrieving ride getRideMatchesById:', err);
+      request.log.error({ err: err }, 'Database error retrieving ride getRideMatchesById:');
       return reply.code(500).send({ error: 'Database error retrieving ride getRideMatchesById' });
     }
   });
@@ -258,7 +258,7 @@ async function rideDetailRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
     } catch (err) {
-      console.error('Database error retrieving ride hrr data:', err);
+      request.log.error({ err: err }, 'Database error retrieving ride hrr data:');
       return reply.code(500).send({ error: 'Database error retrieving ride hrr data' });
     }
   });

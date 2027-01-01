@@ -19,7 +19,6 @@ const RollingAverageType = Object.freeze({
 
 const nSecondAverageMax = (data, period, decimalPlaces, type, conversionFactor = 1) => {
   if (!Object.values(RollingAverageType).includes(type)) {
-    console.log(`Invalid rolling average type: ${type}`);
     type = RollingAverageType.MAX;
   }
 
@@ -98,7 +97,6 @@ function createMetricObject(metric, value) {
 
 function calculatePowerMetrics(powerData) {
   if (!Array.isArray(powerData) || powerData.length === 0) {
-    console.log("Power data must be a non-empty array of numbers.");
     return [];
   }
 
@@ -121,7 +119,6 @@ function calculatePowerMetrics(powerData) {
 function calculateCadenceMetrics(cadenceData) {
   const MIN_CADENCE = 40;
   if (!Array.isArray(cadenceData) || cadenceData.length === 0) {
-    console.log("Cadence data must be a non-empty array of numbers.");
     return [];
   }
 
@@ -144,7 +141,6 @@ function calculateCadenceMetrics(cadenceData) {
 
 function calculateHeartRateMetrics(hrData) {
   if (!Array.isArray(hrData) || hrData.length === 0) {
-    console.log("HR data must be a non-empty array of numbers.");
     return [];
   }
 
@@ -328,7 +324,6 @@ function calculateHeartRateRecoveryMetrics(
 
 function calculateTemperatureMetrics(tempData) {
   if (!Array.isArray(tempData) || tempData.length === 0) {
-    console.log("Temperature data must be a non-empty array of numbers.");
     return [];
   }
 
@@ -354,7 +349,6 @@ function calculateTemperatureMetrics(tempData) {
 
 function calculateSpeedMetrics(speedData) {
   if (!Array.isArray(speedData) || speedData.length === 0) {
-    console.log("Speed data must be a non-empty array of numbers.");
     return [];
   }
 
@@ -380,7 +374,6 @@ function calculateSpeedMetrics(speedData) {
 
 function calculateAltitudeMetrics(altitudeData) {
   if (!Array.isArray(altitudeData) || altitudeData.length === 0) {
-    console.log("Altitude data must be a non-empty array of numbers.");
     return [];
   }
 

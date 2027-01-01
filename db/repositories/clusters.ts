@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 
 const { isRiderId, isIntegerValue, isFastify } = require('../../utility/general');
+const { getFastifyLogger } = require('../../logging/logger');
 
 const getRidesForClusteringByYear = async (fastify: FastifyInstance, riderId: string | number, clusterId: number) => {
     if (!isFastify(fastify)) {
@@ -738,7 +739,7 @@ const upsertCluster = async (fastify: FastifyInstance, riderId: string | number,
          return rows[0]?.clusterid;
     }
     catch(err){
-        console.error('Database error in upsertCluster:', err);
+        getFastifyLogger(fastify).error({ err }, 'Database error upserting cluster');
         return null;
     }
 }

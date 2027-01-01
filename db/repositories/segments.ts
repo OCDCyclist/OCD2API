@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+const { getFastifyLogger } = require('../../logging/logger');
 
 type StravaTokens = { accesstoken: string };
 type StravaSegment = Record<string, unknown> & {
@@ -156,7 +157,7 @@ const upsertStarredSegment = async (fastify: FastifyInstance, riderId: string | 
         }
     }
     catch(error){
-        console.error('Database error in upsertStarredSegment inserting new segmentsstrava:', error);
+        getFastifyLogger(fastify).error({ err: error }, 'Database error inserting starred segment');
         throw new TypeError(`Database error in upsertStarredSegment inserting new segmentsstrava: ${error}`);
     }
 }
@@ -216,7 +217,7 @@ const upsertStarredSegmentEffort = async(fastify: FastifyInstance, riderId: stri
         }
     }
     catch(error){
-        console.error('Database error in upsertStarredSegmentEffort inserting new segmentsstrava:', error);
+        getFastifyLogger(fastify).error({ err: error }, 'Database error inserting starred segment effort');
         throw new TypeError(`Database error in upsertStarredSegmentEffort inserting new segment effor: ${error}`);
     }
 }
@@ -264,7 +265,7 @@ const updateSegmentStats = async (
                 );
         }
         catch(error){
-            console.error('Database error in updateSegmentStats:', error);
+            getFastifyLogger(fastify).error({ err: error }, 'Database error updating segment stats');
             throw new TypeError(`Database error in updateSegmentStats: ${error}`);
         }
     }
@@ -372,7 +373,7 @@ const updateStarredSegments = async (fastify: FastifyInstance, riderId: string |
             await updateSegmentStats(fastify, riderId, segmentResponse);
         }
         catch(error){
-            console.error('Database error in updateStarredSegments inserting new segmentsstrava:', error);
+            getFastifyLogger(fastify).error({ err: error }, 'Database error updating starred segments');
         }
     }
 }

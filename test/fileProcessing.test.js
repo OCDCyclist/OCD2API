@@ -41,10 +41,7 @@ test('reprocesses a named activity file and rejects malformed keys', async (t) =
   });
   delete require.cache[processExistingFilePath];
   const { processExistingRideFile } = require(processExistingFilePath);
-  const originalLog = console.log;
-  console.log = () => {};
   t.after(() => {
-    console.log = originalLog;
     restoreModules(previousModules, paths);
   });
 
@@ -83,19 +80,16 @@ test('claims JSON bucket objects, processes them, and stops on its polling delay
   delete require.cache[watcherPath];
   const watcher = require(watcherPath);
   const originalSetTimeout = global.setTimeout;
-  const originalLog = console.log;
   global.setTimeout = (callback, milliseconds) => {
     assert.equal(milliseconds, 10_000);
     setImmediate(() => {
-      watcher.shutdown();
+      watcher.shutdown({ info: () => {} });
       callback();
     });
     return 1;
   };
-  console.log = () => {};
   t.after(() => {
     global.setTimeout = originalSetTimeout;
-    console.log = originalLog;
     restoreModules(previousModules, paths);
   });
 
@@ -142,22 +136,16 @@ test('continues after bucket claim, item-processing, and listing failures', asyn
   delete require.cache[watcherPath];
   const watcher = require(watcherPath);
   const originalSetTimeout = global.setTimeout;
-  const originalLog = console.log;
-  const originalError = console.error;
   global.setTimeout = (callback, milliseconds) => {
     assert.equal(milliseconds, 10_000);
     setImmediate(() => {
-      if (++delayCount === 4) watcher.shutdown();
+      if (++delayCount === 4) watcher.shutdown({ info: () => {} });
       callback();
     });
     return 1;
   };
-  console.log = () => {};
-  console.error = (...args) => errors.push(args);
   t.after(() => {
     global.setTimeout = originalSetTimeout;
-    console.log = originalLog;
-    console.error = originalError;
     restoreModules(previousModules, paths);
   });
 
@@ -185,11 +173,15 @@ test('continues after bucket claim, item-processing, and listing failures', asyn
         return {};
       },
     },
-    log: { warn: (message) => warnings.push(message) },
+    log: {
+      warn: (fields, message) => warnings.push({ fields, message }),
+      error: (fields, message) => errors.push({ fields, message }),
+    },
   };
 
   await watcher.watchForBucketItems(fastify);
-  assert.ok(warnings.some((message) => message.includes('claim failed')));
-  assert.ok(errors.some(([message]) => message.includes('Error processing file')));
-  assert.ok(errors.some(([message]) => message.includes('Error listing bucket items')));
+  assert.ok(warnings.some(({ fields, message }) =>
+    message === 'Failed to claim file' && fields.err.message === 'claim failed'));
+  assert.ok(errors.some(({ message }) => message === 'Error processing file'));
+  assert.ok(errors.some(({ message }) => message === 'Error listing bucket items'));
 });

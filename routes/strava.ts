@@ -262,7 +262,7 @@ async function stravaRoutes(fastify: FastifyInstance) {
             await processRideStreams(fastify, riderId, rideIdValue, stravaidNumber, stravaRideDetail);
         }
         catch (databaseError) {
-            console.error('Error updating segment efforts', databaseError);
+            request.log.error({ err: databaseError }, 'Error updating segment efforts');
         }
 
         reply.send({processed: true, rideid: rideIdValue, stravaId: stravaidNumber});
@@ -284,7 +284,7 @@ async function stravaRoutes(fastify: FastifyInstance) {
            rides = await getRideIdForMostRecentMissingStreams(fastify, id);
         }
         catch(error){
-            console.error('Unable to update streams', error);
+            request.log.error({ err: error }, 'Unable to update streams');
             return reply.send({processed: false});
         }
 
@@ -297,7 +297,7 @@ async function stravaRoutes(fastify: FastifyInstance) {
                 proceessed.push(ride.rideid);
             }
             catch(error){
-                console.error(`Error updating streams for ride ${ride.rideid}`, error);
+                request.log.error({ err: error }, `Error updating streams for ride ${ride.rideid}`);
             }
         }
 

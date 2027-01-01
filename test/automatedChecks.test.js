@@ -123,22 +123,22 @@ test('continues after an individual stream failure and groups power curves by ye
       if (rideIds.includes(3)) throw new Error('curve failed');
     },
   });
-  const originalError = console.error;
-  console.error = (...args) => errors.push(args);
   t.after(() => {
-    console.error = originalError;
     harness.restore();
   });
+  const fastify = { log: { error: (fields, message) => errors.push({ fields, message }) } };
 
-  await harness.updateMissingStreams({});
+  await harness.updateMissingStreams(fastify);
   assert.equal(rideLookupCount, 2);
-  assert.match(errors[0][0], /Error updating streams for ride 1/);
-  assert.match(String(errors[0][1]), /missing Strava ID/);
+  assert.equal(errors[0].message, 'Error updating ride streams');
+  assert.match(errors[0].fields.err.message, /missing Strava ID/);
+  assert.equal(errors[0].fields.rideId, 1);
 
-  await harness.updatePowerCurve({});
+  await harness.updatePowerCurve(fastify);
   assert.equal(curveCount, 2);
-  assert.match(errors[1][0], /Error updating power curve for year: 2026/);
-  assert.match(String(errors[1][1]), /curve failed/);
+  assert.equal(errors[1].message, 'Error updating power curve');
+  assert.match(errors[1].fields.err.message, /curve failed/);
+  assert.equal(errors[1].fields.year, 2026);
 });
 
 test('logs database errors while leaving worker cycles recoverable', async (t) => {
@@ -149,16 +149,14 @@ test('logs database errors while leaving worker cycles recoverable', async (t) =
     getRideIdForMostRecentMissingStreams: async () => { throw new Error('query failed'); },
     getRideIdForMostRecentRides: async () => { throw new Error('query failed'); },
   });
-  const originalError = console.error;
-  console.error = (...args) => errors.push(args);
   t.after(() => {
-    console.error = originalError;
     harness.restore();
   });
+  const fastify = { log: { error: (fields, message) => errors.push({ fields, message }) } };
 
-  await assert.doesNotReject(harness.updateMissingStreams({}));
-  await assert.doesNotReject(harness.updatePowerCurve({}));
+  await assert.doesNotReject(harness.updateMissingStreams(fastify));
+  await assert.doesNotReject(harness.updatePowerCurve(fastify));
   assert.equal(errors.length, 2);
-  assert.match(String(errors[0][1]), /query failed/);
-  assert.match(String(errors[1][1]), /query failed/);
+  assert.match(errors[0].fields.err.message, /query failed/);
+  assert.match(errors[1].fields.err.message, /query failed/);
 });

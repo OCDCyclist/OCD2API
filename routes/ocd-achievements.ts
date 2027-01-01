@@ -78,7 +78,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error streaks 1 day:', err);
+      request.log.error({ err: err }, 'Database error streaks 1 day:');
       return reply.code(500).send({ error: 'Database error streaks 1 day' });
     }
   });
@@ -116,7 +116,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error streaks 7days200:', err);
+      request.log.error({ err: err }, 'Database error streaks 7days200:');
       return reply.code(500).send({ error: 'Database error streaks 7days200' });
     }
   });
@@ -153,7 +153,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error milestones TenK:', err);
+      request.log.error({ err: err }, 'Database error milestones TenK:');
       return reply.code(500).send({ error: 'Database error milestones TenK' });
     }
   });
@@ -194,7 +194,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error outdoorindoor:', err);
+      request.log.error({ err: err }, 'Database error outdoorindoor:');
       return reply.code(500).send({ error: 'Database error outdoorindoor' });
     }
   });
@@ -236,7 +236,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error outdoorindoor:', err);
+      request.log.error({ err: err }, 'Database error outdoorindoor:');
       return reply.code(500).send({ error: 'Database error outdoorindoor' });
     }
   });
@@ -275,7 +275,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error ridedayfractions:', err);
+      request.log.error({ err: err }, 'Database error ridedayfractions:');
       return reply.code(500).send({ error: 'Database error ridedayfractions' });
     }
   });
@@ -314,7 +314,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error getRiderCenturies:', err);
+      request.log.error({ err: err }, 'Database error getRiderCenturies:');
       return reply.code(500).send({ error: 'Database error getRiderCenturies' });
     }
   });
@@ -346,7 +346,7 @@ async function ocdAchievementRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error getRiderCenturiesDetail:', err);
+      request.log.error({ err: err }, 'Database error getRiderCenturiesDetail:');
       return reply.code(500).send({ error: 'Database error getRiderCenturiesDetail' });
     }
   });

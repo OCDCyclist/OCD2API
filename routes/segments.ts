@@ -51,7 +51,7 @@ async function segmentRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send([]);
     } catch (err) {
-      console.error('Database error for get_segmentsstrava_data_withtags:', err);
+      request.log.error({ err: err }, 'Database error for get_segmentsstrava_data_withtags:');
       return reply.code(500).send({ error: 'Database error for get_segmentsstrava_data_withtags' });
     }
   });
@@ -92,7 +92,7 @@ async function segmentRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send([]);
     } catch (err) {
-      console.error('Database error for segment efforts:', err);
+      request.log.error({ err: err }, 'Database error for segment efforts:');
       return reply.code(500).send({ error: 'Database error for segment efforts' });
     }
   });
@@ -135,7 +135,7 @@ async function segmentRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send([]);
     } catch (err) {
-      console.error('Database error for segment efforts by day of week:', err);
+      request.log.error({ err: err }, 'Database error for segment efforts by day of week:');
       return reply.code(500).send({ error: 'Database error for segment efforts by day of week' });
     }
   });
@@ -183,7 +183,7 @@ async function segmentRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send([]);
     } catch (err) {
-      console.error('Database error for segment efforts by month:', err);
+      request.log.error({ err: err }, 'Database error for segment efforts by month:');
       return reply.code(500).send({ error: 'Database error for segment efforts by month' });
     }
   });

@@ -18,7 +18,7 @@ const {
 const { compress } = require('../utility/compression');
 const { DEFAULT_ZONES } = require('../utility/general');
 
-const createFastify = (query) => ({ pg: { query } });
+const createFastify = (query, log = {}) => ({ pg: { query }, log });
 
 test('validates database helpers and fills in default rider zones', async () => {
   const fastify = createFastify(async () => ({ rows: [] }));
@@ -94,17 +94,18 @@ test('stores metrics and issues ride and match updates', async () => {
   assert.deepEqual(calls[4][1], [42, [1], [2], [3]]);
 });
 
-test('logs database errors while attempting to upsert a ride match', async (t) => {
-  const originalError = console.error;
+test('logs database errors while attempting to upsert a ride match', async () => {
   const errors = [];
-  console.error = (...args) => errors.push(args);
-  t.after(() => { console.error = originalError; });
-  const fastify = createFastify(async () => { throw new Error('offline'); });
+  const fastify = createFastify(
+    async () => { throw new Error('offline'); },
+    { error: (fields, message) => errors.push({ fields, message }) },
+  );
 
   await upsertRideMatch(fastify, 42, 'power', 30, 250, 2, 30, 200, 200, 210, 150);
 
-  assert.match(errors[0][0], /upsertRideMatch for rideid: 42/);
-  assert.match(errors[0][0], /values:/);
+  assert.equal(errors[0].message, 'Database error in upsertRideMatch');
+  assert.equal(errors[0].fields.rideid, 42);
+  assert.deepEqual(errors[0].fields.values, [42, 'power', 30, 250, 2, 30, 200, 200, 210, 150]);
 });
 
 test('upserts recovery data and skips empty optional writes', async () => {
@@ -159,11 +160,8 @@ test('calculates and persists a power curve from compressed ride watts', async (
   assert.ok(calls.some(([query]) => /INSERT INTO\s+power_curve/.test(query)));
 });
 
-test('covers power curve comparisons, missing weights, and caught failures', async (t) => {
-  const originalError = console.error;
+test('covers power curve comparisons, missing weights, and caught failures', async () => {
   const errors = [];
-  console.error = (...args) => errors.push(args);
-  t.after(() => { console.error = originalError; });
 
   const watts = compress([100], Uint16Array);
   const calls = [];
@@ -184,12 +182,18 @@ test('covers power curve comparisons, missing weights, and caught failures', asy
     [{ rows: [] }, /No power data found for riderid: 7 rideId: 42/],
     [{ rows: [{ watts: compress([100], Uint8Array) }] }, /multiple of 2/],
   ]) {
-    await calculatePowerCurve(createFastify(async () => result), 7, 42);
-    assert.match(errors.at(-1)[1].message, message);
+    await calculatePowerCurve(createFastify(
+      async () => result,
+      { error: (fields, logMessage) => errors.push({ fields, message: logMessage }) },
+    ), 7, 42);
+    assert.match(errors.at(-1).fields.err.message, message);
   }
 
-  await calculatePowerCurve(createFastify(async () => { throw new Error('offline'); }), 7, 42);
-  assert.match(errors.at(-1)[1].message, /offline/);
+  await calculatePowerCurve(createFastify(
+    async () => { throw new Error('offline'); },
+    { error: (fields, logMessage) => errors.push({ fields, message: logMessage }) },
+  ), 7, 42);
+  assert.match(errors.at(-1).fields.err.message, /offline/);
 });
 
 test('covers malformed rider configuration results and zone conversion branches', async () => {
@@ -216,13 +220,15 @@ test('covers malformed rider configuration results and zone conversion branches'
   });
 });
 
-test('logs failures from metric and recovery writes and covers zone-array lengths', async (t) => {
-  const originalError = console.error;
+test('logs failures from metric and recovery writes and covers zone-array lengths', async () => {
   const errors = [];
-  console.error = (...args) => errors.push(args);
-  t.after(() => { console.error = originalError; });
-
-  const fastify = createFastify(async () => { throw new Error('offline'); });
+  const fastify = createFastify(
+    async () => { throw new Error('offline'); },
+    {
+      error: (fields, message) => errors.push({ level: 'error', fields, message }),
+      warn: (fields, message) => errors.push({ level: 'warn', fields, message }),
+    },
+  );
   const metric = { metric: 'normalized', period: 30, metric_value: 200, startIndex: 2 };
   const config = {
     minPeakPower: 300,
@@ -259,7 +265,7 @@ test('logs failures from metric and recovery writes and covers zone-array length
   await updateRideZones(fastify, 42, [[1]]);
   await updateRideZones(fastify, 42, [[1], [2]]);
 
-  assert.equal(errors.length, 7);
+  assert.equal(errors.length, 8);
 
   const calls = [];
   const successfulFastify = createFastify(async (...args) => {

@@ -37,7 +37,7 @@ async function referenceRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error getReferencePowerLevels:', err);
+      request.log.error({ err: err }, 'Database error getReferencePowerLevels:');
       return reply.code(500).send({ error: 'Database error getReferencePowerLevels' });
     }
   });

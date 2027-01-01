@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 
 const { isRiderId, isFastify, isValidDate, isValidNumber } = require('../../utility/general');
+const { getFastifyLogger } = require('../../logging/logger');
 
 type WeightRow = {
   riderid?: number;
@@ -76,7 +77,7 @@ const upsertWeight = async (
         return result;
     }
     catch(error){
-        console.error(`Database error in upsertWeight inserting / updating new weight for riderid ${riderId}:`, errorMessage(error));
+        getFastifyLogger(fastify).error({ err: error, riderId }, 'Database error upserting rider weight');
     }
 }
 

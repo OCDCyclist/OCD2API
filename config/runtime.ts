@@ -1,4 +1,5 @@
 type RuntimeConfig = {
+  logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace';
   host: string;
   port: number;
   allowedOrigins: string[];
@@ -46,6 +47,14 @@ function optionalNumber(value: string | undefined, fallback: number, name: strin
   return number;
 }
 
+function logLevel(value: string | undefined): RuntimeConfig['logLevel'] {
+  const normalized = value ?? 'info';
+  if (!['fatal', 'error', 'warn', 'info', 'debug', 'trace'].includes(normalized)) {
+    throw new Error('LOG_LEVEL must be fatal, error, warn, info, debug, or trace');
+  }
+  return normalized as RuntimeConfig['logLevel'];
+}
+
 function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
   if (env.NODE_ENV !== 'production') {
     require('dotenv').config();
@@ -68,6 +77,7 @@ function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig 
   }
 
   return {
+    logLevel: logLevel(env.LOG_LEVEL),
     host: env.HOST ?? '0.0.0.0',
     port,
     allowedOrigins: env.ALLOWED_ORIGINS

@@ -126,7 +126,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error getRidesByCluster:', err);
+      request.log.error({ err: err }, 'Database error getRidesByCluster:');
       return reply.code(500).send({ error: 'Database error getRidesByCluster' });
     }
   });
@@ -155,7 +155,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -185,7 +185,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
 
     } catch (error) {
-      console.error('Error clustering rides:', error);
+      request.log.error({ err: error }, 'Error clustering rides:');
       reply.status(500).send({ error: 'An error occurred while clustering rides' });
     }
 
@@ -217,7 +217,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
 
     } catch (error) {
-      console.error('Error clustering rides:', error);
+      request.log.error({ err: error }, 'Error clustering rides:');
       reply.status(500).send({ error: 'An error occurred while setting a cluster active' });
     }
 
@@ -243,7 +243,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       await deleteCluster(fastify, id, clusterIdValue);
       reply.status(200).send({status: true, message: "Cluster has been deleted."});
     } catch (error) {
-      console.error('Error clustering rides:', error);
+      request.log.error({ err: error }, 'Error clustering rides:');
       reply.status(500).send({ error: 'An error occurred while deleting a cluster' });
     }
   });
@@ -302,7 +302,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
 
     } catch (error) {
-      console.error('Error updating centroid name:', error);
+      request.log.error({ err: error }, 'Error updating centroid name:');
       reply.status(500).send({ error: 'An error occurred while updating centroid name' });
     }
 
@@ -363,7 +363,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
 
     } catch (error) {
-      console.error('Error updating centroid name:', error);
+      request.log.error({ err: error }, 'Error updating centroid name:');
       reply.status(500).send({ error: 'An error occurred while updating centroid color' });
     }
 
@@ -396,7 +396,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -432,7 +432,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -471,7 +471,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result[0]);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: `Database error: ${errorMessage(err)}` });
     }
   });
@@ -502,7 +502,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: `Database error: ${errorMessage(err)}` });
     }
   });
@@ -578,7 +578,7 @@ async function clusterRoutes(fastify: FastifyInstance) {
       }
 
     } catch (error) {
-      console.error('Error creating or updating cluster:', error);
+      request.log.error({ err: error }, 'Error creating or updating cluster:');
       reply.status(500).send({ error: 'An error occurred while creating or update the cluster' });
     }
   });

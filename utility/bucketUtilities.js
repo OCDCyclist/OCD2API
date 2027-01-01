@@ -1,5 +1,6 @@
 const { PutObjectCommand, GetObjectCommand, CopyObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
 const { isRiderId, isIntegerValue, isSegmentId, isFastify, isEmpty, isValidDate, isValidNumber, POWER_CURVE_INTERVALS } = require("../utility/general");
+const { getFastifyLogger } = require('../logging/logger');
 
 /**
  * Upload ride activity data JSON to DigitalOcean Spaces
@@ -133,7 +134,7 @@ async function moveActivityFileToOutputBucket(fastify, riderId, rideid, stravaId
 
     return true;
   } catch (err) {
-    fastify.log.error(`Failed to move file from processing to output bucket: ${err.message}`);
+    getFastifyLogger(fastify).error({ err, riderId, rideId: rideid, stravaId }, 'Failed to move file to output bucket');
     return false;
   }
 }

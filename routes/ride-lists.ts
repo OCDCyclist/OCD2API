@@ -88,7 +88,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
 
     try {
       const result = await getRidesLastMonth(fastify, riderId);
-      request.log.warn(`rides retrieved: ${result.length}`);
+      request.log.debug({ count: result.length, riderId }, 'Rides retrieved');
 
       if (!Array.isArray(result)) {
         return reply.code(200).send([]);
@@ -96,7 +96,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -144,7 +144,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -172,7 +172,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -213,7 +213,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -258,7 +258,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -312,7 +312,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error getRidesByYearMonthDayOfMonth:', err);
+      request.log.error({ err: err }, 'Database error getRidesByYearMonthDayOfMonth:');
       return reply.code(500).send({ error: 'Database error getRidesByYearMonthDayOfMonth' });
     }
   });
@@ -357,7 +357,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -402,7 +402,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -448,7 +448,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -490,7 +490,7 @@ async function rideListRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });

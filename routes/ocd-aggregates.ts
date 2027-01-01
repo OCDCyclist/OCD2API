@@ -80,7 +80,7 @@ async function ocdAggregateRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
       } catch (err) {
-        console.error('Database error cummulatives:', err);
+        request.log.error({ err: err }, 'Database error cummulatives:');
         return reply.code(500).send({ error: 'Database error cummulatives' });
       }
     }
@@ -115,7 +115,7 @@ async function ocdAggregateRoutes(fastify: FastifyInstance) {
 
         return reply.code(200).send(result);
       } catch (err) {
-        console.error('Database error:', err);
+        request.log.error({ err: err }, 'Database error:');
         return reply.code(500).send({ error: 'Database error' });
       }
   });
@@ -191,7 +191,7 @@ async function ocdAggregateRoutes(fastify: FastifyInstance) {
 
         return reply.code(200).send(result);
       } catch (err) {
-        console.error('Database error:', err);
+        request.log.error({ err: err }, 'Database error:');
         return reply.code(500).send({ error: 'Database error' });
       }
   });
@@ -243,7 +243,7 @@ async function ocdAggregateRoutes(fastify: FastifyInstance) {
 
       return reply.code(200).send(result);
   } catch (err) {
-      console.error('Database error monthanddom:', err);
+      request.log.error({ err: err }, 'Database error monthanddom:');
       return reply.code(500).send({ error: 'Database error monthanddom' });
     }
   });

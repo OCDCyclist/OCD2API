@@ -78,7 +78,7 @@ async function userTagRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(tags);
 
     } catch (error) {
-      console.error(`Error retrieving tags for riderid ${riderId}: `, error);
+      request.log.error({ err: error }, `Error retrieving tags for riderid ${riderId}: `);
       return reply.code(500).send({ error: `Error retrieving tags for riderid ${riderId}: ${errorMessage(error)}}` });
     }
   });
@@ -148,7 +148,7 @@ async function userTagRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(tag.rows.length > 0 ? tag.rows[0] : null);
 
     } catch (error) {
-      console.error(`Error adding tag for riderid ${riderId}: `, error);
+      request.log.error({ err: error }, `Error adding tag for riderid ${riderId}: `);
       return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${errorMessage(error)}` });
     }
 
@@ -207,7 +207,7 @@ async function userTagRoutes(fastify: FastifyInstance) {
       const tagsAdded = await assignTags(fastify, riderId, locationId, assignmentId, tags);
       return reply.code(200).send(tagsAdded.rows.length > 0 ? tagsAdded.rows : null);
     } catch (error) {
-        console.error(`Error adding tag for riderid ${riderId}: `, error);
+        request.log.error({ err: error }, `Error adding tag for riderid ${riderId}: `);
         return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${errorMessage(error)}` });
     }
   });
@@ -242,7 +242,7 @@ async function userTagRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
     } catch (error) {
-      console.error(`Error adding tag for riderid ${riderId}: `, error);
+      request.log.error({ err: error }, `Error adding tag for riderid ${riderId}: `);
       return reply.code(500).send({ error: `Error adding tag for riderid ${riderId}: ${errorMessage(error)}` });
     }
 

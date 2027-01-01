@@ -6,18 +6,15 @@
  */
 function calculateZones(zoneData, zones) {
   if (!Array.isArray(zoneData) || zoneData.length === 0) {
-    console.log("Zone data must be a non-empty array of numbers.");
     return [];
   }
 
   if (zones.every(value => !isNaN(value))) {
       // All values are numbers
   } else {
-    console.log("All values must be numbers.");
     return [];
   }
   if(zones.length < 2) {
-    console.log("At least two zone thresholds are required.");
     return [];
   }
 

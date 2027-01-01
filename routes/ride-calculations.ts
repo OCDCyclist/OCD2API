@@ -94,7 +94,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       return reply.code(200).send(result);
 
     } catch (err) {
-      console.error('Database error retrieving ride metrics binary:', err);
+      request.log.error({ err: err }, 'Database error retrieving ride metrics binary:');
       return reply.code(500).send({ error: 'Database error retrieving ride metrics binary' });
     }
   });
@@ -117,7 +117,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       const result = await calculatePowerCurve(fastify, riderId, rideidValid);
       return reply.code(200).send({updates: result});
     } catch (err) {
-      console.error('Database error calculating ride power curve:', err);
+      request.log.error({ err: err }, 'Database error calculating ride power curve:');
       return reply.code(500).send({ error: 'Database error calculating ride power curve' });
     }
   });
@@ -140,7 +140,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       const result = await refreshPowerCurveForYear(fastify, riderId, yearToRefresh);
       return reply.code(200).send({updates: result});
     } catch (err) {
-      console.error(`Database error refreshing ride power curve for year: ${yearToRefresh}:`, err);
+      request.log.error({ err: err }, `Database error refreshing ride power curve for year: ${yearToRefresh}:`);
       return reply.code(500).send({ error: `Database error refreshing ride power curve for year: ${yearToRefresh}:` });
     }
   });
@@ -163,7 +163,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       const result = await refreshPowerCurveForYear(fastify, riderId, yearToRefresh);
       return reply.code(200).send({updates: result});
     } catch (err) {
-      console.error(`Database error refreshing ride power curve for year: ${yearToRefresh}:`, err);
+      request.log.error({ err: err }, `Database error refreshing ride power curve for year: ${yearToRefresh}:`);
       return reply.code(500).send({ error: `Database error refreshing ride power curve for year: ${yearToRefresh}:` });
     }
   });
@@ -190,7 +190,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       reply.header('Content-Disposition', `attachment; filename=ride_${rideidValid}.csv`);
       return reply.send(csv);
     } catch (err) {
-      console.error('Database error retrieving ride detail data', err);
+      request.log.error({ err: err }, 'Database error retrieving ride detail data');
       return reply.code(500).send({ error: 'Database error retrieving ride detail data' });
     }
   });
@@ -213,7 +213,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       const result = await calculateRideBoundingBoxForRideId(fastify, riderId, rideidValid);
       return reply.code(200).send({updates: result});
     } catch (err) {
-      console.error('Database error calculating ride bounding box:', err);
+      request.log.error({ err: err }, 'Database error calculating ride bounding box:');
       return reply.code(500).send({ error: 'Database error calculating ride bounding box' });
     }
   });
@@ -236,7 +236,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       const result = await calculateRideBoundingBoxForYear(fastify, riderId, yearToRefresh);
       return reply.code(200).send({updates: result});
     } catch (err) {
-      console.error(`Database error updating ride bounding box for year: ${yearToRefresh}:`, err);
+      request.log.error({ err: err }, `Database error updating ride bounding box for year: ${yearToRefresh}:`);
       return reply.code(500).send({ error: `${errorMessage(err)}` });
     }
   });
@@ -259,7 +259,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       const result = await calculatFractalDimensionForRideId(fastify, riderId, rideidValid);
       return reply.code(200).send({updates: result});
     } catch (err) {
-      console.error('Database error calculating ride fractal dimension:', err);
+      request.log.error({ err: err }, 'Database error calculating ride fractal dimension:');
       return reply.code(500).send({ error: 'Database error calculating ride fractal dimension' });
     }
   });
@@ -282,7 +282,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       const result = await calculateRideFractalDimensionForYear(fastify, riderId, yearToRefresh);
       return reply.code(200).send({updates: result});
     } catch (err) {
-      console.error(`Database error updating ride bounding box for year: ${yearToRefresh}:`, err);
+      request.log.error({ err: err }, `Database error updating ride bounding box for year: ${yearToRefresh}:`);
       return reply.code(500).send({ error: `${errorMessage(err)}` });
     }
   });
@@ -323,7 +323,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
@@ -364,7 +364,7 @@ async function rideCalculationRoutes(fastify: FastifyInstance) {
       }
       return reply.code(200).send(result);
     } catch (err) {
-      console.error('Database error:', err);
+      request.log.error({ err: err }, 'Database error:');
       return reply.code(500).send({ error: 'Database error' });
     }
   });
