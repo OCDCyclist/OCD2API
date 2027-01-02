@@ -152,6 +152,45 @@ test('skips inserts for existing rides, segments, and efforts', async () => {
     return { rows: [{ id: 1 }], rowCount: 1 };
   });
 
+  test('stores Strava rides using the ride-local UTC offset date', async () => {
+    const calls = [];
+    const fastify = {
+      pg: {
+        query: async (...args) => {
+          calls.push(args);
+          if (String(args[0]).includes('SELECT 1 FROM rides')) {
+            return { rows: [], rowCount: 0 };
+          }
+          return { rows: [{ rideid: 42 }], rowCount: 1 };
+        },
+      },
+    };
+
+    await upsertRides(fastify, 7, [{
+      id: 123,
+      gear_id: 'bike',
+      start_date: '2027-01-01T00:30:00Z',
+      start_date_local: '2027-01-01T00:30:00Z',
+      utc_offset: -8 * 60 * 60,
+      distance: 1000,
+      average_speed: 1,
+      max_speed: 2,
+      average_cadence: 80,
+      average_heartrate: 120,
+      max_heartrate: 170,
+      name: 'New Year Eve',
+      average_watts: 200,
+      max_watts: 300,
+      total_elevation_gain: 100,
+      moving_time: 3600,
+      weighted_average_watts: 210,
+      type: 'Ride',
+    }], 2581);
+
+    const insert = calls.find(([sql]) => String(sql).includes('INSERT INTO rides'));
+    assert.equal(insert[1][0], '2026-12-31T16:30:00');
+  });
+
   assert.deepEqual(await upsertRides(fastify, 7, [{ id: 123 }], 2581), []);
   await upsertStarredSegment(fastify, 7, { id: 9 });
   await upsertStarredSegmentEffort(fastify, 7, { id: 10, segment: { id: 9 } });

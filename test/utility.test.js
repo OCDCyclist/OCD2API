@@ -43,6 +43,7 @@ const {
   convertSegmentToImperial,
   convertSegmentToUpdateCount,
   convertToImperial,
+  getLocalRideStartDate,
   removeTrailingZ,
 } = require('../utility/strava');
 const { roundValue } = require('../utility/numerical');
@@ -173,6 +174,14 @@ test('converts Strava activity and segment values to imperial units', () => {
   assert.equal(activity.average_speed, '2.2');
   assert.equal(activity.average_cadence, '0');
   assert.equal(activity.id, 10);
+  assert.equal(getLocalRideStartDate({
+    start_date: '2027-01-01T00:30:00Z',
+    start_date_local: '2027-01-01T00:30:00Z',
+    utc_offset: -8 * 60 * 60,
+  }), '2026-12-31T16:30:00');
+  assert.equal(getLocalRideStartDate({
+    start_date_local: '2026-12-31T16:30:00Z',
+  }), '2026-12-31T16:30:00');
 
   const segment = convertSegmentToImperial({
     id: 1,
