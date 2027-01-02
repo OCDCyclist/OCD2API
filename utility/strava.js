@@ -12,9 +12,29 @@ const removeTrailingZ = (inputString) => {
     return inputString;
 }
 
+const getLocalRideStartDate = (activity) => {
+    const hasUtcOffset = activity?.utc_offset !== undefined
+        && activity?.utc_offset !== null
+        && activity?.utc_offset !== '';
+    const utcOffset = Number(activity?.utc_offset);
+    if (
+        typeof activity?.start_date === 'string'
+        && hasUtcOffset
+        && Number.isFinite(utcOffset)
+    ) {
+        const startDate = new Date(activity.start_date);
+        if (!Number.isNaN(startDate.getTime())) {
+            const localDate = new Date(startDate.getTime() + utcOffset * 1000);
+            return localDate.toISOString().slice(0, 19);
+        }
+    }
+
+    return removeTrailingZ(activity?.start_date_local);
+}
+
 const convertToImperial = (activity) => {
     return{
-        start_date_local: removeTrailingZ(activity.start_date_local),
+        start_date_local: getLocalRideStartDate(activity),
         distance: (activity.distance * unitConverstion.METERS_TO_MILES).toFixed(1),
         average_speed: (activity.average_speed * unitConverstion.MPS_TO_MPH).toFixed(1),
         max_speed: (activity.max_speed * unitConverstion.MPS_TO_MPH).toFixed(2),
@@ -95,7 +115,7 @@ module.exports = {
     convertSegmentEffortToImperial,
     convertSegmentToImperial,
     convertToImperial,
-    allValuesDefined,
+    getLocalRideStartDate,
     removeTrailingZ,
     unitConverstion,
 };
